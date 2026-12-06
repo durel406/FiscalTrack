@@ -10,19 +10,21 @@
         <button class="btn btn-primary" onclick="openAddDocument()"><svg><use href="#i-plus"/></svg>Ajouter un document</button>
       </div>
       <div class="panel">
-        <div class="panel-head">
+        <div class="panel-head docs-panel-head">
           <div><h3>Gestion des documents</h3></div>
-          <div class="toolbar">
+          <div class="toolbar docs-toolbar">
             <div class="search-box"><svg><use href="#i-search"/></svg><input placeholder="Rechercher un document…" id="docSearch"></div>
             <select class="filter-select" id="docFilterContrib"><option value="">Tous contribuables</option></select>
             <select class="filter-select" id="docFilterType"><option value="">Tous les types</option><option>Avis d'imposition</option><option>Quittance</option><option>Facture</option><option>Attestation d'immatriculation</option><option>ATMP</option><option>ACS</option><option>ACF</option></select>
             <button class="reset-btn" title="Réinitialiser le tableau" onclick="resetDocuments()"><svg><use href="#i-refresh"/></svg>Réinitialiser</button>
           </div>
         </div>
-        <table>
+        <div class="docs-table-scroll" role="region" aria-label="Liste des documents" tabindex="0">
+        <table class="docs-table">
           <thead><tr><th>Document</th><th>Contribuable</th><th>Fournisseur</th><th>Montant</th><th>Date de création</th><th>Dernière modification</th><th></th></tr></thead>
           <tbody id="docTbody"></tbody>
         </table>
+        </div>
       </div>
       <div class="count-below" id="docCount">— résultats</div>
     </section>
@@ -41,8 +43,9 @@
         <div class="field"><label id="f-doc-montant-label">Montant (FCFA)</label><input id="f-doc-montant" type="number" placeholder="0"></div>
       </div>
       <div class="field">
-        <label>Fichier numérique (PDF, PNG)</label>
-        <input type="file" id="f-doc-file" accept=".pdf,.png,.jpg,.jpeg" required>
+        <label>Fichiers numériques (PDF, PNG, JPG)</label>
+        <input type="file" id="f-doc-file" accept=".pdf,.png,.jpg,.jpeg" multiple required>
+        <p id="doc-multi-hint" style="font-size:11px;color:var(--text-400);margin-top:5px;">Sélectionnez plusieurs fichiers en une fois. Le nom de chaque document sera repris du fichier; les autres informations s’appliqueront à tous.</p>
         <p id="doc-file-hint" style="display:none;font-size:11px;color:var(--text-400);margin-top:5px;">Laissez ce champ vide pour conserver le fichier déjà enregistré.</p>
       </div>
     </div>

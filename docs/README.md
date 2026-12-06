@@ -8,12 +8,14 @@ Application web de **suivi des déclarations fiscales** et **mini-GED** pour **T
 | Framework | Laravel |
 | Interface | AdminLTE |
 | Base de données | MySQL |
-| Fichiers (mini-GED) | Supabase Storage |
+| Fichiers (mini-GED) | Disque public Laravel (`storage/app/public`) |
 | Éditeur | Visual Studio Code |
 
 Le cahier des charges est dans [CAHIER_DES_CHARGES.md](./CAHIER_DES_CHARGES.md).
 
-> **Important.** FiscalTrack ne se connecte **pas** à Sage, ni à la DGI, ni à la CNPS. Les statuts fiscaux sont saisis **à la main**. Supabase sert uniquement à **stocker les fichiers** (PDF, scans, justificatifs).
+> **Important.** FiscalTrack ne se connecte **pas** à Sage, ni à la DGI, ni à la CNPS. Les statuts fiscaux sont saisis **à la main**. Les fichiers sont stockés sur le disque public Laravel.
+
+Pour retrouver l'implementation de chaque fonctionnalite, consulte [l'index des fonctionnalites](docs/guide-fonctionnalites.md). Il relie les ecrans aux routes, controles, vues, modeles et migrations.
 
 ---
 
@@ -33,29 +35,29 @@ Ce README s’adresse à un **étudiant de niveau 2** qui débute.
 | Terminal / PowerShell | La fenêtre où tu tapes les commandes |
 | Composer | L’outil qui installe les librairies PHP (comme un “Play Store” pour PHP) |
 | Artisan | L’outil de commandes de Laravel (`php artisan ...`) |
-| `.env` | Fichier secret de configuration (mot de passe MySQL, clés Supabase). **Ne jamais le partager** |
+| `.env` | Fichier secret de configuration (mot de passe MySQL, cle d'application). **Ne jamais le partager** |
 | Migration | Script qui crée les tables dans MySQL |
 | MVC | Modèle / Vue / Contrôleur : organisation du code Laravel |
-| Bucket | “Dossier cloud” dans Supabase où on range les fichiers |
+| Disque public | Espace Laravel utilise pour stocker les fichiers accessibles via l'application |
 
 ---
 
 ## 0. Ce que tu vas construire (vue d’ensemble)
 
 ```text
-Navigateur (AdminLTE)
+Navigateur (interface FiscalTrack)
         |
         v
    Laravel (PHP)
         |
    +----+----+
    |         |
- MySQL    Supabase Storage
+ MySQL    Stockage Laravel
  (données)   (fichiers du GED)
 ```
 
 - **MySQL** : utilisateurs, contribuables, déclarations, échéances.
-- **Supabase** : fichiers uploadés (factures, avis, quittances).
+- **Disque public Laravel** : fichiers uploadés (factures, avis, quittances).
 - **AdminLTE** : le “habillage” visuel (menu à gauche, tableau de bord).
 
 ---
@@ -457,21 +459,15 @@ Mot de passe : `password`
 
 > Change ce mot de passe dès que tu sors des tests.
 
-### 8.6 Protéger le tableau de bord
+### 8.6 Proteger le tableau de bord
 
-Dans `routes/web.php` :
-
-```php
-Route::get('/dashboard', function () {
-    return view('home');
-})->middleware('auth')->name('dashboard');
-```
-
-Sans connexion, Laravel renvoie vers `/login`.
+La route `/dashboard` existe deja dans `routes/web.php` et appartient au groupe protege par le middleware `auth`. Les pages et leurs dependances sont repertoriees dans [l'index des fonctionnalites](docs/guide-fonctionnalites.md).
 
 ---
 
-## 9. Brancher Supabase (fichiers du mini-GED)
+## 9. Anciennes notes Supabase (non utilisees)
+
+**Ne suis pas cette ancienne procedure.** Elle ne correspond pas au code actuel et ses routes/services de test ne font pas partie de l'application. FiscalTrack utilise le disque public Laravel configure dans `config/filesystems.php`; les controleurs stockent les documents sous `storage/app/public` et le lien public se cree avec `php artisan storage:link`. Les fichiers sont valides a 10 Mo maximum.
 
 **Rappel.** MySQL garde les informations. Supabase stocke les **fichiers**. Il n’y a pas de synchronisation fiscale automatique.
 
@@ -680,7 +676,7 @@ Quand le mini-GED réel sera codé, **supprime** ces routes de test.
 | `Project directory is not empty` | Un dossier `FiscalTrack` existe déjà | Choisis un autre nom, ou supprime / vide le dossier avant de relancer `composer create-project` |
 | Page blanche / 500 | Clé APP ou cache | `php artisan key:generate` puis `php artisan config:clear` |
 | AdminLTE sans CSS | Assets non publiés | `php artisan adminlte:install --force` |
-| Upload Supabase 401 / 403 | Mauvaise clé ou bucket | Vérifie `.env`, utilise la **service_role** côté serveur, nom du bucket `documents` |
+| Fichier GED introuvable | Lien de stockage manquant ou fichier absent | Verifie `php artisan storage:link` et la presence du fichier dans `storage/app/public` |
 | Port 8000 déjà utilisé | Un ancien `artisan serve` tourne encore | `Ctrl + C` dans l’ancien terminal, ou `php artisan serve --port=8001` |
 
 ---
@@ -711,22 +707,9 @@ Démarrage typique **chaque jour** :
 
 ---
 
-## 12. Ordre recommandé pour coder ensuite
+## 12. Code metier
 
-Quand l’installation est OK, suis le CDC dans cet ordre :
-
-1. Comptes membres (rôles admin / comptable)
-2. Mini-GED (upload vers Supabase + métadonnées en MySQL)
-3. Contribuables
-4. Déclarations + échéances
-5. Notifications in-app (Scheduler Laravel)
-
-```powershell
-php artisan make:model Document -m
-php artisan make:controller DocumentController --resource
-```
-
-Les mises à jour de statut fiscal restent **manuelles** (pas d’API DGI / CNPS / Sage).
+Les modules visibles sont deja implementes. Pour chaque fonctionnalite, son ecran, sa route, son controleur, ses modeles et les migrations associees, consulte [l'index des fonctionnalites](docs/guide-fonctionnalites.md). Les mises a jour de statut fiscal restent **manuelles** (pas d'API DGI / CNPS / Sage).
 
 ---
 
@@ -734,7 +717,7 @@ Les mises à jour de statut fiscal restent **manuelles** (pas d’API DGI / CNPS
 
 Ne mets **pas** sur Git :
 
-- `.env` (mots de passe, clés Supabase)
+- `.env` (mots de passe et cle d'application)
 - `vendor/` (installé par Composer)
 - `node_modules/` (installé par npm)
 - `storage/logs/`
@@ -748,4 +731,4 @@ copy .env.example .env
 php artisan key:generate
 ```
 
-Puis remplir `.env` (MySQL + Supabase) et lancer `php artisan migrate`.
+Puis remplir `.env` (MySQL) et lancer `php artisan migrate`.

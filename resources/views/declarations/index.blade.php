@@ -50,7 +50,7 @@
       <div class="panel" style="margin-bottom:16px;">
         <div class="panel-head">
           <div><h3>Obligations à suivre</h3><div class="sub">Filtres opérationnels — le statut se met à jour selon échéance et pièce jointe.</div></div>
-          <div class="toolbar" style="flex-wrap:wrap;">
+          <div class="toolbar obligations-toolbar" style="flex-wrap:wrap;">
             <div class="search-box"><svg><use href="#i-search"/></svg><input placeholder="Nom ou NIU…" id="oblSearch"></div>
             <select class="filter-select" id="oblFilterContrib"><option value="">Tous contribuables</option></select>
             <select class="filter-select" id="oblFilterAnnee"><option value="">Toutes années</option></select>

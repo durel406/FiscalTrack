@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -41,6 +42,7 @@ class AppServiceProvider extends ServiceProvider
                 'name'       => $user->name,
                 'role'       => $roleKey,
                 'role_label' => $roleLabels[$user->role] ?? $user->role,
+                'photo_url'  => $user->photo_path ? Storage::disk('public')->url($user->photo_path) : null,
             ] : null);
 
             if ($user) {

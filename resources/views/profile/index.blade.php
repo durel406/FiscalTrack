@@ -19,10 +19,15 @@
       </div>
       <div style="padding:16px 18px 20px;">
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;">
-          <div class="avatar" style="width:52px;height:52px;font-size:16px;" id="profileAvatar">{{ strtoupper(\Illuminate\Support\Str::substr($profile['name'], 0, 2)) }}</div>
+          <div class="avatar profile-avatar" style="width:52px;height:52px;font-size:16px;overflow:hidden;position:relative;" id="profileAvatar">
+            <img id="profileAvatarPhoto" src="{{ $profile['photo_url'] ?? '' }}" alt="" style="{{ empty($profile['photo_url']) ? 'display:none;' : '' }}width:100%;height:100%;object-fit:cover;">
+            <span id="profileAvatarInitials" style="{{ empty($profile['photo_url']) ? '' : 'display:none;' }}">{{ strtoupper(\Illuminate\Support\Str::substr($profile['name'], 0, 2)) }}</span>
+          </div>
           <div>
             <div class="cell-strong" id="profileNameLabel">{{ $profile['name'] }}</div>
             <div style="font-size:12.5px;color:var(--text-400);">{{ $profile['role_label'] }} · {{ $profile['status'] === 'active' ? 'Actif' : 'Suspendu' }}</div>
+            <button type="button" class="link-btn" style="margin-top:5px;" onclick="document.getElementById('profilePhotoInput').click()">Changer la photo</button>
+            <input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
           </div>
         </div>
         <div class="field"><label>Nom complet</label><input id="f-profile-name" value="{{ $profile['name'] }}" maxlength="150"></div>
@@ -68,6 +73,49 @@ function showProfileMsg(id, text, ok){
   el.textContent = text;
 }
 
+function syncProfileIdentity(profile){
+  const name = profile.name || '';
+  const photoUrl = profile.photo_url || '';
+  ['profileAvatarInitials','userAvatarInitials','sidebarPhotoInitials'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.textContent = initials(name);
+  });
+  ['profileAvatarPhoto','userAvatarPhoto','sidebarUserPhoto'].forEach(id=>{
+    const image = document.getElementById(id);
+    if(!image) return;
+    image.src = photoUrl ? `${photoUrl}${photoUrl.includes('?') ? '&' : '?'}v=${Date.now()}` : '';
+    image.style.display = photoUrl ? 'block' : 'none';
+  });
+  ['profileAvatarInitials','userAvatarInitials','sidebarPhotoInitials'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.style.display = photoUrl ? 'none' : '';
+  });
+  ['profileNameLabel','userNameLabel','sidebarUserName'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.textContent = name;
+  });
+  const userAvatar = document.getElementById('userAvatar');
+  if(userAvatar) userAvatar.setAttribute('aria-label', `Photo de profil de ${name}`);
+  if(typeof authUser !== 'undefined'){
+    authUser.name = name;
+    authUser.photo_url = photoUrl || null;
+  }
+}
+
+document.getElementById('profilePhotoInput').addEventListener('change', async event=>{
+  const file = event.target.files[0];
+  if(!file) return;
+  const formData = new FormData();
+  formData.append('photo', file);
+  try{
+    const data = await apiUsers('/profile/photo', 'POST', formData);
+    Object.assign(profileData, data.profile);
+    syncProfileIdentity(data.profile);
+    showProfileMsg('profileMsg', data.message || 'Photo de profil mise à jour.', true);
+  }catch(e){ showProfileMsg('profileMsg', e.message, false); }
+  finally{ event.target.value = ''; }
+});
+
 async function saveProfile(){
   const name = (document.getElementById('f-profile-name').value||'').trim();
   const email = (document.getElementById('f-profile-email').value||'').trim();
@@ -75,13 +123,7 @@ async function saveProfile(){
   try{
     const data = await apiUsers('/profile', 'PUT', { name, email });
     Object.assign(profileData, data.profile);
-    document.getElementById('profileNameLabel').textContent = data.profile.name;
-    document.getElementById('profileAvatar').textContent = initials(data.profile.name);
-    if(typeof authUser !== 'undefined'){
-      authUser.name = data.profile.name;
-      document.getElementById('userNameLabel').textContent = data.profile.name;
-      document.getElementById('userAvatar').textContent = initials(data.profile.name);
-    }
+    syncProfileIdentity(data.profile);
     showProfileMsg('profileMsg', data.message || 'Profil mis à jour.', true);
   }catch(e){ showProfileMsg('profileMsg', e.message, false); }
 }

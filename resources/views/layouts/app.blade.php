@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FiscalTrack — @yield('title', 'Tableau de bord')</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="{{ asset('vendor/xlsx/xlsx-lite.js') }}"></script>
 <style>
 /* ============ TOKENS ============ */
@@ -95,13 +98,13 @@ body{transition:background-color .2s ease, color .2s ease;}
 *{box-sizing:border-box;margin:0;padding:0;}
 html,body{height:100%;}
 body{
-   font-family:'Poppins', sans-serif;
+  font-family:'Poppins',sans-serif;
   background:var(--bg);
   color:var(--text-900);
   -webkit-font-smoothing:antialiased;
   overflow:hidden;
 }
-h1,h2,h3,.display{font-family:Georgia,'Times New Roman',serif;}
+h1,h2,h3,.display{font-family:'Poppins',sans-serif;}
 .num{font-family:Consolas,'Courier New',monospace;}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
 input,select{font-family:inherit;}
@@ -111,7 +114,7 @@ input,select{font-family:inherit;}
 ::-webkit-scrollbar-track{background:transparent;}
 
 /* ============ SHELL ============ */
-.shell{display:grid;grid-template-columns:248px 1fr;grid-template-rows:66px 1fr;height:100vh;}
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);grid-template-rows:66px 1fr;height:100vh;}
 
 /* ============ SIDEBAR ============ */
 .sidebar{
@@ -146,10 +149,26 @@ input,select{font-family:inherit;}
 }
 .sidebar-nav-scroll::-webkit-scrollbar{width:4px;}
 .sidebar-nav-scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:4px;}
+.appbar-global-search{position:relative;z-index:40;display:flex;flex:1;min-width:150px;max-width:440px;margin:0 18px;}
+.appbar-search-control{display:flex;align-items:center;gap:8px;width:100%;padding:0 9px;border:1px solid var(--line);border-radius:4px;background:var(--bg);}
+.appbar-search-control>svg{width:15px;height:15px;flex:none;color:var(--text-400);}
+.appbar-search-control input{width:100%;min-width:0;height:36px;border:0;outline:0;background:transparent;color:var(--text-900);font-size:12px;}
+.appbar-search-control input::placeholder{color:var(--text-400);}
+.appbar-search-control input::-webkit-search-cancel-button{-webkit-appearance:none;}
+.appbar-search-clear{display:flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;color:var(--text-400);}
+.appbar-search-clear[hidden]{display:none;}
+.appbar-search-clear svg{width:14px;height:14px;}
+.appbar-search-results{position:absolute;top:calc(100% + 5px);left:0;right:0;max-height:min(50vh,360px);overflow-y:auto;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow-md);}
+.appbar-search-results[hidden]{display:none;}
+.appbar-search-result{display:flex;flex-direction:column;gap:3px;width:100%;padding:9px 10px;border-radius:3px;text-align:left;color:var(--text-900);}
+.appbar-search-result:hover,.appbar-search-result:focus{background:var(--ice-100);outline:none;}
+.appbar-search-result strong{font-size:12px;font-weight:600;line-height:1.35;}
+.appbar-search-result span{font-size:10.5px;color:var(--text-600);line-height:1.35;}
+.appbar-search-empty{padding:10px;font-size:11.5px;color:var(--text-600);}
 /* .brand{display:flex;align-items:center;gap:10px;padding:0 8px 22px 8px;}
 .brand-mark{width:34px;height:34px;position:relative;flex:none;}
 .brand-mark svg{width:100%;height:100%;display:block;}
-.brand-word{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:17px;line-height:1;}
+.brand-word{font-family:'Poppins',sans-serif;font-weight:700;font-size:17px;line-height:1;}
 .brand-word span{font-weight:400;color:var(--ice-200);} */
 .role-pill{display:none;}
 
@@ -186,11 +205,15 @@ input,select{font-family:inherit;}
 .nav-item.nav-sub-item svg{width:15px;height:15px;}
 
 .sidebar-foot{margin-top:auto;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);}
-.mini-card{
-  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);
-  border-radius:4px;padding:12px;font-size:12px;color:rgba(255,255,255,.75);line-height:1.5;
-}
-.mini-card b{color:#fff;display:block;font-size:12.5px;margin-bottom:2px;}
+.sidebar-profile{display:flex;align-items:center;gap:10px;padding:10px 8px;color:#fff;text-decoration:none;border-radius:4px;}
+.sidebar-profile:hover{background:rgba(255,255,255,.06);}
+.sidebar-profile-copy{display:flex;flex-direction:column;min-width:0;gap:3px;}
+.sidebar-profile-copy strong,.sidebar-profile-copy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.sidebar-profile-copy strong{font-size:12.5px;}
+.sidebar-profile-copy span{font-size:11px;color:rgba(255,255,255,.65);}
+.sidebar-logout{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;color:rgba(255,255,255,.78);font-size:12px;text-align:left;border-radius:4px;}
+.sidebar-logout:hover{background:rgba(255,255,255,.08);color:#fff;}
+.sidebar-logout svg{width:15px;height:15px;}
 
 /* ============ APPBAR ============ */
 .appbar{
@@ -198,7 +221,6 @@ input,select{font-family:inherit;}
   background:var(--surface);border-bottom:1px solid var(--line);
   display:flex;align-items:center;gap:16px;
   padding:0 24px;position:relative;z-index:15;
-   font-family:'Poppins', sans-serif;
 }
 .menu-toggle{display:none;width:34px;height:34px;border-radius:4px;align-items:center;justify-content:center;color:var(--text-600);}
 .menu-toggle:hover{background:var(--bg);}
@@ -223,8 +245,9 @@ input,select{font-family:inherit;}
 .avatar{
   width:32px;height:32px;border-radius:4px;flex:none;
   background:var(--navy-800);
-  color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12.5px;
+  color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12.5px;overflow:hidden;position:relative;
 }
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit;}
 .user-chip .who{text-align:left;line-height:1.25;}
 .user-chip .who .name{font-size:12.5px;font-weight:600;}
 .user-chip .who .role{font-size:10.5px;color:var(--text-400);}
@@ -262,8 +285,8 @@ input,select{font-family:inherit;}
 .user-dropdown hr{border:none;border-top:1px solid var(--line);margin:6px 2px;}
 
 /* ============ MAIN ============ */
-.main{grid-column:2;grid-row:2;overflow-y:auto;overflow-x:auto;padding:24px;}
-.section{display:block;animation:fade .25s ease;min-width:920px;}
+.main{grid-column:2;grid-row:2;min-width:0;overflow-y:auto;overflow-x:hidden;padding:24px;}
+.section{display:block;width:100%;min-width:0;animation:fade .25s ease;}
 @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
 
 .section-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:18px;gap:12px;flex-wrap:wrap;}
@@ -386,6 +409,12 @@ tbody tr:hover{background:var(--bg-subtle);}
 .badge.b-inactive{background:#eef0f4;color:var(--text-600);}
 
 .row-actions{display:flex;gap:5px;justify-content:flex-end;}
+.verification-actions{display:flex;align-items:center;gap:6px;min-width:max-content;}
+.verification-action{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 8px;border:1px solid var(--line);border-radius:4px;color:var(--blue-600);font-size:11px;font-weight:600;white-space:nowrap;}
+.verification-action:hover{background:var(--ice-100);}
+.verification-action.primary{background:var(--blue-500);border-color:var(--blue-500);color:#fff;}
+.verification-action.primary:hover{filter:brightness(1.05);}
+.verification-action svg{width:13px;height:13px;flex:none;}
 .mini-btn{width:29px;height:29px;border-radius:4px;display:flex;align-items:center;justify-content:center;color:var(--text-400);}
 .mini-btn-active{color:var(--blue-600);background:var(--ice-100);}
 .mini-btn:hover{background:var(--bg);color:var(--blue-600);}
@@ -411,7 +440,7 @@ tbody tr:hover{background:var(--bg-subtle);}
 .dossier-panel{padding:0;overflow:hidden;}
 .dossier-titlebar{
   background:var(--title-navy);
-  color:#fff;padding:20px 24px;font-family:Georgia,'Times New Roman',serif;font-weight:700;
+  color:#fff;padding:20px 24px;font-family:'Poppins',sans-serif;font-weight:700;
   font-size:19px;letter-spacing:.01em;text-align:center;
 }
 .panel-toolbar{
@@ -477,7 +506,7 @@ th.sticky-col{z-index:5;}
 .multi-select-item{display:flex;align-items:center;gap:8px;padding:6px 7px;border-radius:7px;font-size:12.5px;color:var(--text-900);cursor:pointer;}
 .multi-select-item:hover{background:var(--surface);}
 .multi-select-item input{width:14px;height:14px;accent-color:var(--blue-600);cursor:pointer;flex:none;}
-.org-links{display:flex;gap:10px;margin-top:14px;}
+.org-links{display:flex;gap:10px;margin:14px 0 16px;}
 .org-link{
   display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);
   border-radius:12px;padding:12px 16px;font-size:12.5px;font-weight:600;color:var(--text-900);
@@ -517,7 +546,7 @@ th.sticky-col{z-index:5;}
   margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line);
 }
 .cal-fiscal-toolbar .cal-month-title{
-  font-family:Georgia,'Times New Roman',serif;font-size:18px;font-weight:700;color:var(--text-900);
+  font-family:'Poppins',sans-serif;font-size:18px;font-weight:700;color:var(--text-900);
   min-width:160px;text-align:center;
 }
 .cal-fiscal-toolbar .cal-nav{display:flex;align-items:center;gap:6px;}
@@ -636,11 +665,12 @@ th.sticky-col{z-index:5;}
 .app-dialog-backdrop[hidden]{display:none;}
 .app-dialog{width:420px;max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow-md);overflow:hidden;animation:dialogIn .16s ease-out;}
 @keyframes dialogIn{from{opacity:0;transform:translateY(8px) scale(.985);}to{opacity:1;transform:translateY(0) scale(1);}}
-.app-dialog-head{padding:17px 20px 10px;font-size:15px;font-weight:700;color:var(--text-900);}
-.app-dialog-message{padding:0 20px 18px;font-size:13px;line-height:1.55;color:var(--text-600);white-space:pre-line;}
+.app-dialog-head{padding:17px 20px 10px;font-size:15px;font-weight:700;color:var(--text-900);text-align:center;}
+.app-dialog-message{padding:0 20px 18px;font-size:13px;line-height:1.55;color:var(--text-600);white-space:pre-line;text-align:center;}
 .app-dialog-input{display:block;width:calc(100% - 40px);margin:0 20px 18px;padding:10px 12px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--text-900);font:inherit;}
+.app-dialog-input[hidden]{display:none;}
 .app-dialog-input:focus{outline:2px solid rgba(21,149,223,.2);border-color:var(--blue-500);}
-.app-dialog-actions{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--line);}
+.app-dialog-actions{display:flex;justify-content:center;gap:8px;padding:12px 20px;border-top:1px solid var(--line);}
 .app-dialog-actions button{min-width:88px;padding:9px 13px;border:1px solid var(--line);border-radius:4px;background:var(--surface);font-size:12.5px;font-weight:600;}
 .app-dialog-actions .app-dialog-primary{background:var(--blue-500);border-color:var(--blue-500);color:#fff;}
 .app-toast{position:fixed;right:24px;top:82px;z-index:320;display:flex;align-items:flex-start;gap:10px;width:min(380px,calc(100vw - 32px));padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--blue-500);border-radius:6px;box-shadow:var(--shadow-md);color:var(--text-900);font-size:13px;line-height:1.45;opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .18s ease,transform .18s ease;}
@@ -660,14 +690,44 @@ th.sticky-col{z-index:5;}
 @media (max-width:980px){
   .kpi-grid{grid-template-columns:repeat(2,1fr);}
   .grid-2{grid-template-columns:1fr;}
+  .appbar{gap:10px;padding:0 16px;}
+  .appbar-title{min-width:0;}
+  .appbar-title h1{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .appbar-global-search{min-width:120px;margin:0 4px;}
 }
 @media (max-width:760px){
   .shell{grid-template-columns:1fr;}
   .sidebar{position:fixed;top:0;bottom:0;left:0;width:264px;transform:translateX(-100%);}
   .sidebar.open{transform:translateX(0);}
   .menu-toggle{display:flex;}
-  .appbar{grid-column:1;}
-  .main{grid-column:1;}
+  .appbar{grid-column:1;gap:6px;padding:0 10px;min-width:0;}
+  .appbar-title{flex:1 1 auto;min-width:0;overflow:hidden;}
+  .appbar-title h1{max-width:100%;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .appbar-title .crumb{display:none;}
+  .appbar-global-search{position:relative;flex:0 0 36px;min-width:36px;max-width:none;margin:0;}
+  .appbar-search-control{width:36px;height:36px;justify-content:center;padding:0;}
+  .appbar-search-control input{width:0;height:0;padding:0;opacity:0;}
+  .appbar-global-search:focus-within{position:absolute;left:48px;right:12px;top:50%;transform:translateY(-50%);flex:none;}
+  .appbar-global-search:focus-within .appbar-search-control{width:100%;justify-content:flex-start;padding:0 9px;background:var(--surface);box-shadow:var(--shadow-sm);}
+  .appbar-global-search:focus-within .appbar-search-control input{width:100%;height:36px;opacity:1;padding:0;}
+  #darkModeBtn{margin-left:0!important;}
+  .user-chip{flex:none;padding:4px;gap:0;}
+  .user-chip .who,.user-chip>svg{display:none;}
+  .user-chip .avatar{width:30px;height:30px;}
+  .icon-btn{width:34px;height:34px;}
+  .language-select{height:32px;padding:0 6px;}
+  .main{grid-column:1;min-width:0;padding:14px;}
+  .section{width:100%;min-width:0;}
+  .section-head{align-items:flex-start;}
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  .kpi{min-width:0;padding:13px;}
+  .toolbar{width:100%;}
+  .toolbar>*{max-width:100%;}
+  .main table:not(.dossier-table){display:block;max-width:100%;overflow-x:auto;white-space:nowrap;}
+  .dossier-scroll{max-width:100%;}
+}
+@media (max-width:520px){
+  #languageSelect,#fullscreenBtn{display:none;}
 }
 </style>
 </head>
@@ -775,10 +835,14 @@ th.sticky-col{z-index:5;}
     </div>
 
     <div class="sidebar-foot">
-      <div class="mini-card">
-        <b>TIA International Ltd</b>
-        Suivi des déclarations &amp; mini-GED — cabinet comptable.
-      </div>
+      <a class="sidebar-profile" href="{{ route('profile.index') }}" aria-label="Ouvrir le profil de {{ $authUser['name'] }}">
+        <div class="avatar" id="sidebarUserAvatar" aria-label="Photo de profil">
+          <img id="sidebarUserPhoto" src="{{ $authUser['photo_url'] ?? '' }}" alt="" style="{{ empty($authUser['photo_url'] ?? null) ? 'display:none;' : '' }}">
+          <span id="sidebarPhotoInitials" style="{{ empty($authUser['photo_url'] ?? null) ? '' : 'display:none;' }}">{{ strtoupper(\Illuminate\Support\Str::substr($authUser['name'], 0, 2)) }}</span>
+        </div>
+        <span class="sidebar-profile-copy"><strong id="sidebarUserName">{{ $authUser['name'] }}</strong><span id="sidebarUserRole">{{ $authUser['role_label'] }}</span></span>
+      </a>
+      <button class="sidebar-logout" type="submit" form="logout-form"><svg><use href="#i-logout"/></svg><span>Se déconnecter</span></button>
     </div>
   </aside>
 
@@ -788,6 +852,15 @@ th.sticky-col{z-index:5;}
     <div class="appbar-title">
       <h1 id="pageTitle">@yield('title', 'Tableau de bord')</h1>
       <div class="crumb" id="pageCrumb">@yield('crumb', 'FiscalTrack / Accueil')</div>
+    </div>
+    <div class="appbar-global-search" id="globalSearch">
+      <label class="sr-only" for="globalSearchInput">Recherche générale</label>
+      <div class="appbar-search-control">
+        <svg aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="globalSearchInput" type="search" placeholder="Rechercher partout..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="globalSearchResults" aria-expanded="false">
+        <button class="appbar-search-clear" id="globalSearchClear" type="button" aria-label="Effacer la recherche" hidden><svg><use href="#i-x"/></svg></button>
+      </div>
+      <div class="appbar-search-results" id="globalSearchResults" role="listbox" hidden></div>
     </div>
 
     <button class="icon-btn" id="darkModeBtn" title="Mode sombre" style="margin-left:auto;">
@@ -810,7 +883,10 @@ th.sticky-col{z-index:5;}
     </button>
 
     <button class="user-chip" id="userBtn">
-      <div class="avatar" id="userAvatar">{{ strtoupper(\Illuminate\Support\Str::substr($authUser['name'], 0, 2)) }}</div>
+      <div class="avatar" id="userAvatar" aria-label="Photo de profil de {{ $authUser['name'] }}">
+        <img id="userAvatarPhoto" src="{{ $authUser['photo_url'] ?? '' }}" alt="" style="{{ empty($authUser['photo_url'] ?? null) ? 'display:none;' : '' }}">
+        <span id="userAvatarInitials" style="{{ empty($authUser['photo_url'] ?? null) ? '' : 'display:none;' }}">{{ strtoupper(\Illuminate\Support\Str::substr($authUser['name'], 0, 2)) }}</span>
+      </div>
       <div class="who">
         <div class="name" id="userNameLabel">{{ $authUser['name'] }}</div>
         <div class="role" id="userRoleLabel">{{ $authUser['role_label'] }}</div>
@@ -991,6 +1067,146 @@ function goTo(section){
   if(sectionRoutes[section]) window.location.href = sectionRoutes[section];
 }
 
+const globalSearchPages = [
+  {label:'Tableau de bord', detail:'Accueil et indicateurs', section:'dashboard', roles:['admin','comptable','fiscal']},
+  {label:'Contribuables', detail:'Dossiers et coordonnées', section:'contribuables', roles:['admin','comptable']},
+  {label:'Documents (GED)', detail:'Documents et pièces jointes', section:'documents', roles:['admin','comptable']},
+  {label:'Archives', detail:'Documents archivés', section:'archives', roles:['admin','comptable']},
+  {label:'Déclarations', detail:'Obligations et vérifications', section:'declarations', inputId:'oblSearch', roles:['admin','fiscal']},
+  {label:'Types d’obligations', detail:'Catalogue des déclarations', section:'declarationTypes', roles:['admin','fiscal']},
+  {label:'Notifications', detail:'Alertes et échéances', section:'notifications', roles:['admin','comptable','fiscal']},
+  {label:'Comptes utilisateurs', detail:'Utilisateurs et rôles', section:'comptes', inputId:'userSearch', roles:['admin']},
+];
+let globalSearchMatches = [];
+
+function normalizeGlobalSearch(value){
+  return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
+function renderGlobalSearch(query){
+  const input = document.getElementById('globalSearchInput');
+  const results = document.getElementById('globalSearchResults');
+  const clear = document.getElementById('globalSearchClear');
+  const normalized = normalizeGlobalSearch(query);
+  if(!input || !results || !normalized){
+    if(results) results.hidden = true;
+    if(input) input.setAttribute('aria-expanded','false');
+    if(clear) clear.hidden = true;
+    globalSearchMatches = [];
+    return;
+  }
+
+  const role = authUser.role || 'admin';
+  const matches = [];
+  globalSearchPages.forEach(page=>{
+    if(page.roles.includes(role) && normalizeGlobalSearch(page.label+' '+page.detail).includes(normalized)){
+      matches.push({...page, kind:'page'});
+    }
+  });
+  const addRecords = (items, source)=>{
+    (Array.isArray(items) ? items : []).forEach(item=>{
+      if(matches.length >= 30) return;
+      let haystack;
+      try{ haystack = normalizeGlobalSearch(JSON.stringify(item)); }catch(e){ return; }
+      if(!haystack.includes(normalized)) return;
+      matches.push({...source.get(item), section:source.section, inputId:source.inputId, kind:source.kind});
+    });
+  };
+
+  if(['admin','comptable'].includes(role)){
+    addRecords(contribuables, {section:'contribuables',inputId:'contribSearch',kind:'Contribuable',get:item=>({label:item.nomRaisonSociale || item.nom || 'Contribuable',detail:[item.niu,item.activitePrincipale].filter(Boolean).join(' · ')})});
+    addRecords(documents, {section:'documents',inputId:'docSearch',kind:'Document',get:item=>({label:item.nom || item.fichier || 'Document',detail:[item.type,item.contrib,item.fournisseur].filter(Boolean).join(' · ')})});
+    addRecords(archivedDocuments, {section:'archives',inputId:'archiveSearch',kind:'Archive',get:item=>({label:item.nom || item.fichier || 'Document archivé',detail:[item.type,item.contrib].filter(Boolean).join(' · ')})});
+  }
+  if(['admin','fiscal'].includes(role)){
+    addRecords(obligations, {section:'declarations',inputId:'oblSearch',kind:'Obligation',get:item=>({label:[item.contribuable_nom,item.type_nom].filter(Boolean).join(' · ') || 'Obligation',detail:[item.periode,item.annee,item.statut].filter(Boolean).join(' · ')})});
+    addRecords(trackedDocTypes, {section:'declarationTypes',kind:'Type d’obligation',get:item=>({label:item.nom || 'Type d’obligation',detail:[item.organisme_defaut,item.periodicite].filter(Boolean).join(' · ')})});
+  }
+  if(role==='admin'){
+    addRecords(users, {section:'comptes',inputId:'userSearch',kind:'Compte',get:item=>({label:item.nom || 'Compte utilisateur',detail:[item.email,item.role].filter(Boolean).join(' · ')})});
+  }
+
+  globalSearchMatches = matches.slice(0,8);
+  results.replaceChildren();
+  if(!globalSearchMatches.length){
+    const empty = document.createElement('div');
+    empty.className = 'sidebar-search-empty';
+    empty.textContent = 'Aucun résultat';
+    results.appendChild(empty);
+  }else{
+    globalSearchMatches.forEach((match,index)=>{
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'appbar-search-result';
+      button.setAttribute('role','option');
+      button.setAttribute('aria-selected', index===0 ? 'true' : 'false');
+      const title = document.createElement('strong');
+      title.textContent = match.label;
+      const detail = document.createElement('span');
+      detail.textContent = match.kind==='page' ? match.detail : `${match.kind} · ${match.detail || 'Ouvrir les résultats'}`;
+      button.append(title,detail);
+      button.addEventListener('click',()=>openGlobalSearchMatch(match));
+      results.appendChild(button);
+    });
+  }
+  results.hidden = false;
+  input.setAttribute('aria-expanded','true');
+  clear.hidden = false;
+}
+
+function openGlobalSearchMatch(match){
+  if(match.inputId){
+    try{
+      sessionStorage.setItem('fiscaltrack-global-search',JSON.stringify({section:match.section,inputId:match.inputId,query:document.getElementById('globalSearchInput').value}));
+    }catch(e){}
+  }
+  document.getElementById('globalSearchResults').hidden = true;
+  goTo(match.section);
+}
+
+const globalSearchInput = document.getElementById('globalSearchInput');
+const globalSearchClear = document.getElementById('globalSearchClear');
+const globalSearchResults = document.getElementById('globalSearchResults');
+const globalSearchControl = document.querySelector('.appbar-search-control');
+if(globalSearchControl) globalSearchControl.addEventListener('click',()=>globalSearchInput.focus());
+if(globalSearchInput){
+  globalSearchInput.addEventListener('input',()=>renderGlobalSearch(globalSearchInput.value));
+  globalSearchInput.addEventListener('focus',()=>renderGlobalSearch(globalSearchInput.value));
+  globalSearchInput.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){
+      globalSearchInput.value='';
+      renderGlobalSearch('');
+    }else if(event.key==='ArrowDown' && !globalSearchResults.hidden){
+      event.preventDefault();
+      globalSearchResults.querySelector('.appbar-search-result')?.focus();
+    }else if(event.key==='Enter' && globalSearchMatches.length){
+      event.preventDefault();
+      openGlobalSearchMatch(globalSearchMatches[0]);
+    }
+  });
+}
+if(globalSearchClear) globalSearchClear.addEventListener('click',()=>{
+  globalSearchInput.value='';
+  renderGlobalSearch('');
+  globalSearchInput.focus();
+});
+document.addEventListener('click',event=>{
+  if(!document.getElementById('globalSearch')?.contains(event.target)) renderGlobalSearch('');
+});
+window.addEventListener('load',()=>{
+  let pending;
+  try{
+    pending = JSON.parse(sessionStorage.getItem('fiscaltrack-global-search') || 'null');
+    sessionStorage.removeItem('fiscaltrack-global-search');
+  }catch(e){ return; }
+  if(!pending || new URL(sectionRoutes[pending.section],location.href).pathname!==location.pathname) return;
+  const destinationInput = document.getElementById(pending.inputId);
+  if(!destinationInput) return;
+  destinationInput.value = pending.query;
+  destinationInput.dispatchEvent(new Event('input',{bubbles:true}));
+  destinationInput.focus();
+});
+
 function toggleDeclarationMenu(force){
   const menu = document.getElementById('declarationMenu');
   const submenu = document.getElementById('declarationSubmenu');
@@ -1030,7 +1246,8 @@ function applyRole(role){
 // Rôle issu de la session Laravel
 applyRole(authUser.role || 'admin');
 document.getElementById('userNameLabel').textContent = authUser.name;
-document.getElementById('userAvatar').textContent = initials(authUser.name);
+const userAvatarInitials = document.getElementById('userAvatarInitials');
+if(userAvatarInitials) userAvatarInitials.textContent = initials(authUser.name);
 
 const menuToggleBtn = document.getElementById('menuToggle');
 if(menuToggleBtn) menuToggleBtn.addEventListener('click', ()=>{
@@ -1427,9 +1644,6 @@ document.addEventListener('click', ()=>{
 /* ================= RENDER: NOTIFICATIONS ================= */
 const notifIcons = {warn:'i-alert', late:'i-alert', ok:'i-check'};
 function renderNotifications(){
-  if(!notifications.length && obligations.length){
-    notifications = buildNotificationsFromObligations();
-  }
   let list = notifications.slice();
   try{
     if(localStorage.getItem('fiscaltrack-notif-late')==='0'){
@@ -1465,16 +1679,15 @@ async function markAllRead(){
       method:'POST',
       headers:{ 'Accept':'application/json', 'X-CSRF-TOKEN': csrfToken, 'X-Requested-With':'XMLHttpRequest' }
     });
-    if(res.ok){
-      const data = await res.json();
-      notifications = data.notifications || [];
-    } else {
-      notifications.forEach(n=>{ n.unread=false; });
+    const data = await res.json().catch(()=>({}));
+    if(!res.ok){
+      throw new Error(data.message || 'Impossible de marquer les notifications comme lues.');
     }
+    notifications = Array.isArray(data.notifications) ? data.notifications : [];
+    renderNotifications();
   }catch(e){
-    notifications.forEach(n=>{ n.unread=false; });
+    showAppToast(e.message || 'Impossible de marquer les notifications comme lues.', 'error');
   }
-  renderNotifications();
 }
 const markAllReadBtn = document.getElementById('markAllRead');
 if(markAllReadBtn) markAllReadBtn.addEventListener('click', markAllRead);
@@ -2317,13 +2530,14 @@ function renderDeclarations(){
         </select>
       </td>`;
     }).join('');
-    const linked = hasTrackedDocLinked(c.id);
     const verifUrl = c.lien_verification || '';
-    const verifCell = linked ? `
-      <div class="row-actions" style="justify-content:flex-start;">
-        <button class="mini-btn ${verifUrl?'mini-btn-active':''}" title="Ouvrir vérification" onclick="openVerifLink(${c.id})"><svg><use href="#i-link"/></svg></button>
-        <button class="mini-btn" title="Éditer le lien" onclick="editVerifLink(${c.id})"><svg><use href="#i-edit"/></svg></button>
-      </div>` : `<span style="font-size:11.5px;color:var(--text-400);">—</span>`;
+    const verifCell = `
+      <div class="verification-actions">
+        ${verifUrl
+          ? `<button class="verification-action" title="Ouvrir le lien de vérification" onclick="openVerifLink(${c.id})"><svg><use href="#i-link"/></svg><span>Ouvrir</span></button>
+             <button class="verification-action" title="Modifier le lien de vérification" onclick="editVerifLink(${c.id})"><svg><use href="#i-edit"/></svg><span>Modifier</span></button>`
+          : `<button class="verification-action primary" title="Enregistrer un lien de vérification" onclick="editVerifLink(${c.id})"><svg><use href="#i-link"/></svg><span>Enregistrer le lien</span></button>`}
+      </div>`;
     return `<tr>
       <td class="cell-strong sticky-col">${c.nom}</td>
       <td>${orgSelect}</td>
@@ -2335,10 +2549,6 @@ function renderDeclarations(){
   renderComplianceList();
 }
 
-function hasTrackedDocLinked(contribId){
-  return obligations.some(o=>Number(o.contribuable_id)===Number(contribId))
-    || trackedDocTypes.some(t=>computeCellStatut(contribId, t.id)!=='aucun');
-}
 function suggestedVerifUrl(contribId){
   const c = findContrib(contribId) || {};
   if(c.organisme==='DGI') return 'https://www.impots.cm';
@@ -2346,10 +2556,6 @@ function suggestedVerifUrl(contribId){
   return 'https://';
 }
 async function editVerifLink(contribId){
-  if(!hasTrackedDocLinked(contribId)){
-    alert("Créez d'abord une obligation pour ce contribuable.");
-    return;
-  }
   const c = findContrib(contribId);
   const current = c.lien_verification || suggestedVerifUrl(contribId);
   const url = await appPrompt(`Lien de vérification pour ${c.nom} (site DGI ou CNPS) :`, current);
@@ -2555,8 +2761,12 @@ async function apiUsers(url, method, body){
     },
   };
   if(body !== undefined){
-    opts.headers['Content-Type'] = 'application/json';
-    opts.body = JSON.stringify(body);
+    if(body instanceof FormData){
+      opts.body = body;
+    }else{
+      opts.headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(body);
+    }
   }
   const res = await fetch(url, opts);
   const data = await res.json().catch(()=>({}));

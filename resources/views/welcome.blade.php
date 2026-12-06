@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ config('app.name', 'FiscalTrack') }} — Bienvenue</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/fiscaltrack-logo.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -24,6 +25,14 @@
             color:var(--text-dark);
             background:#fff;
         }
+        @keyframes welcomeRise{
+            from{opacity:0;transform:translateY(14px);}
+            to{opacity:1;transform:translateY(0);}
+        }
+        @keyframes welcomeFade{
+            from{opacity:0;}
+            to{opacity:1;}
+        }
 
         /* ===== Navbar ===== */
         .navbar{
@@ -31,6 +40,7 @@
             padding:14px 40px;background:#fff;
             box-shadow:0 1px 0 rgba(0,0,0,.06);
             position:relative;z-index:5;
+            animation:welcomeFade .4s ease-out both;
         }
         .brand{display:flex;align-items:center;}
         .brand-logo{height:34px;width:auto;display:block;}
@@ -45,9 +55,9 @@
             background:var(--indigo);color:#fff;text-decoration:none;
             font-weight:600;font-size:14px;
             padding:10px 22px;border-radius:999px;
-            transition:background .15s ease, transform .1s ease;
+            transition:background .18s ease, transform .18s ease, box-shadow .18s ease;
         }
-        .btn-connexion:hover{background:#2f24ad;}
+        .btn-connexion:hover{background:#2f24ad;transform:translateY(-2px);box-shadow:0 7px 16px rgba(59,47,209,.2);}
         .btn-connexion:active{transform:scale(.97);}
 
         /* ===== Hero ===== */
@@ -58,6 +68,8 @@
             gap:40px;align-items:center;
             position:relative;overflow:hidden;
         }
+        .hero > div:first-child{animation:welcomeRise .55s .08s cubic-bezier(.2,.7,.25,1) both;}
+        .hero-emblem{animation:welcomeRise .6s .2s cubic-bezier(.2,.7,.25,1) both;}
         .hero-box{
             background:var(--gray-box);
             backdrop-filter:blur(2px);
@@ -93,7 +105,12 @@
             position:relative;background:#fff;border-radius:16px;
             box-shadow:var(--card-shadow);
             padding:26px 24px 26px 34px;overflow:hidden;
+            animation:welcomeRise .45s cubic-bezier(.2,.7,.25,1) both;
+            transition:transform .2s ease,box-shadow .2s ease;
         }
+        .card:nth-child(2){animation-delay:90ms;}
+        .card:nth-child(3){animation-delay:180ms;}
+        .card:hover{transform:translateY(-4px);box-shadow:0 18px 34px rgba(20,30,60,.16);}
         .card::before{
             content:"";position:absolute;left:0;top:10px;bottom:10px;width:10px;
             background:var(--blue);border-radius:0 8px 8px 0;
@@ -103,7 +120,9 @@
             background:rgba(28,124,242,.10);
             display:flex;align-items:center;justify-content:center;
             color:var(--blue);margin-bottom:14px;
+            transition:transform .2s ease,background-color .2s ease;
         }
+        .card:hover .card-icon{transform:scale(1.06);background:rgba(28,124,242,.16);}
         .card h3{color:var(--blue);font-size:17px;font-weight:700;margin-bottom:8px;}
         .card p{color:var(--text-body);font-size:14px;line-height:1.55;}
 
@@ -112,8 +131,13 @@
             background:var(--blue);color:#fff;
             padding:20px 40px;
             display:flex;justify-content:center;gap:70px;flex-wrap:wrap;
+            animation:welcomeFade .5s .24s ease-out both;
         }
         .bottom-item{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;}
+
+        @media (prefers-reduced-motion:reduce){
+            *,*::before,*::after{scroll-behavior:auto !important;animation-duration:.01ms !important;animation-delay:0ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
+        }
 
         /* ===== Responsive ===== */
         @media (max-width:900px){

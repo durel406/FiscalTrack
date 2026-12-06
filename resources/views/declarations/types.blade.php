@@ -17,8 +17,8 @@
     <div class="panel-head">
       <div><h3>Catalogue</h3><div class="sub">Utilisé lors de la création d'une obligation de suivi.</div></div>
     </div>
-    <div style="padding:0 18px 16px;overflow:auto;">
-      <table>
+    <div class="tracked-types-table-scroll" role="region" aria-label="Catalogue des types d'obligations" tabindex="0" style="padding:0 18px 16px;overflow:auto;">
+      <table class="tracked-types-table">
         <thead>
           <tr>
             <th>Libellé</th>

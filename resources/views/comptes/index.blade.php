@@ -10,15 +10,17 @@
         <button class="btn btn-primary" onclick="openAddUser()"><svg><use href="#i-plus"/></svg>Créer un compte</button>
       </div>
       <div class="panel">
-        <div class="panel-head">
+        <div class="panel-head users-panel-head">
           <div><h3>Membres du cabinet</h3><div class="sub" id="userCount">— résultats</div></div>
-          <div class="toolbar"><div class="search-box"><svg><use href="#i-search"/></svg><input placeholder="Rechercher un compte…" id="userSearch"></div>
+          <div class="toolbar users-toolbar"><div class="search-box"><svg><use href="#i-search"/></svg><input placeholder="Rechercher un compte…" id="userSearch"></div>
             <button class="reset-btn" title="Réinitialiser le tableau" onclick="resetUsers()"><svg><use href="#i-refresh"/></svg>Réinitialiser</button></div>
         </div>
-        <table>
+        <div class="users-table-scroll" role="region" aria-label="Liste des comptes utilisateurs" tabindex="0">
+        <table class="users-table">
           <thead><tr><th>Utilisateur</th><th>Email</th><th>Rôle</th><th>Statut</th><th></th></tr></thead>
           <tbody id="userTbody"></tbody>
         </table>
+        </div>
       </div>
     </section>
 

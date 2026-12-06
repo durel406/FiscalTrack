@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
@@ -43,6 +44,33 @@ class ProfileController extends Controller
 
         return response()->json([
             'message' => 'Profil mis à jour.',
+            'profile' => $this->toFront($user->fresh()),
+        ]);
+    }
+
+    public function updatePhoto(Request $request)
+    {
+        $data = $request->validate([
+            'photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        $user = Auth::user();
+        $oldPath = $user->photo_path;
+        $newPath = $data['photo']->store('profile-photos/'.$user->id, 'public');
+
+        if (! $newPath) {
+            return response()->json(['message' => 'Impossible d’enregistrer la photo.'], 500);
+        }
+
+        $user->photo_path = $newPath;
+        $user->save();
+
+        if ($oldPath && Storage::disk('public')->exists($oldPath)) {
+            Storage::disk('public')->delete($oldPath);
+        }
+
+        return response()->json([
+            'message' => 'Photo de profil mise à jour.',
             'profile' => $this->toFront($user->fresh()),
         ]);
     }
@@ -96,6 +124,7 @@ class ProfileController extends Controller
             'role_label' => $roleLabels[$user->role] ?? $user->role,
             'status'     => $user->status ?: 'active',
             'identifiant'=> $user->identifiant,
+            'photo_url'  => $user->photo_path ? Storage::disk('public')->url($user->photo_path) : null,
             'created_at' => $user->created_at ? $user->created_at->format('d/m/Y') : '—',
         ];
     }

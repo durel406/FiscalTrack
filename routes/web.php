@@ -40,6 +40,7 @@ function fiscaltrackAuthUser(): array
         'email' => $user->email,
         'role' => $roleKey,
         'role_label' => $roleLabels[$user->role] ?? $user->role,
+        'photo_url' => $user->photo_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($user->photo_path) : null,
     ];
 }
 
@@ -130,6 +131,7 @@ Route::middleware('auth')->group(function () {
     // ---- Profil & paramètres ----
     Route::get('/profile', 'ProfileController@show')->name('profile.index');
     Route::put('/profile', 'ProfileController@update')->name('profile.update');
+    Route::post('/profile/photo', 'ProfileController@updatePhoto')->name('profile.photo');
     Route::put('/profile/password', 'ProfileController@updatePassword')->name('profile.password');
     Route::get('/settings', 'ProfileController@settings')->name('settings.index');
 

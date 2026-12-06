@@ -5,6 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ config('app.name', 'FiscalTrack') }} — Connexion</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/fiscaltrack-logo.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root{
             --forest:#183b32;
@@ -17,7 +21,7 @@
         }
         *{box-sizing:border-box;margin:0;padding:0;}
         body{
-            font-family:'Segoe UI',Tahoma,sans-serif;
+            font-family:'Poppins',sans-serif;
             color:var(--text-dark);
             background-color:#eef1ed;
             background-image:linear-gradient(135deg,rgba(36,87,70,.035) 25%,transparent 25%),linear-gradient(315deg,rgba(36,87,70,.025) 25%,transparent 25%);
@@ -44,14 +48,14 @@
             gap:8px;
         }
         .auth-left img{width:112px;height:auto;margin-bottom:8px;padding:4px 7px;background:#fff;border-radius:3px;}
-        .auth-left h2{font-family:Georgia,'Times New Roman',serif;font-size:23px;font-weight:600;margin-top:2px;}
+        .auth-left h2{font-family:'Poppins',sans-serif;font-size:23px;font-weight:600;margin-top:2px;}
         .auth-left p{font-size:13px;line-height:1.55;color:#d4e0d7;max-width:340px;margin:0;}
 
         /* ===== Right panel ===== */
         .auth-right{padding:24px 0 30px;}
         .auth-header{
             background:#fff;color:var(--brand-blue-dark);text-align:left;
-            font-family:Georgia,'Times New Roman',serif;font-weight:700;letter-spacing:0;font-size:21px;
+            font-family:'Poppins',sans-serif;font-weight:700;letter-spacing:0;font-size:21px;
             padding:0 32px 14px;
             border-bottom:1px solid var(--border);
         }

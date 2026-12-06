@@ -14,6 +14,19 @@
         <button class="btn btn-ghost" onclick="goTo('declarations')">Voir les obligations</button>
       </div>
 
+      <center>
+      <div class="org-links">
+        <a class="org-link" href="https://www.impots.cm" target="_blank" rel="noopener noreferrer" style="text-decoration: none;">
+          <div class="ic"><svg><use href="#i-link"/></svg></div>
+          <div class="meta"><span>Direction Générale des Impôts (DGI)</span><span class="sub">www.impots.cm — Télédéclaration DGI</span></div>
+        </a>
+        <a class="org-link" href="https://www.cnps.cm" target="_blank" rel="noopener noreferrer" style="text-decoration: none;">
+          <div class="ic"><svg><use href="#i-link"/></svg></div>
+          <div class="meta"><span>Caisse Nationale de Prévoyance Sociale (CNPS)</span><span class="sub">www.cnps.cm — Télédéclaration CNPS</span></div>
+        </a>
+      </div>
+      </center>
+
       <div class="kpi-grid">
         <div class="kpi">
           <div class="top"><div class="ic tone-blue"><svg><use href="#i-users"/></svg></div></div>

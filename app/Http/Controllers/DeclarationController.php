@@ -450,7 +450,16 @@ class DeclarationController extends Controller
     public function updateLienVerification(Request $request, $id)
     {
         $data = $request->validate([
-            'lien_verification' => 'nullable|url|max:500',
+            'lien_verification' => [
+                'nullable',
+                'url',
+                'max:500',
+                function ($attribute, $value, $fail) {
+                    if ($value && ! preg_match('/^https?:\/\//i', $value)) {
+                        $fail('Le lien doit commencer par http:// ou https://.');
+                    }
+                },
+            ],
         ]);
 
         $c = Contribuable::findOrFail($id);
