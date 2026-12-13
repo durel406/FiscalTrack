@@ -7,7 +7,9 @@ use App\Document;
 use App\Obligation;
 use App\TrackedDocType;
 use App\Services\FiscalSuiviService;
+use App\Services\MailDeliveryService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
@@ -23,26 +25,44 @@ class DeclarationController extends Controller
 
     public function page()
     {
-        return view('declarations.index', self::donneesSuivi());
+        $data = self::donneesSuivi();
+        $data['authUser'] = fiscaltrackAuthUser();
+
+        return view('declarations.index', $data);
     }
 
     public function typesPage()
     {
-        return view('declarations.types', self::donneesSuivi());
+        $data = self::donneesSuivi();
+        $data['authUser'] = fiscaltrackAuthUser();
+
+        return view('declarations.types', $data);
     }
 
     public static function donneesSuivi()
     {
         $suivi = app(FiscalSuiviService::class);
+        $obligations = Obligation::with(['contribuable', 'trackedDocType', 'documents'])
+            ->orderBy('date_limite')
+            ->orderBy('annee', 'desc')
+            ->get();
 
         return [
-            'initialContribuables'      => Contribuable::latest()->get(),
+            'initialContribuables'      => Contribuable::withCount(['obligations', 'documents'])
+                                             ->addSelect([
+                                                 'last_download_at' => \App\DocumentDownload::select('created_at')
+                                                     ->whereColumn('contribuable_id', 'contribuables.id')
+                                                     ->latest()
+                                                     ->limit(1),
+                                             ])
+                                             ->latest()
+                                             ->get(),
             'initialTrackedDocTypes'    => TrackedDocType::orderBy('nom')->get()
                                              ->map(function ($t) { return $t->toFront(); })->values(),
             'initialDeclarationStatuts' => \App\DeclarationStatut::all(['contribuable_id', 'tracked_doc_type_id', 'statut']),
-            'initialObligations'        => $suivi->listObligationsForFront(),
+            'initialObligations'        => $obligations->map(function ($o) { return $o->toFront(); })->values(),
             'initialNotifications'      => $suivi->listNotificationsForFront(),
-            'suiviKpis'                 => $suivi->kpis(),
+            'suiviKpis'                 => $suivi->kpis($obligations),
         ];
     }
 
@@ -96,6 +116,38 @@ class DeclarationController extends Controller
         $type->delete();
 
         return response()->json(['success' => true]);
+    }
+
+    public function bulkDestroyTrackedDocTypes(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => 'required|array|min:1|max:100',
+            'ids.*' => 'required|integer|distinct|exists:tracked_doc_types,id',
+        ]);
+        $ids = array_map('intval', $data['ids']);
+        $types = TrackedDocType::withCount('obligations')->whereIn('id', $ids)->get();
+        $usedTypes = $types->filter(function (TrackedDocType $type) {
+            return $type->obligations_count > 0;
+        });
+
+        if ($usedTypes->isNotEmpty()) {
+            return response()->json([
+                'message' => 'Suppression impossible : des obligations sont rattachées aux types suivants : '
+                    .$usedTypes->pluck('nom')->implode(', ').'.',
+            ], 422);
+        }
+
+        DB::transaction(function () use ($types) {
+            foreach ($types as $type) {
+                $type->delete();
+            }
+        });
+
+        return response()->json([
+            'success' => true,
+            'count' => $types->count(),
+            'ids' => $types->pluck('id')->values(),
+        ]);
     }
 
     public function updateDeadline(Request $request, $id)
@@ -171,11 +223,12 @@ class DeclarationController extends Controller
             $doc->obligation_id = $obligation->id;
             $doc->fournisseur = $organisme;
             $doc->montant = $obligation->montant ?: 0;
-            $doc->fichier_path = $file->store('documents', 'public');
+            $doc->fichier_path = $file->store('documents', 'local');
             $doc->fichier_nom = $file->getClientOriginalName();
             $doc->fichier_mime = $file->getClientMimeType();
             $doc->save();
             $documentFront = $doc->load('contribuable')->toFront();
+            app(MailDeliveryService::class)->notifyDocumentAvailable($doc);
         }
 
         $this->suivi->mirrorDeclarationStatut($obligation);
@@ -246,6 +299,31 @@ class DeclarationController extends Controller
         return response()->json(['success' => true, 'kpis' => $this->suivi->kpis()]);
     }
 
+    public function bulkDestroyObligations(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => 'required|array|min:1|max:100',
+            'ids.*' => 'required|integer|distinct|exists:obligations,id',
+        ]);
+        $ids = array_map('intval', $data['ids']);
+        $obligations = Obligation::whereIn('id', $ids)->get();
+
+        DB::transaction(function () use ($obligations) {
+            foreach ($obligations as $obligation) {
+                $obligation->delete();
+            }
+        });
+
+        $this->suivi->syncNotifications();
+
+        return response()->json([
+            'success' => true,
+            'count' => $obligations->count(),
+            'ids' => $obligations->pluck('id')->values(),
+            'kpis' => $this->suivi->kpis(),
+        ]);
+    }
+
     /**
      * Dépôt d'un justificatif directement sur une obligation.
      */
@@ -259,19 +337,21 @@ class DeclarationController extends Controller
         ]);
 
         $file = $request->file('fichier');
+        $typeNom = $obligation->trackedDocType ? $obligation->trackedDocType->nom : 'Justificatif';
         $doc = new Document();
         $doc->nom = isset($data['nom']) && $data['nom']
             ? $data['nom']
-            : ('Justificatif — '.$obligation->trackedDocType->nom.' '.$obligation->periode.' '.$obligation->annee);
-        $doc->type = $obligation->trackedDocType->nom;
+            : ('Justificatif — '.$typeNom.' '.$obligation->periode.' '.$obligation->annee);
+        $doc->type = $typeNom;
         $doc->contribuable_id = $obligation->contribuable_id;
         $doc->obligation_id = $obligation->id;
         $doc->fournisseur = $obligation->organisme;
         $doc->montant = 0;
-        $doc->fichier_path = $file->store('documents', 'public');
+        $doc->fichier_path = $file->store('documents', 'local');
         $doc->fichier_nom = $file->getClientOriginalName();
-        $doc->fichier_mime = $file->getClientMimeType();
+        $doc->fichier_mime = $file->getMimeType() ?: $file->getClientMimeType();
         $doc->save();
+        app(MailDeliveryService::class)->notifyDocumentAvailable($doc->fresh(['contribuable']));
 
         // Statut automatique : pièce jointe => obligation clôturée
         $obligation->statut = Obligation::STATUT_JUSTIFICATIF;

@@ -16,7 +16,7 @@ class User extends Authenticatable
      * @var array
      */
     protected $fillable = [
-        'name', 'email', 'password', 'role', 'status', 'identifiant',
+        'name', 'email', 'password', 'role', 'status', 'identifiant', 'contribuable_id', 'must_change_password',
     ];
 
     /**
@@ -35,5 +35,11 @@ class User extends Authenticatable
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'must_change_password' => 'boolean',
     ];
+
+    public function contribuable()
+    {
+        return $this->belongsTo(Contribuable::class);
+    }
 }

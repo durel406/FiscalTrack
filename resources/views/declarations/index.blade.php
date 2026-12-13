@@ -40,17 +40,13 @@
           <div class="value num" id="declKpiProches">0</div>
           <div class="label">Échéance ≤ 7 j</div>
         </div>
-        <div class="kpi">
-          <div class="top"><div class="ic tone-navy"><svg><use href="#i-folder"/></svg></div></div>
-          <div class="value num" id="declKpiSansPiece">0</div>
-          <div class="label">Sans justificatif</div>
-        </div>
       </div>
 
       <div class="panel" style="margin-bottom:16px;">
         <div class="panel-head">
           <div><h3>Obligations à suivre</h3><div class="sub">Filtres opérationnels — le statut se met à jour selon échéance et pièce jointe.</div></div>
           <div class="toolbar obligations-toolbar" style="flex-wrap:wrap;">
+            <button type="button" class="btn btn-ghost" onclick="runObligationBulkDelete()">Supprimer la sélection</button>
             <div class="search-box"><svg><use href="#i-search"/></svg><input placeholder="Nom ou NIU…" id="oblSearch"></div>
             <select class="filter-select" id="oblFilterContrib"><option value="">Tous contribuables</option></select>
             <select class="filter-select" id="oblFilterAnnee"><option value="">Toutes années</option></select>
@@ -87,6 +83,7 @@
           <table class="dossier-table" style="width:100%;min-width:960px;">
             <thead>
               <tr>
+                <th><input type="checkbox" aria-label="Tout sélectionner" onchange="toggleTableSelection('oblTbody','.obligation-select',this.checked)"></th>
                 <th>Contribuable</th>
                 <th>Obligation</th>
                 <th>Période</th>
@@ -116,12 +113,13 @@
   <div class="modal" style="max-width:560px;">
     <div class="modal-head"><h3 id="modalObligationTitle">Nouvelle obligation</h3><button class="mini-btn" type="button" onclick="closeModal('modalObligation')"><svg><use href="#i-x"/></svg></button></div>
     <div class="modal-body">
-      <div class="field"><label>Contribuable</label><select id="f-obl-contrib"></select></div>
-      <div class="field"><label>Type d'obligation</label><select id="f-obl-type"></select></div>
+      <div class="field"><label>Contribuable</label><select id="f-obl-contrib" required></select></div>
+      <div class="field"><label>Type d'obligation</label><select id="f-obl-type" required></select></div>
       <div class="field-row">
-        <div class="field"><label>Année fiscale</label><input type="number" id="f-obl-annee" min="2000" max="2100"></div>
+        <div class="field"><label>Année fiscale</label><input type="number" id="f-obl-annee" min="2000" max="2100" required></div>
         <div class="field"><label>Période</label>
-          <select id="f-obl-periode">
+          <select id="f-obl-periode" required>
+            <option value="" selected>Sélectionner une période</option>
             <option value="T1">T1 (jan–mar)</option>
             <option value="T2">T2 (avr–juin)</option>
             <option value="T3">T3 (juil–sep)</option>

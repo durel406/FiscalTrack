@@ -16,7 +16,7 @@ class CreateDeclarationStatutsTable extends Migration
             $table->increments('id');
 
             $table->unsignedBigInteger('contribuable_id');
-            $table->unsignedBigInteger('tracked_doc_type_id');
+            $table->unsignedInteger('tracked_doc_type_id');
 
             // 'non_declare' par défaut ; 'penalite' est calculé automatiquement
             // côté application quand la date limite est dépassée.

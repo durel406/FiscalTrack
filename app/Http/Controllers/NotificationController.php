@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\AppNotification;
 use App\Services\FiscalSuiviService;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 
 class NotificationController extends Controller
@@ -32,7 +33,7 @@ class NotificationController extends Controller
 
     public function markRead($id)
     {
-        $n = AppNotification::findOrFail($id);
+        $n = $this->accessibleNotifications()->findOrFail($id);
         $n->read_at = now();
         $n->save();
 
@@ -41,10 +42,22 @@ class NotificationController extends Controller
 
     public function markAllRead()
     {
-        AppNotification::unread()->update(['read_at' => now()]);
+        $this->accessibleNotifications()->unread()->update(['read_at' => now()]);
 
         return response()->json([
             'notifications' => $this->suivi->listNotificationsForFront(),
         ]);
+    }
+
+    private function accessibleNotifications()
+    {
+        $user = Auth::user();
+
+        return AppNotification::where(function ($query) use ($user) {
+            $query->where('user_id', $user->id);
+            if ($user->role !== 'contribuable') {
+                $query->orWhereNull('user_id');
+            }
+        });
     }
 }

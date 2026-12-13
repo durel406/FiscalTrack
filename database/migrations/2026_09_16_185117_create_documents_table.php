@@ -24,7 +24,7 @@ class CreateDocumentsTable extends Migration
             $table->unsignedBigInteger('montant')->default(0);
 
             // Contribuable associé (clé étrangère vers la table contribuables)
-            $table->unsignedInteger('contribuable_id')->nullable();
+            $table->unsignedBigInteger('contribuable_id')->nullable();
             $table->foreign('contribuable_id')
                   ->references('id')->on('contribuables')
                   ->onDelete('set null');

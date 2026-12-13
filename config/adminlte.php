@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'google_fonts' => [
+        'allowed' => false,
+    ],
     'menu' => [
         ['header' => 'FiscalTrack'],
         [

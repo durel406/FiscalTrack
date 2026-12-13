@@ -39,6 +39,7 @@ class AppServiceProvider extends ServiceProvider
             $roleKey = $user && $user->role === 'responsable_fiscal' ? 'fiscal' : ($user ? $user->role : null);
 
             $view->with('authUser', $user ? [
+                'id'         => $user->id,
                 'name'       => $user->name,
                 'role'       => $roleKey,
                 'role_label' => $roleLabels[$user->role] ?? $user->role,

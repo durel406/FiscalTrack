@@ -21,6 +21,9 @@
             <option>Classe 6</option><option>Classe 7</option><option>Classe 8</option><option>Classe 9</option>
             <option>IGS Classe</option><option>NON PROFESSIONNEL</option><option value="Autre">Autre</option>
           </select>
+          @if(isset($authUser) && $authUser['role'] === 'admin')
+            <button type="button" class="btn btn-ghost" onclick="runContribuableBulkDelete()">Supprimer la sélection</button>
+          @endif
           <button class="reset-btn" title="Réinitialiser le tableau" onclick="resetContribuables()"><svg><use href="#i-refresh"/></svg>Réinitialiser</button>
         </div>
         <div class="export-group">
@@ -30,10 +33,14 @@
 
       <div class="panel">
         <div class="dossier-scroll">
-          <table class="dossier-table" style="width:100%;min-width:1120px;">
+          <table class="dossier-table" style="width:100%;min-width:1500px;">
             <thead><tr>
-              <th>Nom/Raison sociale</th><th>Prénom/Sigle</th><th>NIU</th><th>Activité principale</th>
-              <th>Régime</th><th>Centre de rattachement</th><th>Ville</th><th>Quartier</th><th>Lieux-dit</th><th>Actions</th>
+              @if(isset($authUser) && $authUser['role'] === 'admin')
+                <th><input type="checkbox" aria-label="Tout sélectionner" onchange="toggleTableSelection('contribTbody','.contrib-select',this.checked)"></th>
+              @endif
+              <th>Nom/Raison sociale</th><th>Prénom/Sigle</th><th>E-mail</th><th>NIU</th><th>Activité principale</th>
+              <th>Régime</th><th>Centre de rattachement</th><th>Ville</th><th>Quartier</th><th>Lieux-dit</th>
+              <th>Obligations</th><th>Documents</th><th>Consultation des justificatifs</th><th>Actions</th>
             </tr></thead>
             <tbody id="contribTbody"></tbody>
           </table>
@@ -51,6 +58,7 @@
         <div class="field"><label>Nom/Raison sociale</label><input id="f-contrib-nom" placeholder="Ex : SARL KOUAM &amp; FILS"></div>
         <div class="field"><label>Prénom/Sigle</label><input id="f-contrib-prenom" placeholder="Ex : K&amp;F"></div>
       </div>
+      <div class="field"><label>E-mail</label><input id="f-contrib-email" type="email" placeholder="contact@entreprise.cm"></div>
       <div class="field"><label>NIU</label><input id="f-contrib-niu" placeholder="M0123456789X"></div>
       <div class="field"><label>Activité principale</label><input id="f-contrib-activite" placeholder="Ex : Commerce général"></div>
       <div class="field-row">
@@ -62,6 +70,7 @@
         <div class="field"><label>Quartier</label><input id="f-contrib-quartier" placeholder="Ex : Akwa"></div>
       </div>
       <div class="field"><label>Lieux-dit</label><input id="f-contrib-lieux-dit" placeholder="Ex : près du marché"></div>
+      <div class="field" id="contrib-detail" style="display:none;white-space:pre-line;"></div>
     </div>
     <div class="modal-foot"><button class="btn btn-ghost" id="modalContribuableCancelBtn" onclick="closeModal('modalContribuable')">Annuler</button><button class="btn btn-primary" id="modalContribuableSaveBtn" onclick="submitContribuable()">Enregistrer</button></div>
   </div>

@@ -6,23 +6,30 @@ use App\Document;
 use App\Contribuable;
 use App\TrackedDocType;
 use App\Obligation;
+use App\DocumentDownload;
 use App\Services\FiscalSuiviService;
+use App\Services\MailDeliveryService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class DocumentController extends Controller
 {
     protected $suivi;
+    protected $mailDelivery;
 
-    public function __construct(FiscalSuiviService $suivi)
+    public function __construct(FiscalSuiviService $suivi, MailDeliveryService $mailDelivery)
     {
         $this->middleware('auth');
         $this->suivi = $suivi;
+        $this->mailDelivery = $mailDelivery;
     }
 
     public function page()
     {
         $data = DeclarationController::donneesSuivi();
+        $data['authUser'] = fiscaltrackAuthUser();
         $data['initialDocuments'] = Document::with('contribuable')->actifs()->latest()->get()
                                         ->map(function ($d) { return $d->toFront(); })->values();
 
@@ -32,6 +39,7 @@ class DocumentController extends Controller
     public function archivesPage()
     {
         return view('archives.index', [
+            'authUser'            => fiscaltrackAuthUser(),
             'initialArchives'      => Document::with('contribuable')->archives()->latest('archived_at')->get()
                                         ->map(function ($d) { return $d->toFront(); })->values(),
             'initialContribuables' => Contribuable::latest()->get(),
@@ -47,6 +55,7 @@ class DocumentController extends Controller
         $this->attachFile($request, $doc);
         $doc->save();
         $this->lierObligation($doc, $data);
+        $this->mailDelivery->notifyDocumentAvailable($doc->fresh(['contribuable']));
 
         return response()->json(['document' => $doc->load('contribuable')->toFront()]);
     }
@@ -54,12 +63,19 @@ class DocumentController extends Controller
     public function update(Request $request, $id)
     {
         $doc = Document::findOrFail($id);
+        $previousObligationId = $doc->obligation_id;
         $data = $this->validated($request);
 
         $doc->fill($this->fields($data));
         $this->attachFile($request, $doc);
         $doc->save();
         $this->lierObligation($doc, $data);
+        if ($previousObligationId && (int) $previousObligationId !== (int) $doc->obligation_id) {
+            $this->syncLinkedObligationStatus((int) $previousObligationId);
+        }
+        if ($request->hasFile('fichier')) {
+            $this->mailDelivery->notifyDocumentAvailable($doc->fresh(['contribuable']));
+        }
 
         return response()->json(['document' => $doc->load('contribuable')->toFront()]);
     }
@@ -69,6 +85,7 @@ class DocumentController extends Controller
         $doc = Document::findOrFail($id);
         $doc->archived_at = now();
         $doc->save();
+        $this->syncLinkedObligationStatus($doc->obligation_id);
 
         return response()->json(['document' => $doc->load('contribuable')->toFront()]);
     }
@@ -78,18 +95,67 @@ class DocumentController extends Controller
         $doc = Document::findOrFail($id);
         $doc->archived_at = null;
         $doc->save();
+        $this->syncLinkedObligationStatus($doc->obligation_id);
 
         return response()->json(['document' => $doc->load('contribuable')->toFront()]);
     }
 
+    public function bulk(Request $request)
+    {
+        $data = $request->validate([
+            'action' => 'required|in:archive,restore,delete',
+            'ids' => 'required|array|min:1|max:100',
+            'ids.*' => 'required|integer|distinct|exists:documents,id',
+        ]);
+
+        if ($data['action'] === 'delete' && Auth::user()->role !== 'admin') {
+            abort(403, 'La suppression définitive est réservée à l’administrateur.');
+        }
+
+        $documents = Document::with('contribuable')->whereIn('id', $data['ids'])->get();
+        $affectedObligationIds = $documents->pluck('obligation_id')->filter()->unique()->values();
+        DB::transaction(function () use ($documents, $data) {
+            foreach ($documents as $document) {
+                if ($data['action'] === 'archive') {
+                    $document->archived_at = now();
+                    $document->save();
+                } elseif ($data['action'] === 'restore') {
+                    $document->archived_at = null;
+                    $document->save();
+                } else {
+                    $this->deleteStoredFile($document);
+                    $document->delete();
+                }
+            }
+        });
+        foreach ($affectedObligationIds as $obligationId) {
+            $this->syncLinkedObligationStatus((int) $obligationId);
+        }
+
+        return response()->json([
+            'success' => true,
+            'count' => $documents->count(),
+            'ids' => $documents->pluck('id')->values(),
+            'documents' => $data['action'] === 'delete'
+                ? []
+                : $documents->map(function (Document $document) {
+                    return $document->fresh('contribuable')->toFront();
+                })->values(),
+        ]);
+    }
+
     public function destroy($id)
     {
-        $doc = Document::findOrFail($id);
-
-        if ($doc->fichier_path && Storage::disk('public')->exists($doc->fichier_path)) {
-            Storage::disk('public')->delete($doc->fichier_path);
+        if (Auth::user()->role !== 'admin') {
+            abort(403, 'La suppression définitive est réservée à l’administrateur.');
         }
+
+        $doc = Document::findOrFail($id);
+        $obligationId = $doc->obligation_id;
+
+        $this->deleteStoredFile($doc);
         $doc->delete();
+        $this->syncLinkedObligationStatus($obligationId);
 
         return response()->json(['success' => true]);
     }
@@ -97,15 +163,43 @@ class DocumentController extends Controller
     public function fichier($id)
     {
         $doc = Document::findOrFail($id);
+        $user = Auth::user();
 
-        if (! $doc->fichier_path || ! Storage::disk('public')->exists($doc->fichier_path)) {
+        if ($user->role === 'contribuable') {
+            if ((int) $user->contribuable_id !== (int) $doc->contribuable_id || $doc->archived_at) {
+                abort(404);
+            }
+        } elseif (! in_array($user->role, ['admin', 'comptable', 'responsable_fiscal'], true)) {
+            abort(403);
+        }
+
+        $disk = $this->fileDisk($doc);
+        if (! $doc->fichier_path || ! $disk || ! Storage::disk($disk)->exists($doc->fichier_path)) {
             abort(404, 'Aucun fichier associé à ce document.');
         }
 
-        return response()->file(
-            storage_path('app/public/'.$doc->fichier_path),
-            ['Content-Type' => $doc->fichier_mime ?: 'application/octet-stream']
-        );
+        if ($user->role === 'contribuable') {
+            $download = DocumentDownload::create([
+                'document_id' => $doc->id,
+                'contribuable_id' => $doc->contribuable_id,
+                'user_id' => $user->id,
+            ]);
+            $this->mailDelivery->notifyDocumentDownloaded($doc, $download->id);
+
+            return Storage::disk($disk)->download(
+                $doc->fichier_path,
+                $doc->fichier_nom ?: basename($doc->fichier_path),
+                [
+                    'Content-Type' => $doc->fichier_mime ?: 'application/octet-stream',
+                    'X-Content-Type-Options' => 'nosniff',
+                ]
+            );
+        }
+
+        return response()->file(Storage::disk($disk)->path($doc->fichier_path), [
+            'Content-Type' => $doc->fichier_mime ?: 'application/octet-stream',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     private function validated(Request $request)
@@ -141,14 +235,33 @@ class DocumentController extends Controller
             return;
         }
 
-        if ($doc->fichier_path && Storage::disk('public')->exists($doc->fichier_path)) {
-            Storage::disk('public')->delete($doc->fichier_path);
-        }
+        $this->deleteStoredFile($doc);
 
         $file = $request->file('fichier');
-        $doc->fichier_path = $file->store('documents', 'public');
+        $doc->fichier_path = $file->store('documents', 'local');
         $doc->fichier_nom  = $file->getClientOriginalName();
-        $doc->fichier_mime = $file->getClientMimeType();
+        $doc->fichier_mime = $file->getMimeType() ?: $file->getClientMimeType();
+    }
+
+    private function fileDisk(Document $doc)
+    {
+        if (! $doc->fichier_path) {
+            return null;
+        }
+
+        if (Storage::disk('local')->exists($doc->fichier_path)) {
+            return 'local';
+        }
+
+        return Storage::disk('public')->exists($doc->fichier_path) ? 'public' : null;
+    }
+
+    private function deleteStoredFile(Document $doc)
+    {
+        $disk = $this->fileDisk($doc);
+        if ($disk) {
+            Storage::disk($disk)->delete($doc->fichier_path);
+        }
     }
 
     /**
@@ -198,5 +311,33 @@ class DocumentController extends Controller
             $this->suivi->mirrorDeclarationStatut($obligation);
             $this->suivi->syncNotifications();
         }
+    }
+
+    private function syncLinkedObligationStatus($obligationId): void
+    {
+        if (! $obligationId) {
+            return;
+        }
+
+        $obligation = Obligation::find($obligationId);
+        if (! $obligation) {
+            return;
+        }
+
+        $hasJustificatif = $obligation->hasJustificatif();
+        if ($hasJustificatif && $obligation->statut !== Obligation::STATUT_JUSTIFICATIF) {
+            $obligation->statut = Obligation::STATUT_JUSTIFICATIF;
+            if (! $obligation->date_depot) {
+                $obligation->date_depot = now()->toDateString();
+            }
+            $obligation->save();
+        } elseif (! $hasJustificatif && $obligation->statut === Obligation::STATUT_JUSTIFICATIF) {
+            $obligation->statut = Obligation::STATUT_A_DECLARER;
+            $obligation->date_depot = null;
+            $obligation->save();
+        }
+
+        $this->suivi->mirrorDeclarationStatut($obligation);
+        $this->suivi->syncNotifications();
     }
 }

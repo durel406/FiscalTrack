@@ -81,7 +81,7 @@ class ProfileController extends Controller
 
         $data = $request->validate([
             'current_password' => ['required', 'string'],
-            'password'         => ['required', 'string', 'min:6', 'confirmed'],
+            'password'         => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
         if (! Hash::check($data['current_password'], $user->password)) {
@@ -113,6 +113,7 @@ class ProfileController extends Controller
             'comptable' => 'Comptable',
             'responsable_fiscal' => 'Responsable fiscal',
             'fiscal' => 'Responsable fiscal',
+            'contribuable' => 'Contribuable',
         ];
         $roleKey = $user->role === 'responsable_fiscal' ? 'fiscal' : $user->role;
 

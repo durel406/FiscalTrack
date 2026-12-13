@@ -2,15 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Contribuable;
+use App\Services\MailDeliveryService;
 use App\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
-    const ROLES = ['admin', 'comptable', 'responsable_fiscal'];
+    const ROLES = ['admin', 'comptable', 'responsable_fiscal', 'contribuable'];
 
     public function __construct()
     {
@@ -35,49 +39,68 @@ class UserController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request, MailDeliveryService $mailDelivery)
     {
         $this->ensureAdmin();
 
         $data = $this->validated($request, true);
+        $initialPassword = $data['password'];
 
         $user = User::create([
             'name'        => $data['name'],
             'email'       => $data['email'],
-            'password'    => Hash::make($data['password']),
+            'password'    => Hash::make($initialPassword),
             'role'        => $data['role'],
             'status'      => $data['status'],
             'identifiant' => $data['role'] === 'admin' ? ($data['identifiant'] ?? null) : null,
+            'contribuable_id' => $data['role'] === 'contribuable' ? $data['contribuable_id'] : null,
+            'must_change_password' => false,
         ]);
+        $activationEmailSent = $user->role === 'contribuable'
+            ? $mailDelivery->notifyTaxpayerAccountCreated($user, $initialPassword)
+            : null;
 
         return response()->json([
             'message' => 'Compte créé.',
             'user'    => $this->toArray($user),
+            'activation_email_sent' => $activationEmailSent,
         ], 201);
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, $id, MailDeliveryService $mailDelivery)
     {
         $this->ensureAdmin();
 
         $user = User::findOrFail($id);
         $data = $this->validated($request, false, $user->id);
 
+        $wasContribuable = $user->role === 'contribuable';
+        $emailChanged = strcasecmp($user->email, $data['email']) !== 0;
+        $notifyTaxpayer = $data['role'] === 'contribuable' && (! $wasContribuable || $emailChanged);
+        $initialPassword = $notifyTaxpayer ? Str::random(14) : null;
         $user->name = $data['name'];
         $user->email = $data['email'];
         $user->role = $data['role'];
         $user->status = $data['status'];
         $user->identifiant = $data['role'] === 'admin' ? ($data['identifiant'] ?? $user->identifiant) : null;
+        $user->contribuable_id = $data['role'] === 'contribuable' ? $data['contribuable_id'] : null;
+        $user->must_change_password = false;
 
-        if (! empty($data['password'])) {
+        if ($notifyTaxpayer) {
+            $user->password = Hash::make($initialPassword);
+        } elseif ($data['role'] !== 'contribuable' && ! empty($data['password'])) {
             $user->password = Hash::make($data['password']);
         }
 
         $user->save();
+        $activationEmailSent = $notifyTaxpayer
+            ? $mailDelivery->notifyTaxpayerAccountCreated($user, $initialPassword)
+            : null;
 
         return response()->json([
             'message' => 'Compte mis à jour.',
             'user'    => $this->toArray($user->fresh()),
+            'activation_email_sent' => $activationEmailSent,
         ]);
     }
 
@@ -115,11 +138,41 @@ class UserController extends Controller
         return response()->json(['message' => 'Compte supprimé.']);
     }
 
+    public function bulkDestroy(Request $request)
+    {
+        $this->ensureAdmin();
+
+        $data = $request->validate([
+            'ids' => 'required|array|min:1|max:100',
+            'ids.*' => 'required|integer|distinct|exists:users,id',
+        ]);
+        $ids = array_map('intval', $data['ids']);
+
+        if (in_array((int) Auth::id(), $ids, true)) {
+            return response()->json([
+                'message' => 'Votre propre compte ne peut pas être supprimé. Retirez-le de la sélection.',
+            ], 422);
+        }
+
+        $users = User::whereIn('id', $ids)->get();
+        DB::transaction(function () use ($users) {
+            foreach ($users as $user) {
+                $user->delete();
+            }
+        });
+
+        return response()->json([
+            'success' => true,
+            'count' => $users->count(),
+            'ids' => $users->pluck('id')->values(),
+        ]);
+    }
+
     private function validated(Request $request, bool $creating, $ignoreId = null): array
     {
         $rules = [
-            'nom'    => ['required', 'string', 'max:100'],
-            'prenom' => ['required', 'string', 'max:100'],
+            'nom'    => ['nullable', 'string', 'max:100'],
+            'prenom' => ['nullable', 'string', 'max:100'],
             'email'  => [
                 'required',
                 'email',
@@ -128,26 +181,60 @@ class UserController extends Controller
             ],
             'role'   => ['required', 'string', 'max:100'],
             'statut' => ['required', 'in:active,inactive'],
-            'password' => [$creating ? 'required' : 'nullable', 'string', 'min:6'],
+            'password' => ['nullable', 'string', 'min:8'],
             'identifiant' => ['nullable', 'string', 'max:100'],
+            'contribuable_id' => [
+                'nullable',
+                'required_if:role,Contribuable,contribuable',
+                'integer',
+                'exists:contribuables,id',
+                Rule::unique('users', 'contribuable_id')->ignore($ignoreId),
+            ],
         ];
 
         $validated = $request->validate($rules);
         $role = $this->normalizeRole($validated['role']);
 
+        if ($creating && $role !== 'contribuable' && empty($validated['password'])) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'password' => ['Le mot de passe est obligatoire pour créer un compte du cabinet.'],
+            ]);
+        }
+        if ($creating && $role === 'contribuable' && empty($validated['password'])) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'password' => ['Le mot de passe initial est obligatoire pour créer un compte contribuable.'],
+            ]);
+        }
+
         if (! in_array($role, self::ROLES, true)) {
             throw \Illuminate\Validation\ValidationException::withMessages([
-                'role' => ['Rôle invalide. Choisissez Administrateur, Comptable ou Responsable fiscal.'],
+                'role' => ['Rôle invalide.'],
+            ]);
+        }
+
+        if ($role === 'contribuable') {
+            $contribuable = Contribuable::findOrFail($validated['contribuable_id']);
+            if (! $contribuable->email || strcasecmp($contribuable->email, $validated['email']) !== 0) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'email' => ['L’adresse e-mail du compte doit correspondre à celle enregistrée dans la fiche contribuable.'],
+                ]);
+            }
+        } elseif (empty($validated['nom']) || empty($validated['prenom'])) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'nom' => ['Le nom et le prénom sont obligatoires pour un membre du cabinet.'],
             ]);
         }
 
         return [
-            'name'        => trim($validated['prenom'].' '.$validated['nom']),
+            'name'        => $role === 'contribuable'
+                ? ($contribuable->nom_raison_sociale ?: $contribuable->nom)
+                : trim($validated['prenom'].' '.$validated['nom']),
             'email'       => $validated['email'],
             'password'    => $validated['password'] ?? null,
             'role'        => $role,
             'status'      => $validated['statut'],
             'identifiant' => $request->input('identifiant'),
+            'contribuable_id' => $validated['contribuable_id'] ?? null,
         ];
     }
 
@@ -157,6 +244,7 @@ class UserController extends Controller
             'Administrateur'      => 'admin',
             'Comptable'           => 'comptable',
             'Responsable fiscal'  => 'responsable_fiscal',
+            'Contribuable'        => 'contribuable',
             'admin'               => 'admin',
             'comptable'           => 'comptable',
             'responsable_fiscal'  => 'responsable_fiscal',
@@ -173,6 +261,7 @@ class UserController extends Controller
             'comptable'          => 'Comptable',
             'responsable_fiscal' => 'Responsable fiscal',
             'fiscal'             => 'Responsable fiscal',
+            'contribuable'       => 'Contribuable',
         ];
 
         return $map[$role] ?? $role;
@@ -189,6 +278,7 @@ class UserController extends Controller
             'role'     => $this->roleLabel($user->role ?: 'comptable'),
             'role_key' => $roleKey ?: 'comptable',
             'statut'   => $user->status ?: 'active',
+            'contribuable_id' => $user->contribuable_id,
         ];
     }
 

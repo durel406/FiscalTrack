@@ -13,6 +13,10 @@
         <div class="panel-head docs-panel-head">
           <div><h3>Gestion des documents</h3></div>
           <div class="toolbar docs-toolbar">
+            <button type="button" class="btn btn-ghost" onclick="runDocumentBulk('archive','docTbody')">Archiver la sélection</button>
+            @if(isset($authUser) && $authUser['role'] === 'admin')
+              <button type="button" class="btn btn-ghost" onclick="runDocumentBulk('delete','docTbody')">Supprimer la sélection</button>
+            @endif
             <div class="search-box"><svg><use href="#i-search"/></svg><input placeholder="Rechercher un document…" id="docSearch"></div>
             <select class="filter-select" id="docFilterContrib"><option value="">Tous contribuables</option></select>
             <select class="filter-select" id="docFilterType"><option value="">Tous les types</option><option>Avis d'imposition</option><option>Quittance</option><option>Facture</option><option>Attestation d'immatriculation</option><option>ATMP</option><option>ACS</option><option>ACF</option></select>
@@ -21,7 +25,7 @@
         </div>
         <div class="docs-table-scroll" role="region" aria-label="Liste des documents" tabindex="0">
         <table class="docs-table">
-          <thead><tr><th>Document</th><th>Contribuable</th><th>Fournisseur</th><th>Montant</th><th>Date de création</th><th>Dernière modification</th><th></th></tr></thead>
+          <thead><tr><th><input type="checkbox" aria-label="Tout sélectionner" onchange="toggleDocumentSelection('docTbody',this.checked)"></th><th>Document</th><th>Contribuable</th><th>Fournisseur</th><th>Montant</th><th>Date de création</th><th>Dernière modification</th><th></th></tr></thead>
           <tbody id="docTbody"></tbody>
         </table>
         </div>
@@ -35,12 +39,12 @@
     <div class="modal-body">
       <div class="field"><label>Nom du document</label><input id="f-doc-nom" placeholder="Ex : Quittance IGS T3"></div>
       <div class="field-row">
-        <div class="field"><label>Type</label><select id="f-doc-type" onchange="onDocTypeChange()"><option>Avis d'imposition</option><option>Quittance</option><option>Reçue</option><option>Facture de vente</option><option>Facture d'achat</option><option>Attestation d'immatriculation</option><option>ATMP</option><option>ACS</option><option>ACF</option><option>Autres</option></select><input type="text" id="f-doc-type-autre" class="autre-field" placeholder="Précisez le type de document" style="display:none;"></div>
+        <div class="field"><label>Type</label><select id="f-doc-type" onchange="onDocTypeChange()" required><option value="" selected>Sélectionner un type</option><option>Avis d'imposition</option><option>Quittance</option><option>Reçue</option><option>Facture de vente</option><option>Facture d'achat</option><option>Attestation d'immatriculation</option><option>ATMP</option><option>ACS</option><option>ACF</option><option>Autres</option></select><input type="text" id="f-doc-type-autre" class="autre-field" placeholder="Précisez le type de document" style="display:none;"></div>
         <div class="field"><label>Contribuable associé</label><select id="f-doc-contrib"></select></div>
       </div>
       <div class="field-row">
         <div class="field"><label>Fournisseur</label><input id="f-doc-fournisseur" placeholder="Ex : DGI Cameroun"></div>
-        <div class="field"><label id="f-doc-montant-label">Montant (FCFA)</label><input id="f-doc-montant" type="number" placeholder="0"></div>
+        <div class="field"><label id="f-doc-montant-label">Montant (FCFA)</label><input id="f-doc-montant" type="number" placeholder="Montant en FCFA"></div>
       </div>
       <div class="field">
         <label>Fichiers numériques (PDF, PNG, JPG)</label>

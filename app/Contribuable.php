@@ -6,11 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class Contribuable extends Model
 {
+    protected $hidden = ['pass'];
+
     protected $fillable = [
         'nom',
         'nom_raison_sociale',
         'prenom_sigle',
         'niu',
+        'email',
         'activite_principale',
         'regime',
         'cat',
@@ -52,6 +55,21 @@ class Contribuable extends Model
     public function obligations()
     {
         return $this->hasMany(Obligation::class);
+    }
+
+    public function documents()
+    {
+        return $this->hasMany(Document::class);
+    }
+
+    public function user()
+    {
+        return $this->hasOne(User::class);
+    }
+
+    public function downloads()
+    {
+        return $this->hasMany(DocumentDownload::class);
     }
 
     /**

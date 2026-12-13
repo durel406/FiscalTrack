@@ -5,6 +5,7 @@ namespace App\Services;
 use App\AppNotification;
 use App\Document;
 use App\Obligation;
+use App\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -13,9 +14,11 @@ class FiscalSuiviService
     /**
      * KPIs de suivi fiscal pour le dashboard.
      */
-    public function kpis()
+    public function kpis($obligations = null)
     {
-        $obligations = Obligation::with(['documents', 'trackedDocType', 'contribuable'])->get();
+        if ($obligations === null) {
+            $obligations = Obligation::with(['documents'])->get();
+        }
 
         $enAttente = 0;
         $enRetard = 0;
@@ -26,10 +29,16 @@ class FiscalSuiviService
         $avecPiece = 0;
 
         foreach ($obligations as $o) {
-            $bucket = $o->toFront()['echeance_bucket'];
-            $hasPiece = $o->hasJustificatif();
+            $cloturee = $o->isCloturee();
+            $bucket = Obligation::echeanceBucket($o->joursAvantEcheance(), $cloturee);
+            $docs = $o->relationLoaded('documents')
+                ? $o->documents->whereNull('archived_at')
+                : $o->documents()->actifs()->get();
+            $hasPiece = $docs->contains(function ($d) {
+                return ! empty($d->fichier_path);
+            });
 
-            if ($o->isCloturee()) {
+            if ($cloturee) {
                 $cloturees++;
             } else {
                 $enAttente++;
@@ -53,20 +62,18 @@ class FiscalSuiviService
         }
 
         $total = $obligations->count();
-        $conformite = $total ? (int) round(($cloturees / $total) * 100) : null;
-
         return [
             'contribuables_actifs'   => \App\Contribuable::where('statut', 'active')->count(),
+            'contribuables_total'    => \App\Contribuable::count(),
             'obligations_total'      => $total,
             'obligations_en_attente' => $enAttente,
             'obligations_en_retard'  => $enRetard,
             'obligations_proches'    => $proches,
             'obligations_aujourdhui' => $aujourdhui,
             'obligations_cloturees'  => $cloturees,
-            'sans_justificatif'      => $sansPiece,
             'avec_justificatif'      => $avecPiece,
             'documents_ged'          => Document::actifs()->count(),
-            'taux_conformite'        => $conformite,
+            'documents_total'        => Document::count(),
             'notifications_non_lues' => AppNotification::unread()->count(),
         ];
     }
@@ -79,9 +86,8 @@ class FiscalSuiviService
     {
         $today = Carbon::today();
         $created = 0;
-        $openKeys = [];
 
-        $obligations = Obligation::with(['contribuable', 'trackedDocType'])
+        $obligations = Obligation::with(['contribuable.user', 'trackedDocType'])
             ->whereNotNull('date_limite')
             ->whereNotIn('statut', [Obligation::STATUT_DECLARE, Obligation::STATUT_JUSTIFICATIF])
             ->get();
@@ -146,34 +152,46 @@ class FiscalSuiviService
                 $type,
                 $o->date_limite->format('Y-m-d')
             );
-            $openKeys[] = $key;
 
             $existing = AppNotification::where('dedupe_key', $key)->first();
             if ($existing) {
                 $existing->message = $msg;
                 $existing->title = $title;
                 $existing->save();
-                continue;
+            } else {
+                AppNotification::create([
+                    'obligation_id' => $o->id,
+                    'user_id'       => null,
+                    'type'          => $type,
+                    'title'         => $title,
+                    'message'       => $msg,
+                    'dedupe_key'    => $key,
+                ]);
+                $created++;
             }
 
-            AppNotification::create([
-                'obligation_id' => $o->id,
-                'user_id'       => null,
-                'type'          => $type,
-                'title'         => $title,
-                'message'       => $msg,
-                'dedupe_key'    => $key,
-            ]);
-            $created++;
-        }
+            $user = $contribuable ? $contribuable->user : null;
+            if ($user && $user->status === 'active') {
+                AppNotification::firstOrCreate(
+                    ['dedupe_key' => 'taxpayer:'.$user->id.':'.$key],
+                    [
+                        'obligation_id' => $o->id,
+                        'user_id' => $user->id,
+                        'contribuable_id' => $contribuable->id,
+                        'type' => $type,
+                        'title' => $title,
+                        'message' => $msg,
+                    ]
+                );
 
-        // Retirer les alertes obsolètes (obligation clôturée ou hors fenêtre)
-        if (! empty($openKeys)) {
-            AppNotification::whereNotIn('dedupe_key', $openKeys)
-                ->whereIn('type', ['proche', 'aujourdhui', 'retard'])
-                ->delete();
-        } else {
-            AppNotification::whereIn('type', ['proche', 'aujourdhui', 'retard'])->delete();
+                app(MailDeliveryService::class)->sendObligationReminder(
+                    $user,
+                    $o,
+                    $type,
+                    $title,
+                    $msg
+                );
+            }
         }
 
         return $created;
@@ -193,9 +211,17 @@ class FiscalSuiviService
 
     public function listNotificationsForFront()
     {
-        $this->syncNotifications();
+        $user = auth()->user();
+        $query = AppNotification::with('obligation');
+        if ($user && $user->role === 'contribuable') {
+            $query->where('user_id', $user->id);
+        } elseif ($user) {
+            $query->where(function ($notifications) use ($user) {
+                $notifications->whereNull('user_id')->orWhere('user_id', $user->id);
+            });
+        }
 
-        return AppNotification::with('obligation')
+        return $query
             ->orderByRaw("CASE type WHEN 'retard' THEN 0 WHEN 'aujourdhui' THEN 1 ELSE 2 END")
             ->orderByDesc('created_at')
             ->limit(100)

@@ -49,7 +49,7 @@
       </div>
       <div style="padding:16px 18px 20px;">
         <div class="field"><label>Mot de passe actuel</label><input id="f-profile-current" type="password" autocomplete="current-password"></div>
-        <div class="field"><label>Nouveau mot de passe</label><input id="f-profile-password" type="password" autocomplete="new-password" placeholder="6 caractères minimum"></div>
+        <div class="field"><label>Nouveau mot de passe</label><input id="f-profile-password" type="password" autocomplete="new-password" minlength="8" placeholder="8 caractères minimum"></div>
         <div class="field"><label>Confirmer le nouveau mot de passe</label><input id="f-profile-password-confirm" type="password" autocomplete="new-password"></div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
           <button class="btn btn-primary" type="button" onclick="saveProfilePassword()">Modifier le mot de passe</button>

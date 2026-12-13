@@ -16,11 +16,13 @@
   <div class="panel">
     <div class="panel-head">
       <div><h3>Catalogue</h3><div class="sub">Utilisé lors de la création d'une obligation de suivi.</div></div>
+      <button type="button" class="btn btn-ghost" onclick="runTrackedTypeBulkDelete()">Supprimer la sélection</button>
     </div>
     <div class="tracked-types-table-scroll" role="region" aria-label="Catalogue des types d'obligations" tabindex="0" style="padding:0 18px 16px;overflow:auto;">
       <table class="tracked-types-table">
         <thead>
           <tr>
+            <th><input type="checkbox" aria-label="Tout sélectionner" onchange="toggleTableSelection('trackedDocList','.tracked-type-select',this.checked)"></th>
             <th>Libellé</th>
             <th>Périodicité</th>
             <th>Organisme</th>
@@ -38,10 +40,11 @@
     <div class="modal-head"><h3 id="modalTrackedTypeTitle">Ajouter un type d'obligation</h3><button class="mini-btn" type="button" onclick="closeModal('modalTrackedType')"><svg><use href="#i-x"/></svg></button></div>
     <div class="modal-body">
       <input type="hidden" id="f-tracked-id">
-      <div class="field"><label>Libellé</label><input id="f-tracked-nom" placeholder="Ex : IGS, TVA, Cotisations CNPS"></div>
+      <div class="field"><label>Libellé</label><input id="f-tracked-nom" placeholder="Ex : IGS, TVA, Cotisations CNPS" required></div>
       <div class="field-row">
         <div class="field"><label>Périodicité</label>
-          <select id="f-tracked-periodicite">
+          <select id="f-tracked-periodicite" required>
+            <option value="" selected>Sélectionner une périodicité</option>
             <option value="libre">Libre</option>
             <option value="mensuelle">Mensuelle</option>
             <option value="trimestrielle">Trimestrielle</option>

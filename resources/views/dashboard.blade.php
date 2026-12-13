@@ -28,46 +28,52 @@
       </center>
 
       <div class="kpi-grid">
+        @if(in_array($authUser['role'], ['admin', 'comptable'], true))
+        <a class="kpi kpi-link" href="{{ route('contribuables.index') }}">
+        @else
         <div class="kpi">
+        @endif
           <div class="top"><div class="ic tone-blue"><svg><use href="#i-users"/></svg></div></div>
-          <div class="value num" id="kpiContribuables">0</div>
+          <div class="value num" id="kpiContribuables">0 / 0</div>
           <div class="label">Contribuables actifs</div>
+        @if(in_array($authUser['role'], ['admin', 'comptable'], true))
+        </a>
+        @else
         </div>
-        <div class="kpi">
+        @endif
+        <a class="kpi kpi-link" href="{{ route('declarations.index') }}">
           <div class="top"><div class="ic tone-amber"><svg><use href="#i-clock"/></svg></div></div>
-          <div class="value num" id="kpiDeclarationsEnAttente">0</div>
+          <div class="value num" id="kpiDeclarationsEnAttente">0 / 0</div>
           <div class="label">Obligations en attente</div>
-        </div>
-        <div class="kpi">
+        </a>
+        <a class="kpi kpi-link" href="{{ route('declarations.index') }}">
           <div class="top"><div class="ic tone-amber"><svg><use href="#i-alert"/></svg></div></div>
-          <div class="value num" id="kpiRetards">0</div>
+          <div class="value num" id="kpiRetards">0 / 0</div>
           <div class="label">En retard</div>
-        </div>
-        <div class="kpi">
+        </a>
+        <a class="kpi kpi-link" href="{{ route('declarations.index') }}">
           <div class="top"><div class="ic tone-blue"><svg><use href="#i-alert"/></svg></div></div>
-          <div class="value num" id="kpiProches">0</div>
+          <div class="value num" id="kpiProches">0 / 0</div>
           <div class="label">Échéance ≤ 7 jours</div>
-        </div>
+        </a>
+        @if(in_array($authUser['role'], ['admin', 'comptable'], true))
+        <a class="kpi kpi-link" href="{{ route('documents.index') }}">
+        @else
         <div class="kpi">
+        @endif
           <div class="top"><div class="ic tone-navy"><svg><use href="#i-folder"/></svg></div></div>
-          <div class="value num" id="kpiSansPiece">0</div>
-          <div class="label">Sans justificatif</div>
-        </div>
-        <div class="kpi">
-          <div class="top"><div class="ic tone-navy"><svg><use href="#i-folder"/></svg></div></div>
-          <div class="value num" id="kpiDocuments">0</div>
+          <div class="value num" id="kpiDocuments">0 / 0</div>
           <div class="label">Documents dans la GED</div>
+        @if(in_array($authUser['role'], ['admin', 'comptable'], true))
+        </a>
+        @else
         </div>
-        <div class="kpi">
+        @endif
+        <a class="kpi kpi-link" href="{{ route('declarations.index') }}">
           <div class="top"><div class="ic tone-green"><svg><use href="#i-check"/></svg></div></div>
-          <div class="value num" id="kpiConformite">—</div>
-          <div class="label">Taux de conformité</div>
-        </div>
-        <div class="kpi">
-          <div class="top"><div class="ic tone-green"><svg><use href="#i-check"/></svg></div></div>
-          <div class="value num" id="kpiCloturees">0</div>
+          <div class="value num" id="kpiCloturees">0 / 0</div>
           <div class="label">Obligations clôturées</div>
-        </div>
+        </a>
       </div>
 
       <div class="grid-2">

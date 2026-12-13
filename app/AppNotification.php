@@ -11,6 +11,8 @@ class AppNotification extends Model
     protected $fillable = [
         'obligation_id',
         'user_id',
+        'contribuable_id',
+        'document_id',
         'type',
         'title',
         'message',
@@ -23,6 +25,11 @@ class AppNotification extends Model
     public function obligation()
     {
         return $this->belongsTo(Obligation::class);
+    }
+
+    public function document()
+    {
+        return $this->belongsTo(Document::class);
     }
 
     public function scopeUnread($query)
@@ -38,6 +45,10 @@ class AppNotification extends Model
             'id'            => $this->id,
             'key'           => $this->dedupe_key,
             'obligation_id' => $this->obligation_id,
+            'document_id'   => $this->document_id,
+            'url'           => $this->document_id
+                ? url('/documents/'.$this->document_id.'/fichier')
+                : ($this->obligation_id ? url('/espace-contribuable') : null),
             'tone'          => $tone,
             'type'          => $this->type,
             'title'         => $this->title,

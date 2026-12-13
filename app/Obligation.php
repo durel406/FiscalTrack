@@ -137,7 +137,7 @@ class Obligation extends Model
         $type = $this->trackedDocType;
         $contrib = $this->contribuable;
         $docs = $this->relationLoaded('documents')
-            ? $this->documents
+            ? $this->documents->whereNull('archived_at')
             : $this->documents()->actifs()->get();
 
         $hasFile = $docs->contains(function ($d) {

@@ -12,7 +12,7 @@ class CreateObligationsTable extends Migration
         if (! Schema::hasTable('obligations')) {
             Schema::create('obligations', function (Blueprint $table) {
                 $table->increments('id');
-                $table->unsignedInteger('contribuable_id');
+                $table->unsignedBigInteger('contribuable_id')->nullable();
                 $table->unsignedInteger('tracked_doc_type_id');
                 $table->unsignedSmallInteger('annee');
                 $table->string('periode', 20); // T1..T4, M01..M12, ANNUEL, AUTRE
@@ -56,9 +56,11 @@ class CreateObligationsTable extends Migration
                 }
 
                 $statut = $row->statut === 'declare' ? 'declare' : 'a_declarer';
-                $dateLimite = DB::table('tracked_doc_types')
-                    ->where('id', $row->tracked_doc_type_id)
-                    ->value('date_limite');
+                $dateLimite = Schema::hasColumn('tracked_doc_types', 'date_limite')
+                    ? DB::table('tracked_doc_types')
+                        ->where('id', $row->tracked_doc_type_id)
+                        ->value('date_limite')
+                    : null;
 
                 DB::table('obligations')->insert([
                     'contribuable_id'     => $row->contribuable_id,

@@ -5,23 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ config('app.name', 'FiscalTrack') }} — Bienvenue</title>
     <link rel="icon" type="image/png" href="{{ asset('images/fiscaltrack-logo.png') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root{
-            --blue:#1C7CF2;
-            --blue-dark:#0F5FD1;
-            --indigo:#3B2FD1;
-            --gray-hero:#D9D9D9;
-            --gray-box:rgba(70,70,70,.55);
-            --text-dark:#1F2430;
-            --text-body:#3B3F46;
-            --card-shadow: 0 12px 28px rgba(20,30,60,.10);
+            --navy:#223967;
+            --blue:#526fb0;
+            --blue-dark:#40588b;
+            --indigo:#74639c;
+            --gray-hero:linear-gradient(145deg,#223967 0%,#344c7e 56%,#4b6094 100%);
+            --gray-box:rgba(22,39,73,.48);
+            --text-dark:#24324b;
+            --text-body:#596780;
+            --card-shadow:0 12px 28px rgba(34,57,103,.10);
         }
         *{box-sizing:border-box;margin:0;padding:0;}
         body{
-            font-family:'Poppins', sans-serif;
+            font-family:'Segoe UI', Arial, sans-serif;
             color:var(--text-dark);
             background:#fff;
         }
@@ -46,7 +44,7 @@
         .brand-logo{height:34px;width:auto;display:block;}
 
         .navbar-title{
-            font-size:22px;font-weight:700;color:var(--blue);
+            font-size:22px;font-weight:700;color:var(--navy);
             position:absolute;left:50%;transform:translateX(-50%);
         }
 
@@ -57,8 +55,9 @@
             padding:10px 22px;border-radius:999px;
             transition:background .18s ease, transform .18s ease, box-shadow .18s ease;
         }
-        .btn-connexion:hover{background:#2f24ad;transform:translateY(-2px);box-shadow:0 7px 16px rgba(59,47,209,.2);}
+        .btn-connexion:hover{background:#625286;transform:translateY(-2px);box-shadow:0 7px 16px rgba(116,99,156,.22);}
         .btn-connexion:active{transform:scale(.97);}
+        .btn-connexion:focus-visible{outline:3px solid rgba(112,136,200,.42);outline-offset:3px;}
 
         /* ===== Hero ===== */
         .hero{
@@ -82,15 +81,15 @@
         }
         .hero-text{
             margin-top:20px;max-width:460px;
-            color:var(--text-body);font-size:15px;line-height:1.65;
+            color:#e0e6f2;font-size:15px;line-height:1.65;
         }
 
         .hero-emblem{display:flex;justify-content:center;align-items:center;position:relative;}
         .emblem-circle{
             width:320px;height:320px;border-radius:50%;
-            background:radial-gradient(circle at 35% 30%, #BFD9F7, #8FBBEC 55%, #6FA6E6 100%);
+            background:radial-gradient(circle at 35% 30%, #f5f4fa, #e2e7f3 55%, #cbd6ed 100%);
             display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
-            box-shadow:inset 0 0 40px rgba(255,255,255,.35);
+            box-shadow:inset 0 0 40px rgba(255,255,255,.6),0 12px 32px rgba(20,35,65,.14);
         }
         .emblem-logo{width:220px;height:auto;display:block;}
 
@@ -98,11 +97,11 @@
         .features{
             padding:56px 60px 46px;
             display:grid;grid-template-columns:repeat(3, 1fr);gap:26px;
-            background:#fff;
+            background:#f7f7fb;
             margin-top:-18px;
         }
         .card{
-            position:relative;background:#fff;border-radius:16px;
+            position:relative;background:#fff;border:1px solid #e1e4ed;border-radius:8px;
             box-shadow:var(--card-shadow);
             padding:26px 24px 26px 34px;overflow:hidden;
             animation:welcomeRise .45s cubic-bezier(.2,.7,.25,1) both;
@@ -113,22 +112,22 @@
         .card:hover{transform:translateY(-4px);box-shadow:0 18px 34px rgba(20,30,60,.16);}
         .card::before{
             content:"";position:absolute;left:0;top:10px;bottom:10px;width:10px;
-            background:var(--blue);border-radius:0 8px 8px 0;
+            background:var(--indigo);border-radius:0 8px 8px 0;
         }
         .card-icon{
             width:46px;height:46px;border-radius:12px;
-            background:rgba(28,124,242,.10);
+            background:rgba(82,111,176,.10);
             display:flex;align-items:center;justify-content:center;
             color:var(--blue);margin-bottom:14px;
             transition:transform .2s ease,background-color .2s ease;
         }
-        .card:hover .card-icon{transform:scale(1.06);background:rgba(28,124,242,.16);}
-        .card h3{color:var(--blue);font-size:17px;font-weight:700;margin-bottom:8px;}
+        .card:hover .card-icon{transform:scale(1.06);background:rgba(82,111,176,.16);}
+        .card h3{color:#223967;font-size:17px;font-weight:700;margin-bottom:8px;}
         .card p{color:var(--text-body);font-size:14px;line-height:1.55;}
 
         /* ===== Bottom bar ===== */
         .bottom-bar{
-            background:var(--blue);color:#fff;
+            background:var(--indigo);color:#fff;
             padding:20px 40px;
             display:flex;justify-content:center;gap:70px;flex-wrap:wrap;
             animation:welcomeFade .5s .24s ease-out both;

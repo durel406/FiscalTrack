@@ -1,3 +1,17 @@
+@php
+    $layoutSectionPermissions = [
+        'dashboard' => ['admin', 'comptable', 'fiscal'],
+        'contribuables' => ['admin', 'comptable'],
+        'documents' => ['admin', 'comptable'],
+        'archives' => ['admin', 'comptable'],
+        'declarations' => ['admin', 'comptable', 'fiscal'],
+        'declarationTypes' => ['admin', 'comptable', 'fiscal'],
+        'notifications' => ['admin', 'comptable', 'fiscal'],
+        'comptes' => ['admin'],
+        'profile' => ['admin', 'comptable', 'fiscal'],
+        'settings' => ['admin', 'comptable', 'fiscal'],
+    ];
+@endphp
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -5,74 +19,91 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FiscalTrack — @yield('title', 'Tableau de bord')</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="{{ asset('vendor/xlsx/xlsx-lite.js') }}"></script>
+<script src="{{ asset('vendor/xlsx/xlsx.full.min.js') }}"></script>
 <style>
 /* ============ TOKENS ============ */
 :root{
-  --navy-900:#1595df;
-  --navy-800:#0f6fb7;
-  --indigo-600:#1595df;
-  --blue-600:#1595df;
-  --blue-500:#1c8fe6;
-  --blue-400:#7fc8f8;
-  --ice-200:#dff0ff;
-  --ice-100:#edf7ff;
-  --bg:#f5f5f5;
-  --bg-subtle:#f9fbff;
+  --navy-900:#223967;
+  --navy-800:#344c7e;
+  --indigo-600:#4b6094;
+  --blue-600:#526fb0;
+  --blue-500:#7088c8;
+  --blue-400:#a0b0da;
+  --ice-200:#e0e3f2;
+  --ice-100:#f0eff7;
+  --rose-400:#d7a0bd;
+  --topbar-bg:#74639c;
+  --sidebar-bg:#f6f7f9;
+  --sidebar-text:#29364d;
+  --sidebar-muted:#69758a;
+  --sidebar-line:#e2e5eb;
+  --sidebar-hover:#eceff4;
+  --sidebar-active:#d8eaf7;
+  --sidebar-active-text:#223967;
+  --bg:#f4f4f9;
+  --bg-subtle:#faf9fc;
   --surface:#ffffff;
-  --line:#dfeaf5;
-  --text-900:#1e2d3d;
-  --text-600:#52657a;
-  --text-400:#7d8ea2;
+  --kpi-surface:rgba(255,255,255,.76);
+  --line:#e4e5ef;
+  --text-900:#202d45;
+  --text-600:#596780;
+  --text-400:#8792a8;
   --amber:#d78a2c;
   --amber-bg:#fff3e3;
   --green:#2d8b68;
   --green-bg:#ebf7f2;
   --red:#d65552;
   --red-bg:#fdeceb;
-  --table-header-bg:#edf5ff;
-  --table-header-border:#cfe5ff;
-  --table-header-text:#214b7a;
-  --title-navy:#0f6fb7;
+  --table-header-bg:#f1eff7;
+  --table-header-border:#e1ddec;
+  --table-header-text:#405274;
+  --title-navy:#223967;
   --dossier-orange:#d78a2c;
   --dossier-orange-dark:#b8761e;
-  --radius:12px;
-  --shadow-sm:0 1px 2px rgba(21,149,223,.04);
-  --shadow-md:0 16px 28px rgba(15,111,183,.12);
+  --radius:8px;
+  --shadow-sm:0 1px 2px rgba(38,60,109,.05);
+  --shadow-md:0 16px 28px rgba(38,60,109,.11);
 }
 /* ============ MODE SOMBRE ============
    Bascule via .dark sur <body> (voir bouton lune/soleil de l'appbar).
    Comme la plupart des composants utilisent déjà var(--bg), var(--surface),
    var(--line), var(--text-...), les redéfinir ici assombrit toute l'application. */
 body.dark{
-  --navy-900:#13251e;
-  --navy-800:#1d382c;
-  --indigo-600:#1E67C7;
-  --blue-600:#78B2FA;
-  --blue-500:#5599EF;
-  --blue-400:#376FAE;
-  --ice-200:#425B77;
-  --ice-100:#26394F;
-  --bg:#171f1a;
-  --bg-subtle:#1d2821;
-  --surface:#222e26;
-  --line:#36443a;
-  --text-900:#edf1eb;
-  --text-600:#b3beb5;
-  --text-400:#87958b;
+  --navy-900:#172442;
+  --navy-800:#22345a;
+  --indigo-600:#364d7d;
+  --blue-600:#8da5e0;
+  --blue-500:#7792d1;
+  --blue-400:#526b9f;
+  --ice-200:#394768;
+  --ice-100:#293550;
+  --rose-400:#c18aaa;
+  --topbar-bg:#594a78;
+  --sidebar-bg:#20283a;
+  --sidebar-text:#e5e9f2;
+  --sidebar-muted:#a8b2c7;
+  --sidebar-line:#36415a;
+  --sidebar-hover:#2a3449;
+  --sidebar-active:#303d59;
+  --sidebar-active-text:#f0f2f8;
+  --bg:#171c2b;
+  --bg-subtle:#1d2436;
+  --surface:#222a3e;
+  --kpi-surface:rgba(34,42,62,.86);
+  --line:#36415a;
+  --text-900:#edf0f8;
+  --text-600:#b4bfd6;
+  --text-400:#8793ad;
   --amber:#e0a174;
-  --amber-bg:#3b2b22;
+  --amber-bg:#3b2b27;
   --green:#83c29b;
-  --green-bg:#26392d;
+  --green-bg:#26392f;
   --red:#e17c70;
-  --red-bg:#3b2826;
-  --table-header-bg:#263748;
-  --table-header-border:#3A536D;
-  --table-header-text:#C4D9F2;
-  --title-navy:#234b3c;
+  --red-bg:#3b282b;
+  --table-header-bg:#29344b;
+  --table-header-border:#3b4965;
+  --table-header-text:#c7d2ea;
+  --title-navy:#aebde0;
   --dossier-orange:#c47a53;
   --dossier-orange-dark:#a85f3b;
   --shadow-sm:0 1px 2px rgba(0,0,0,.2);
@@ -98,13 +129,13 @@ body{transition:background-color .2s ease, color .2s ease;}
 *{box-sizing:border-box;margin:0;padding:0;}
 html,body{height:100%;}
 body{
-  font-family:'Poppins',sans-serif;
+  font-family:'Segoe UI',Arial,sans-serif;
   background:var(--bg);
   color:var(--text-900);
   -webkit-font-smoothing:antialiased;
   overflow:hidden;
 }
-h1,h2,h3,.display{font-family:'Poppins',sans-serif;}
+h1,h2,h3,.display{font-family:'Segoe UI',Arial,sans-serif;}
 .num{font-family:Consolas,'Courier New',monospace;}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
 input,select{font-family:inherit;}
@@ -114,30 +145,21 @@ input,select{font-family:inherit;}
 ::-webkit-scrollbar-track{background:transparent;}
 
 /* ============ SHELL ============ */
-.shell{display:grid;grid-template-columns:248px minmax(0,1fr);grid-template-rows:66px 1fr;height:100vh;}
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);grid-template-rows:54px 58px minmax(0,1fr);height:100vh;transition:grid-template-columns .22s ease;}
 
 /* ============ SIDEBAR ============ */
 .sidebar{
-  grid-row:1 / 3;
-  background:var(--navy-900);
-  color:#fff;
+  grid-row:3;
+  min-width:0;
+  background:var(--sidebar-bg);
+  color:var(--sidebar-text);
+  border-right:1px solid var(--sidebar-line);
   display:flex;flex-direction:column;
   padding:16px 12px;
   position:relative;
   z-index:20;
   transition:transform .25s ease;
   overflow:hidden;
-}
-.sidebar > img{
-  display:block;
-  width:118px;
-  max-width:70%;
-  height:auto;
-  margin:0 auto 12px;
-  object-fit:contain;
-  padding:4px 8px;
-  background:#fff;
-  border-radius:3px;
 }
 .sidebar-nav-scroll{
   flex:1;
@@ -148,9 +170,9 @@ input,select{font-family:inherit;}
   margin-right:-2px;
 }
 .sidebar-nav-scroll::-webkit-scrollbar{width:4px;}
-.sidebar-nav-scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:4px;}
-.appbar-global-search{position:relative;z-index:40;display:flex;flex:1;min-width:150px;max-width:440px;margin:0 18px;}
-.appbar-search-control{display:flex;align-items:center;gap:8px;width:100%;padding:0 9px;border:1px solid var(--line);border-radius:4px;background:var(--bg);}
+.sidebar-nav-scroll::-webkit-scrollbar-thumb{background:rgba(105,117,138,.35);border-radius:4px;}
+.appbar-global-search{position:relative;z-index:40;display:flex;width:100%;min-width:150px;max-width:440px;justify-self:center;margin:0;}
+.appbar-search-control{display:flex;align-items:center;gap:8px;width:100%;padding:0 12px;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:0 1px 3px rgba(27,35,56,.06);}
 .appbar-search-control>svg{width:15px;height:15px;flex:none;color:var(--text-400);}
 .appbar-search-control input{width:100%;min-width:0;height:36px;border:0;outline:0;background:transparent;color:var(--text-900);font-size:12px;}
 .appbar-search-control input::placeholder{color:var(--text-400);}
@@ -168,16 +190,16 @@ input,select{font-family:inherit;}
 /* .brand{display:flex;align-items:center;gap:10px;padding:0 8px 22px 8px;}
 .brand-mark{width:34px;height:34px;position:relative;flex:none;}
 .brand-mark svg{width:100%;height:100%;display:block;}
-.brand-word{font-family:'Poppins',sans-serif;font-weight:700;font-size:17px;line-height:1;}
+.brand-word{font-family:'Segoe UI',Arial,sans-serif;font-weight:700;font-size:17px;line-height:1;}
 .brand-word span{font-weight:400;color:var(--ice-200);} */
 .role-pill{display:none;}
 
 .nav-group{margin-bottom:4px;}
-.nav-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:rgba(255,255,255,.4);padding:14px 12px 6px;}
+.nav-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--sidebar-muted);padding:14px 12px 6px;}
 .nav-item{
   display:flex;align-items:center;gap:11px;
   padding:10px 12px;margin:2px 0;border-radius:4px;
-  font-size:13.5px;font-weight:500;color:rgba(255,255,255,.8);
+  font-size:13.5px;font-weight:500;color:var(--sidebar-text);
   position:relative;transition:background .15s;
   text-decoration:none;cursor:pointer;
 }
@@ -186,62 +208,87 @@ input,select{font-family:inherit;}
   margin-left:auto;background:var(--blue-500);color:#fff;font-size:10.5px;font-weight:700;
   min-width:18px;height:18px;border-radius:20px;display:flex;align-items:center;justify-content:center;padding:0 5px;
 }
-.nav-item:hover{background:rgba(255,255,255,.07);color:#fff;}
-.nav-item.active{background:rgba(255,255,255,.1);color:#fff;}
+.nav-item:hover{background:var(--sidebar-hover);color:var(--sidebar-active-text);}
+.nav-item.active{background:var(--sidebar-active);color:var(--sidebar-active-text);}
 .nav-item.active::before{
   content:'';position:absolute;left:-14px;top:8px;bottom:8px;width:3px;border-radius:3px;
-  background:var(--blue-500);
+  background:var(--topbar-bg);
 }
 .nav-item.hidden{display:none;}
 .nav-sub.hidden{display:none;}
 .nav-item.nav-parent{cursor:pointer;opacity:.95;font-weight:600;}
-.nav-item.nav-parent:hover{background:rgba(255,255,255,.07);color:#fff;}
+.nav-item.nav-parent:hover{background:var(--sidebar-hover);color:var(--sidebar-active-text);}
 .nav-item.nav-parent.active::before{display:none;}
 .nav-parent .nav-parent-chevron{margin-left:auto;width:14px;height:14px;transition:transform .2s ease;}
 .nav-parent.open .nav-parent-chevron{transform:rotate(180deg);}
-.nav-sub{display:none;flex-direction:column;gap:1px;margin:0 0 6px 8px;padding-left:10px;border-left:1px solid rgba(255,255,255,.12);}
+.nav-sub{display:none;flex-direction:column;gap:1px;margin:0 0 6px 8px;padding-left:10px;border-left:1px solid var(--sidebar-line);}
 .nav-sub.open{display:flex;}
-.nav-item.nav-sub-item{padding:8px 10px;font-size:12.5px;color:rgba(255,255,255,.72);}
+.nav-item.nav-sub-item{padding:8px 10px;font-size:12.5px;color:var(--sidebar-muted);}
 .nav-item.nav-sub-item svg{width:15px;height:15px;}
 
-.sidebar-foot{margin-top:auto;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);}
-.sidebar-profile{display:flex;align-items:center;gap:10px;padding:10px 8px;color:#fff;text-decoration:none;border-radius:4px;}
-.sidebar-profile:hover{background:rgba(255,255,255,.06);}
+.sidebar-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--sidebar-line);}
+.sidebar-profile{display:flex;align-items:center;gap:10px;padding:10px 8px;color:var(--sidebar-text);text-decoration:none;border-radius:4px;}
+.sidebar-profile:hover{background:var(--sidebar-hover);}
 .sidebar-profile-copy{display:flex;flex-direction:column;min-width:0;gap:3px;}
 .sidebar-profile-copy strong,.sidebar-profile-copy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .sidebar-profile-copy strong{font-size:12.5px;}
-.sidebar-profile-copy span{font-size:11px;color:rgba(255,255,255,.65);}
-.sidebar-logout{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;color:rgba(255,255,255,.78);font-size:12px;text-align:left;border-radius:4px;}
-.sidebar-logout:hover{background:rgba(255,255,255,.08);color:#fff;}
+.sidebar-profile-copy span{font-size:11px;color:var(--sidebar-muted);}
+.sidebar-logout{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;color:var(--sidebar-muted);font-size:12px;text-align:left;border-radius:4px;}
+.sidebar-logout:hover{background:var(--sidebar-hover);color:var(--sidebar-active-text);}
 .sidebar-logout svg{width:15px;height:15px;}
+.nav-item:focus-visible,.sidebar-profile:focus-visible,.sidebar-logout:focus-visible{outline:2px solid var(--blue-600);outline-offset:2px;}
 
 /* ============ APPBAR ============ */
 .appbar{
-  grid-column:2;grid-row:1;
-  background:var(--surface);border-bottom:1px solid var(--line);
+  grid-column:1 / -1;grid-row:1;
+  background:var(--topbar-bg);border-bottom:1px solid rgba(0,0,0,.08);color:#fff;
   display:flex;align-items:center;gap:16px;
   padding:0 24px;position:relative;z-index:15;
 }
-.menu-toggle{display:none;width:34px;height:34px;border-radius:4px;align-items:center;justify-content:center;color:var(--text-600);}
-.menu-toggle:hover{background:var(--bg);}
+.appbar-brand{display:flex;align-items:center;gap:9px;min-width:0;color:#fff;text-decoration:none;}
+.appbar-brand:hover{color:#fff;}
+.appbar-brand-logo{display:block;width:32px;height:32px;flex:none;object-fit:contain;background:#fff;border:1px solid rgba(255,255,255,.7);border-radius:8px;}
+.appbar-brand-name{font-size:13px;font-weight:700;white-space:nowrap;}
+.appbar-brand-separator{height:22px;margin:0 2px;border-left:1px solid rgba(255,255,255,.34);}
+.appbar-brand-context{color:rgba(255,255,255,.82);font-size:11.5px;white-space:nowrap;}
+.menu-toggle{display:flex;width:34px;height:34px;flex:none;border-radius:4px;align-items:center;justify-content:center;color:rgba(255,255,255,.9);}
+.menu-toggle:hover{background:rgba(255,255,255,.12);}
+.menu-toggle svg{width:18px;height:18px;}
 .appbar-title{display:flex;flex-direction:column;gap:1px;}
-.appbar-title h1{font-size:16.5px;font-weight:700;}
-.appbar-title .crumb{font-size:11.5px;color:var(--text-400);}
+.appbar-title h1{font-size:16px;font-weight:700;}
+.appbar-title .crumb{font-size:11px;color:var(--text-400);}
+.app-toolbar{
+  grid-column:1 / -1;grid-row:2;
+  display:grid;grid-template-columns:minmax(180px,1fr) minmax(250px,440px) minmax(180px,1fr);
+  align-items:center;gap:18px;min-height:58px;padding:8px 22px;
+  background:var(--surface);border-bottom:1px solid var(--line);position:relative;z-index:10;
+}
+.app-toolbar .appbar-title{min-width:0;}
+.app-toolbar .appbar-title h1{overflow:hidden;color:var(--text-900);text-overflow:ellipsis;white-space:nowrap;}
+.app-toolbar .appbar-global-search{grid-column:2;}
+.app-toolbar .appbar-search-control{min-height:38px;}
 .icon-btn{
   width:38px;height:38px;border-radius:4px;display:flex;align-items:center;justify-content:center;
-  color:var(--text-600);position:relative;flex:none;
+  color:rgba(255,255,255,.92);position:relative;flex:none;
 }
-.icon-btn:hover{background:var(--bg);}
+.icon-btn:hover{background:rgba(255,255,255,.12);}
 .icon-btn svg{width:19px;height:19px;}
+.menu-toggle:focus-visible,.icon-btn:focus-visible,.user-chip:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+.appbar-search-control:focus-within{outline:2px solid rgba(94,71,190,.35);outline-offset:2px;}
+@media (min-width:761px){
+  .shell.sidebar-collapsed{grid-template-columns:0 minmax(0,1fr);}
+  .shell.sidebar-collapsed .sidebar{visibility:hidden;padding:0;border-right:0;pointer-events:none;}
+}
 .language-select{
-  height:34px;padding:0 9px;border:1px solid var(--line);border-radius:4px;
-  background:var(--surface);color:var(--text-600);font-size:11.5px;font-weight:600;
+  height:34px;padding:0 9px;border:1px solid rgba(255,255,255,.35);border-radius:4px;
+  background:rgba(255,255,255,.1);color:#fff;font-size:11.5px;font-weight:600;
   cursor:pointer;outline:none;
 }
-.language-select:hover,.language-select:focus{border-color:var(--blue-400);color:var(--text-900);}
-.dot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--red);border:2px solid #fff;}
+.language-select:hover,.language-select:focus{border-color:#fff;color:#fff;}
+.language-select option{color:var(--text-900);background:var(--surface);}
+.dot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--red);border:2px solid var(--topbar-bg);display:none;}
 .user-chip{display:flex;align-items:center;gap:9px;padding:6px 10px 6px 6px;border-radius:11px;}
-.user-chip:hover{background:var(--bg);}
+.user-chip:hover{background:rgba(255,255,255,.12);}
 .avatar{
   width:32px;height:32px;border-radius:4px;flex:none;
   background:var(--navy-800);
@@ -250,7 +297,7 @@ input,select{font-family:inherit;}
 .avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit;}
 .user-chip .who{text-align:left;line-height:1.25;}
 .user-chip .who .name{font-size:12.5px;font-weight:600;}
-.user-chip .who .role{font-size:10.5px;color:var(--text-400);}
+.user-chip .who .role{font-size:10.5px;color:rgba(255,255,255,.72);}
 
 /* dropdowns */
 .dropdown{
@@ -285,7 +332,7 @@ input,select{font-family:inherit;}
 .user-dropdown hr{border:none;border-top:1px solid var(--line);margin:6px 2px;}
 
 /* ============ MAIN ============ */
-.main{grid-column:2;grid-row:2;min-width:0;overflow-y:auto;overflow-x:hidden;padding:24px;}
+.main{grid-column:2;grid-row:3;min-width:0;overflow-y:auto;overflow-x:hidden;padding:24px;}
 .section{display:block;width:100%;min-width:0;animation:fade .25s ease;}
 @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
 
@@ -297,14 +344,19 @@ input,select{font-family:inherit;}
   font-size:13px;font-weight:600;white-space:nowrap;
 }
 .btn svg{width:15px;height:15px;}
-.btn-primary{background:var(--blue-500);color:#fff;border:1px solid var(--blue-500);}
+.btn-primary{background:var(--topbar-bg);color:#fff;border:1px solid var(--topbar-bg);}
 .btn-primary:hover{filter:brightness(1.06);}
 .btn-ghost{background:var(--surface);border:1px solid var(--line);color:var(--text-900);}
 .btn-ghost:hover{background:var(--bg);}
+.btn:focus-visible,.filter-select:focus-visible,.search-box:focus-within{outline:2px solid var(--blue-600);outline-offset:2px;}
 
 /* KPI cards */
-.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
-.kpi{background:var(--surface);border:1px solid var(--line);border-top:2px solid var(--navy-800);border-radius:var(--radius);padding:17px 18px;box-shadow:none;}
+.kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:20px;}
+.kpi{background:var(--kpi-surface);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:var(--radius);padding:17px 18px;box-shadow:none;}
+.kpi-link{display:block;color:inherit;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;}
+.kpi-link:hover{transform:translateY(-2px);border-color:var(--blue-400);box-shadow:0 10px 24px rgba(34,57,103,.12);}
+.kpi-link:focus-visible{outline:3px solid var(--blue-600);outline-offset:3px;}
+.kpi-link:active{transform:translateY(0);}
 .kpi .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
 .kpi .ic{width:34px;height:34px;border-radius:4px;display:flex;align-items:center;justify-content:center;}
 .kpi .ic svg{width:17px;height:17px;}
@@ -361,6 +413,7 @@ input,select{font-family:inherit;}
 @media print{
   body.print-contribuables .sidebar,
   body.print-contribuables .appbar,
+  body.print-contribuables .app-toolbar,
   body.print-contribuables #sec-contribuables .section-head,
   body.print-contribuables #sec-contribuables .table-toolbar,
   body.print-contribuables .print-hide{ display:none !important; }
@@ -440,7 +493,7 @@ tbody tr:hover{background:var(--bg-subtle);}
 .dossier-panel{padding:0;overflow:hidden;}
 .dossier-titlebar{
   background:var(--title-navy);
-  color:#fff;padding:20px 24px;font-family:'Poppins',sans-serif;font-weight:700;
+  color:#fff;padding:20px 24px;font-family:'Segoe UI',Arial,sans-serif;font-weight:700;
   font-size:19px;letter-spacing:.01em;text-align:center;
 }
 .panel-toolbar{
@@ -488,12 +541,12 @@ th.sticky-col{z-index:5;}
 .feed-item time{font-size:10.5px;color:var(--text-400);}
 
 /* modal */
-.overlay{position:fixed;inset:0;background:rgba(17,29,22,.58);display:none;align-items:center;justify-content:center;z-index:100;}
+.overlay{position:fixed;inset:0;padding:16px;background:rgba(17,29,22,.58);display:none;align-items:center;justify-content:center;overflow-y:auto;z-index:100;}
 .overlay.open{display:flex;}
-.modal{background:var(--surface);border:1px solid var(--line);border-radius:5px;width:460px;max-width:92vw;box-shadow:var(--shadow-md);overflow:hidden;}
-.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line);}
+.modal{display:flex;flex-direction:column;margin:auto;background:var(--surface);border:1px solid var(--line);border-radius:5px;width:min(460px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);box-shadow:var(--shadow-md);overflow:hidden;}
+.modal-head{display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line);}
 .modal-head h3{font-size:15px;font-weight:700;}
-.modal-body{padding:18px 20px;display:flex;flex-direction:column;gap:13px;max-height:60vh;overflow-y:auto;}
+.modal-body{flex:1 1 auto;min-height:0;padding:18px 20px;display:flex;flex-direction:column;gap:13px;max-height:60vh;overflow-y:auto;}
 .field label{font-size:11.5px;font-weight:600;color:var(--text-600);display:block;margin-bottom:5px;}
 .field input,.field select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:4px;font-size:13px;outline:none;background:var(--surface);}
 .field input:focus,.field select:focus{border-color:var(--blue-500);background:var(--surface);}
@@ -506,9 +559,9 @@ th.sticky-col{z-index:5;}
 .multi-select-item{display:flex;align-items:center;gap:8px;padding:6px 7px;border-radius:7px;font-size:12.5px;color:var(--text-900);cursor:pointer;}
 .multi-select-item:hover{background:var(--surface);}
 .multi-select-item input{width:14px;height:14px;accent-color:var(--blue-600);cursor:pointer;flex:none;}
-.org-links{display:flex;gap:10px;margin:14px 0 16px;}
+.org-links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px 0 16px;}
 .org-link{
-  display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);
+  display:flex;flex:1 1 270px;min-width:0;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);
   border-radius:12px;padding:12px 16px;font-size:12.5px;font-weight:600;color:var(--text-900);
   box-shadow:var(--shadow-sm);transition:border-color .15s,box-shadow .15s;
 }
@@ -546,7 +599,7 @@ th.sticky-col{z-index:5;}
   margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line);
 }
 .cal-fiscal-toolbar .cal-month-title{
-  font-family:'Poppins',sans-serif;font-size:18px;font-weight:700;color:var(--text-900);
+  font-family:'Segoe UI',Arial,sans-serif;font-size:18px;font-weight:700;color:var(--text-900);
   min-width:160px;text-align:center;
 }
 .cal-fiscal-toolbar .cal-nav{display:flex;align-items:center;gap:6px;}
@@ -660,20 +713,8 @@ th.sticky-col{z-index:5;}
 }
 .modal-subtitle{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--blue-600);padding-top:12px;margin-top:2px;border-top:1px solid var(--line);}
 .modal-subtitle:first-child{border-top:none;padding-top:0;margin-top:0;}
-.modal-foot{display:flex;justify-content:flex-end;gap:9px;padding:16px 20px;border-top:1px solid var(--line);}
-.app-dialog-backdrop{position:fixed;inset:0;z-index:300;background:rgba(15,35,52,.46);display:flex;align-items:center;justify-content:center;padding:20px;}
-.app-dialog-backdrop[hidden]{display:none;}
-.app-dialog{width:420px;max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow-md);overflow:hidden;animation:dialogIn .16s ease-out;}
-@keyframes dialogIn{from{opacity:0;transform:translateY(8px) scale(.985);}to{opacity:1;transform:translateY(0) scale(1);}}
-.app-dialog-head{padding:17px 20px 10px;font-size:15px;font-weight:700;color:var(--text-900);text-align:center;}
-.app-dialog-message{padding:0 20px 18px;font-size:13px;line-height:1.55;color:var(--text-600);white-space:pre-line;text-align:center;}
-.app-dialog-input{display:block;width:calc(100% - 40px);margin:0 20px 18px;padding:10px 12px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--text-900);font:inherit;}
-.app-dialog-input[hidden]{display:none;}
-.app-dialog-input:focus{outline:2px solid rgba(21,149,223,.2);border-color:var(--blue-500);}
-.app-dialog-actions{display:flex;justify-content:center;gap:8px;padding:12px 20px;border-top:1px solid var(--line);}
-.app-dialog-actions button{min-width:88px;padding:9px 13px;border:1px solid var(--line);border-radius:4px;background:var(--surface);font-size:12.5px;font-weight:600;}
-.app-dialog-actions .app-dialog-primary{background:var(--blue-500);border-color:var(--blue-500);color:#fff;}
-.app-toast{position:fixed;right:24px;top:82px;z-index:320;display:flex;align-items:flex-start;gap:10px;width:min(380px,calc(100vw - 32px));padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--blue-500);border-radius:6px;box-shadow:var(--shadow-md);color:var(--text-900);font-size:13px;line-height:1.45;opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .18s ease,transform .18s ease;}
+.modal-foot{display:flex;flex:0 0 auto;justify-content:flex-end;gap:9px;padding:16px 20px;border-top:1px solid var(--line);}
+.app-toast{position:fixed;right:24px;top:122px;z-index:320;display:flex;align-items:flex-start;gap:10px;width:min(380px,calc(100vw - 32px));padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--blue-500);border-radius:6px;box-shadow:var(--shadow-md);color:var(--text-900);font-size:13px;line-height:1.45;opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .18s ease,transform .18s ease;}
 .app-toast.open{opacity:1;transform:translateY(0);pointer-events:auto;}
 .app-toast.success{border-left-color:var(--green);}
 .app-toast.error{border-left-color:var(--red);}
@@ -688,46 +729,78 @@ th.sticky-col{z-index:5;}
 .lock-card p{font-size:13px;color:rgba(255,255,255,.7);margin-bottom:22px;line-height:1.6;}
 
 @media (max-width:980px){
-  .kpi-grid{grid-template-columns:repeat(2,1fr);}
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
   .grid-2{grid-template-columns:1fr;}
+  .field-row-3{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .field-row-5{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .cal-fiscal-layout{grid-template-columns:minmax(0,1fr);}
   .appbar{gap:10px;padding:0 16px;}
-  .appbar-title{min-width:0;}
-  .appbar-title h1{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .appbar-global-search{min-width:120px;margin:0 4px;}
+  .app-toolbar{grid-template-columns:minmax(0,1fr) minmax(240px,440px) minmax(0,1fr);gap:12px;padding:8px 16px;}
 }
 @media (max-width:760px){
-  .shell{grid-template-columns:1fr;}
-  .sidebar{position:fixed;top:0;bottom:0;left:0;width:264px;transform:translateX(-100%);}
+  .shell{grid-template-columns:1fr;grid-template-rows:54px 56px minmax(0,1fr);}
+  .sidebar{grid-row:auto;position:fixed;top:110px;bottom:0;left:0;width:264px;transform:translateX(-100%);}
   .sidebar.open{transform:translateX(0);}
   .menu-toggle{display:flex;}
-  .appbar{grid-column:1;gap:6px;padding:0 10px;min-width:0;}
-  .appbar-title{flex:1 1 auto;min-width:0;overflow:hidden;}
-  .appbar-title h1{max-width:100%;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .appbar{grid-column:1;grid-row:1;gap:6px;padding:0 10px;min-width:0;}
+  .appbar-brand{gap:7px;}
+  .appbar-brand-logo{width:30px;height:30px;}
+  .appbar-brand-name{font-size:12px;}
+  .appbar-brand-context,.appbar-brand-separator{display:none;}
+  .app-toolbar{grid-column:1;grid-row:2;grid-template-columns:minmax(0,1fr) minmax(140px,1.2fr);gap:8px;min-height:56px;padding:7px 12px;}
+  .appbar-title{min-width:0;overflow:hidden;}
+  .appbar-title h1{max-width:100%;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .appbar-title .crumb{display:none;}
-  .appbar-global-search{position:relative;flex:0 0 36px;min-width:36px;max-width:none;margin:0;}
-  .appbar-search-control{width:36px;height:36px;justify-content:center;padding:0;}
-  .appbar-search-control input{width:0;height:0;padding:0;opacity:0;}
-  .appbar-global-search:focus-within{position:absolute;left:48px;right:12px;top:50%;transform:translateY(-50%);flex:none;}
-  .appbar-global-search:focus-within .appbar-search-control{width:100%;justify-content:flex-start;padding:0 9px;background:var(--surface);box-shadow:var(--shadow-sm);}
-  .appbar-global-search:focus-within .appbar-search-control input{width:100%;height:36px;opacity:1;padding:0;}
+  .appbar-global-search{min-width:0;max-width:none;}
+  .appbar-search-control{min-height:36px;padding:0 9px;}
+  .appbar-search-control input{width:100%;min-width:0;height:34px;padding:0;}
   #darkModeBtn{margin-left:0!important;}
   .user-chip{flex:none;padding:4px;gap:0;}
   .user-chip .who,.user-chip>svg{display:none;}
   .user-chip .avatar{width:30px;height:30px;}
   .icon-btn{width:34px;height:34px;}
   .language-select{height:32px;padding:0 6px;}
-  .main{grid-column:1;min-width:0;padding:14px;}
+  .main{grid-column:1;grid-row:3;min-width:0;padding:14px;}
   .section{width:100%;min-width:0;}
   .section-head{align-items:flex-start;}
   .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
   .kpi{min-width:0;padding:13px;}
-  .toolbar{width:100%;}
-  .toolbar>*{max-width:100%;}
+  .field-row,.field-row-3,.field-row-5{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .org-link{flex-basis:240px;}
+  .toolbar{width:100%;min-width:0;}
+  .toolbar>*{max-width:100%;min-width:0;}
+  .search-box{flex:1 1 190px;min-width:0;}
+  .btn{max-width:100%;white-space:normal;}
   .main table:not(.dossier-table){display:block;max-width:100%;overflow-x:auto;white-space:nowrap;}
   .dossier-scroll{max-width:100%;}
 }
 @media (max-width:520px){
   #languageSelect,#fullscreenBtn{display:none;}
+  .app-toolbar{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:6px;padding-right:9px;padding-left:9px;}
+  .appbar-search-control{gap:5px;padding:0 7px;}
+  .appbar-search-control input{font-size:11.5px;}
+  .main{padding:10px;}
+  .section-head h2{font-size:19px;}
+  .section-head p{font-size:12px;line-height:1.45;}
+  .kpi-grid{gap:8px;}
+  .kpi{padding:12px 11px;}
+  .kpi .value{font-size:22px;}
+  .kpi .label{font-size:11px;line-height:1.35;}
+  .field-row,.field-row-3,.field-row-5{grid-template-columns:minmax(0,1fr);}
+  .org-link{flex-basis:100%;padding:11px 12px;}
+  .cal-fiscal{padding:0 10px 12px;}
+  .cal-board{padding:6px;}
+  .cal-board .cal-dow span{font-size:8px;}
+  .cal-day{min-height:42px;padding:4px 3px;}
+  .cal-day .cal-day-num{font-size:10px;}
+  .cal-day-count{min-width:16px;height:16px;padding:0 3px;font-size:9px;}
+  .cal-day-dots{display:none;}
+  .cal-legend-pro{gap:8px;font-size:10px;}
+  .table-toolbar{padding:10px;gap:8px;}
+  .panel-head{padding:12px;}
+  .modal-head,.modal-body{padding-right:14px;padding-left:14px;}
+  .modal-foot{flex-wrap:wrap;padding:12px 14px;}
+  .modal-foot .btn{flex:1 1 auto;justify-content:center;}
 }
 </style>
 </head>
@@ -737,17 +810,7 @@ th.sticky-col{z-index:5;}
   <span id="appToastMessage"></span>
   <button type="button" class="app-toast-close" aria-label="Fermer" onclick="hideAppToast()">&times;</button>
 </div>
-<div class="app-dialog-backdrop" id="appDialogBackdrop" hidden>
-  <section class="app-dialog" role="dialog" aria-modal="true" aria-labelledby="appDialogTitle" aria-describedby="appDialogMessage">
-    <h2 class="app-dialog-head" id="appDialogTitle"></h2>
-    <p class="app-dialog-message" id="appDialogMessage"></p>
-    <input class="app-dialog-input" id="appDialogInput" type="text" hidden>
-    <div class="app-dialog-actions">
-      <button type="button" id="appDialogCancel"></button>
-      <button type="button" class="app-dialog-primary" id="appDialogConfirm"></button>
-    </div>
-  </section>
-</div>
+@include('partials.app-dialog')
 
 <!-- SVG ICON SPRITE -->
 <svg width="0" height="0" style="position:absolute">
@@ -784,50 +847,47 @@ th.sticky-col{z-index:5;}
 <symbol id="i-logo" viewBox="0 0 40 40"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dff0fd"/><stop offset="1" stop-color="#7fb4f2"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6f89e8"/><stop offset="1" stop-color="#4a5fd6"/></linearGradient></defs><path d="M14 3h18c2 0 2.6 2.4 1 3.6L21 15h9c2.3 0 2.8 3 .9 4L14 24V3Z" fill="url(#g1)"/><rect x="14" y="17" width="15" height="12" rx="6" fill="url(#g2)"/></symbol>
 </svg>
 
-<body>
-
 <div class="shell">
 
   <!-- ============ SIDEBAR ============ -->
   <aside class="sidebar" id="sidebar">
-    <img src="{{ asset('images/fiscaltrack-logo.png') }}" alt="FiscalTrack">
     <div class="sidebar-nav-scroll">
     <nav>
       <div class="nav-group">
         <div class="nav-label">Général</div>
-        <a href="{{ route('dashboard') }}" class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}" data-roles="admin,comptable,fiscal">
+        <a href="{{ route('dashboard') }}" class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}" data-roles="{{ implode(',', $layoutSectionPermissions['dashboard']) }}">
           <svg><use href="#i-grid"/></svg><span>Tableau de bord</span>
         </a>
       </div>
       <div class="nav-group">
         <div class="nav-label">Gestion</div>
-        <a href="{{ route('contribuables.index') }}" class="nav-item {{ request()->routeIs('contribuables.*') ? 'active' : '' }}" data-roles="admin,comptable">
+        <a href="{{ route('contribuables.index') }}" class="nav-item {{ request()->routeIs('contribuables.*') ? 'active' : '' }}" data-roles="{{ implode(',', $layoutSectionPermissions['contribuables']) }}">
           <svg><use href="#i-users"/></svg><span>Contribuables</span>
         </a>
-        <a href="{{ route('documents.index') }}" class="nav-item {{ request()->routeIs('documents.*') ? 'active' : '' }}" data-roles="admin,comptable">
+        <a href="{{ route('documents.index') }}" class="nav-item {{ request()->routeIs('documents.*') ? 'active' : '' }}" data-roles="{{ implode(',', $layoutSectionPermissions['documents']) }}">
           <svg><use href="#i-folder"/></svg><span>Documents (GED)</span>
         </a>
-        <a href="{{ route('archives.index') }}" class="nav-item {{ request()->routeIs('archives.*') ? 'active' : '' }}" data-roles="admin,comptable">
+        <a href="{{ route('archives.index') }}" class="nav-item {{ request()->routeIs('archives.*') ? 'active' : '' }}" data-roles="{{ implode(',', $layoutSectionPermissions['archives']) }}">
           <svg><use href="#i-archive"/></svg><span>Archives</span>
         </a>
-        <div class="nav-item nav-parent {{ request()->routeIs('declarations.*') ? 'active open' : '' }}" id="declarationMenu" role="button" tabindex="0" aria-expanded="{{ request()->routeIs('declarations.*') ? 'true' : 'false' }}" data-roles="admin,fiscal">
+        <div class="nav-item nav-parent {{ request()->routeIs('declarations.*') ? 'active open' : '' }}" id="declarationMenu" role="button" tabindex="0" aria-expanded="{{ request()->routeIs('declarations.*') ? 'true' : 'false' }}" data-roles="{{ implode(',', $layoutSectionPermissions['declarations']) }}">
           <svg><use href="#i-file"/></svg><span>Déclaration</span><svg class="nav-parent-chevron"><use href="#i-chevron"/></svg>
         </div>
-        <div class="nav-sub {{ request()->routeIs('declarations.*') ? 'open' : '' }}" id="declarationSubmenu" data-roles="admin,fiscal">
-          <a href="{{ route('declarations.index') }}" class="nav-item nav-sub-item {{ request()->routeIs('declarations.index') ? 'active' : '' }}" data-roles="admin,fiscal">
+        <div class="nav-sub {{ request()->routeIs('declarations.*') ? 'open' : '' }}" id="declarationSubmenu" data-roles="{{ implode(',', $layoutSectionPermissions['declarations']) }}">
+          <a href="{{ route('declarations.index') }}" class="nav-item nav-sub-item {{ request()->routeIs('declarations.index') ? 'active' : '' }}" data-roles="{{ implode(',', $layoutSectionPermissions['declarations']) }}">
             <svg><use href="#i-file"/></svg><span>Obligations</span>
           </a>
-          <a href="{{ route('declarations.types') }}" class="nav-item nav-sub-item {{ request()->routeIs('declarations.types') ? 'active' : '' }}" data-roles="admin,fiscal">
+          <a href="{{ route('declarations.types') }}" class="nav-item nav-sub-item {{ request()->routeIs('declarations.types') ? 'active' : '' }}" data-roles="{{ implode(',', $layoutSectionPermissions['declarationTypes']) }}">
             <svg><use href="#i-folder"/></svg><span>Types d'obligations</span>
           </a>
         </div>
       </div>
       <div class="nav-group">
         <div class="nav-label">Suivi</div>
-        <a href="{{ route('notifications.index') }}" class="nav-item {{ request()->routeIs('notifications.*') ? 'active' : '' }}" data-roles="admin,comptable,fiscal">
+        <a href="{{ route('notifications.index') }}" class="nav-item {{ request()->routeIs('notifications.*') ? 'active' : '' }}" data-roles="{{ implode(',', $layoutSectionPermissions['notifications']) }}">
           <svg><use href="#i-bell"/></svg><span>Notifications</span>
         </a>
-        <a href="{{ route('comptes.index') }}" class="nav-item {{ request()->routeIs('comptes.*') ? 'active' : '' }}" data-roles="admin">
+        <a href="{{ route('comptes.index') }}" class="nav-item {{ request()->routeIs('comptes.*') ? 'active' : '' }}" data-roles="{{ implode(',', $layoutSectionPermissions['comptes']) }}">
           <svg><use href="#i-settings"/></svg><span>Comptes utilisateurs</span>
         </a>
       </div>
@@ -848,20 +908,13 @@ th.sticky-col{z-index:5;}
 
   <!-- ============ APPBAR ============ -->
   <header class="appbar">
-    <button class="menu-toggle" id="menuToggle"><svg><use href="#i-menu"/></svg></button>
-    <div class="appbar-title">
-      <h1 id="pageTitle">@yield('title', 'Tableau de bord')</h1>
-      <div class="crumb" id="pageCrumb">@yield('crumb', 'FiscalTrack / Accueil')</div>
-    </div>
-    <div class="appbar-global-search" id="globalSearch">
-      <label class="sr-only" for="globalSearchInput">Recherche générale</label>
-      <div class="appbar-search-control">
-        <svg aria-hidden="true"><use href="#i-search"/></svg>
-        <input id="globalSearchInput" type="search" placeholder="Rechercher partout..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="globalSearchResults" aria-expanded="false">
-        <button class="appbar-search-clear" id="globalSearchClear" type="button" aria-label="Effacer la recherche" hidden><svg><use href="#i-x"/></svg></button>
-      </div>
-      <div class="appbar-search-results" id="globalSearchResults" role="listbox" hidden></div>
-    </div>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Fermer le menu" title="Fermer le menu"><svg><use id="menuToggleIcon" href="#i-x"/></svg></button>
+    <a class="appbar-brand" href="{{ route('accueil') }}" aria-label="FiscalTrack — Applications">
+      <img class="appbar-brand-logo" src="{{ asset('images/fiscaltrack-logo.png') }}" alt="">
+      <span class="appbar-brand-name">FiscalTrack</span>
+      <span class="appbar-brand-separator" aria-hidden="true"></span>
+      <span class="appbar-brand-context">Applications</span>
+    </a>
 
     <button class="icon-btn" id="darkModeBtn" title="Mode sombre" style="margin-left:auto;">
       <svg id="darkModeIcon"><use href="#i-moon"/></svg>
@@ -879,7 +932,7 @@ th.sticky-col{z-index:5;}
 
     <button class="icon-btn" id="notifBtn">
       <svg><use href="#i-bell"/></svg>
-      <span class="dot" id="notifDot"></span>
+      <span class="dot" id="notifDot" aria-hidden="true"></span>
     </button>
 
     <button class="user-chip" id="userBtn">
@@ -891,7 +944,7 @@ th.sticky-col{z-index:5;}
         <div class="name" id="userNameLabel">{{ $authUser['name'] }}</div>
         <div class="role" id="userRoleLabel">{{ $authUser['role_label'] }}</div>
       </div>
-      <svg style="width:14px;height:14px;color:var(--text-400)"><use href="#i-chevron"/></svg>
+      <svg style="width:14px;height:14px;color:rgba(255,255,255,.72)"><use href="#i-chevron"/></svg>
     </button>
 
     <!-- notifications dropdown -->
@@ -910,10 +963,26 @@ th.sticky-col{z-index:5;}
       <hr>
       <button class="danger" id="logoutBtn" type="submit" form="logout-form"><svg><use href="#i-logout"/></svg>Se déconnecter</button>
     </div>
-    <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display:none;">
+    <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display:none;" data-logout-confirm>
       @csrf
     </form>
   </header>
+
+  <div class="app-toolbar">
+    <div class="appbar-title">
+      <h1 id="pageTitle">@yield('title', 'Tableau de bord')</h1>
+      <div class="crumb" id="pageCrumb">@yield('crumb', 'FiscalTrack / Accueil')</div>
+    </div>
+    <div class="appbar-global-search" id="globalSearch" role="search">
+      <label class="sr-only" for="globalSearchInput">Recherche globale dans les pages et données accessibles</label>
+      <div class="appbar-search-control">
+        <svg aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="globalSearchInput" type="search" placeholder="Recherche globale…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="globalSearchResults" aria-expanded="false">
+        <button class="appbar-search-clear" id="globalSearchClear" type="button" aria-label="Effacer la recherche globale" hidden><svg><use href="#i-x"/></svg></button>
+      </div>
+      <div class="appbar-search-results" id="globalSearchResults" role="listbox" hidden></div>
+    </div>
+  </div>
 
   <!-- ============ MAIN ============ -->
 
@@ -1048,6 +1117,7 @@ function buildNotificationsFromObligations(){
 /* ================= NAV / SECTIONS ================= */
 const roleLabels = {admin:'Administrateur', comptable:'Comptable', fiscal:'Responsable fiscal'};
 const roleInitials = {admin:'ND', comptable:'AB', fiscal:'CE'};
+const sectionPermissions = @json($layoutSectionPermissions);
 
 /* Chaque écran est désormais une vraie page Laravel : goTo() effectue une navigation
    réelle (au lieu de basculer des <div> en JS comme à l'époque de la page unique). */
@@ -1063,19 +1133,24 @@ const sectionRoutes = {
   profile:       @json(route('profile.index')),
   settings:      @json(route('settings.index')),
 };
+function canAccessSection(section, role=authUser.role || 'admin'){
+  return (sectionPermissions[section] || []).includes(role);
+}
 function goTo(section){
-  if(sectionRoutes[section]) window.location.href = sectionRoutes[section];
+  if(sectionRoutes[section] && canAccessSection(section)) window.location.href = sectionRoutes[section];
 }
 
 const globalSearchPages = [
-  {label:'Tableau de bord', detail:'Accueil et indicateurs', section:'dashboard', roles:['admin','comptable','fiscal']},
-  {label:'Contribuables', detail:'Dossiers et coordonnées', section:'contribuables', roles:['admin','comptable']},
-  {label:'Documents (GED)', detail:'Documents et pièces jointes', section:'documents', roles:['admin','comptable']},
-  {label:'Archives', detail:'Documents archivés', section:'archives', roles:['admin','comptable']},
-  {label:'Déclarations', detail:'Obligations et vérifications', section:'declarations', inputId:'oblSearch', roles:['admin','fiscal']},
-  {label:'Types d’obligations', detail:'Catalogue des déclarations', section:'declarationTypes', roles:['admin','fiscal']},
-  {label:'Notifications', detail:'Alertes et échéances', section:'notifications', roles:['admin','comptable','fiscal']},
-  {label:'Comptes utilisateurs', detail:'Utilisateurs et rôles', section:'comptes', inputId:'userSearch', roles:['admin']},
+  {label:'Tableau de bord', detail:'Accueil et indicateurs', section:'dashboard'},
+  {label:'Contribuables', detail:'Dossiers et coordonnées', section:'contribuables'},
+  {label:'Documents (GED)', detail:'Documents et pièces jointes', section:'documents'},
+  {label:'Archives', detail:'Documents archivés', section:'archives'},
+  {label:'Déclarations', detail:'Obligations et vérifications', section:'declarations', inputId:'oblSearch'},
+  {label:'Types d’obligations', detail:'Catalogue des déclarations', section:'declarationTypes'},
+  {label:'Notifications', detail:'Alertes et échéances', section:'notifications'},
+  {label:'Comptes utilisateurs', detail:'Utilisateurs et rôles', section:'comptes', inputId:'userSearch'},
+  {label:'Mon profil', detail:'Informations du compte', section:'profile'},
+  {label:'Paramètres', detail:'Préférences de l’application', section:'settings'},
 ];
 let globalSearchMatches = [];
 
@@ -1099,7 +1174,7 @@ function renderGlobalSearch(query){
   const role = authUser.role || 'admin';
   const matches = [];
   globalSearchPages.forEach(page=>{
-    if(page.roles.includes(role) && normalizeGlobalSearch(page.label+' '+page.detail).includes(normalized)){
+    if(canAccessSection(page.section, role) && normalizeGlobalSearch(page.label+' '+page.detail).includes(normalized)){
       matches.push({...page, kind:'page'});
     }
   });
@@ -1113,16 +1188,22 @@ function renderGlobalSearch(query){
     });
   };
 
-  if(['admin','comptable'].includes(role)){
+  if(canAccessSection('contribuables', role)){
     addRecords(contribuables, {section:'contribuables',inputId:'contribSearch',kind:'Contribuable',get:item=>({label:item.nomRaisonSociale || item.nom || 'Contribuable',detail:[item.niu,item.activitePrincipale].filter(Boolean).join(' · ')})});
+  }
+  if(canAccessSection('documents', role)){
     addRecords(documents, {section:'documents',inputId:'docSearch',kind:'Document',get:item=>({label:item.nom || item.fichier || 'Document',detail:[item.type,item.contrib,item.fournisseur].filter(Boolean).join(' · ')})});
+  }
+  if(canAccessSection('archives', role)){
     addRecords(archivedDocuments, {section:'archives',inputId:'archiveSearch',kind:'Archive',get:item=>({label:item.nom || item.fichier || 'Document archivé',detail:[item.type,item.contrib].filter(Boolean).join(' · ')})});
   }
-  if(['admin','fiscal'].includes(role)){
+  if(canAccessSection('declarations', role)){
     addRecords(obligations, {section:'declarations',inputId:'oblSearch',kind:'Obligation',get:item=>({label:[item.contribuable_nom,item.type_nom].filter(Boolean).join(' · ') || 'Obligation',detail:[item.periode,item.annee,item.statut].filter(Boolean).join(' · ')})});
+  }
+  if(canAccessSection('declarationTypes', role)){
     addRecords(trackedDocTypes, {section:'declarationTypes',kind:'Type d’obligation',get:item=>({label:item.nom || 'Type d’obligation',detail:[item.organisme_defaut,item.periodicite].filter(Boolean).join(' · ')})});
   }
-  if(role==='admin'){
+  if(canAccessSection('comptes', role)){
     addRecords(users, {section:'comptes',inputId:'userSearch',kind:'Compte',get:item=>({label:item.nom || 'Compte utilisateur',detail:[item.email,item.role].filter(Boolean).join(' · ')})});
   }
 
@@ -1130,7 +1211,7 @@ function renderGlobalSearch(query){
   results.replaceChildren();
   if(!globalSearchMatches.length){
     const empty = document.createElement('div');
-    empty.className = 'sidebar-search-empty';
+    empty.className = 'appbar-search-empty';
     empty.textContent = 'Aucun résultat';
     results.appendChild(empty);
   }else{
@@ -1143,7 +1224,7 @@ function renderGlobalSearch(query){
       const title = document.createElement('strong');
       title.textContent = match.label;
       const detail = document.createElement('span');
-      detail.textContent = match.kind==='page' ? match.detail : `${match.kind} · ${match.detail || 'Ouvrir les résultats'}`;
+      detail.textContent = match.kind==='page' ? `Module · ${match.detail}` : `Donnée · ${match.kind} · ${match.detail || 'Ouvrir les résultats'}`;
       button.append(title,detail);
       button.addEventListener('click',()=>openGlobalSearchMatch(match));
       results.appendChild(button);
@@ -1250,10 +1331,41 @@ const userAvatarInitials = document.getElementById('userAvatarInitials');
 if(userAvatarInitials) userAvatarInitials.textContent = initials(authUser.name);
 
 const menuToggleBtn = document.getElementById('menuToggle');
-if(menuToggleBtn) menuToggleBtn.addEventListener('click', ()=>{
-  const sidebar = document.getElementById('sidebar');
-  if(sidebar) sidebar.classList.toggle('open');
-});
+const sidebar = document.getElementById('sidebar');
+const appShell = document.querySelector('.shell');
+const compactNavigation = window.matchMedia('(max-width:760px)');
+function setMenuOpen(open){
+  if(!menuToggleBtn || !sidebar || !appShell) return;
+  if(compactNavigation.matches){
+    appShell.classList.remove('sidebar-collapsed');
+    sidebar.classList.toggle('open', open);
+  }else{
+    sidebar.classList.remove('open');
+    appShell.classList.toggle('sidebar-collapsed', !open);
+  }
+  const label = open ? 'Fermer le menu' : 'Ouvrir le menu';
+  menuToggleBtn.setAttribute('aria-expanded', String(open));
+  menuToggleBtn.setAttribute('aria-label', label);
+  menuToggleBtn.title = label;
+  const icon = document.getElementById('menuToggleIcon');
+  if(icon) icon.setAttribute('href', open ? '#i-x' : '#i-menu');
+}
+if(menuToggleBtn && sidebar && appShell){
+  setMenuOpen(!compactNavigation.matches);
+  menuToggleBtn.addEventListener('click', ()=>setMenuOpen(menuToggleBtn.getAttribute('aria-expanded') !== 'true'));
+  const syncNavigationOnResize = ()=>setMenuOpen(!compactNavigation.matches);
+  if(typeof compactNavigation.addEventListener === 'function'){
+    compactNavigation.addEventListener('change', syncNavigationOnResize);
+  }else{
+    compactNavigation.addListener(syncNavigationOnResize);
+  }
+  document.addEventListener('click', event=>{
+    if(compactNavigation.matches && sidebar.classList.contains('open')
+      && !sidebar.contains(event.target) && !menuToggleBtn.contains(event.target)){
+      setMenuOpen(false);
+    }
+  });
+}
 
 /* ================= MODE SOMBRE ================= */
 function applyDarkMode(on){
@@ -1449,6 +1561,25 @@ const translations = {
 const originalTextNodes = new WeakMap();
 const originalAttributes = new WeakMap();
 let currentLanguage = 'fr';
+let hasTranslatedFromFrench = false;
+function escapeHtml(value){
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+function safeUrl(url){
+  const raw = String(url || '').trim();
+  if(!raw) return '';
+  if(raw.startsWith('/')) return raw;
+  try{
+    const parsed = new URL(raw, window.location.origin);
+    if(['http:', 'https:'].includes(parsed.protocol)) return parsed.href;
+  }catch(e){}
+  return '';
+}
 function translateValue(value, language){
   const table = translations[language] || {};
   if(table[value]) return table[value];
@@ -1456,7 +1587,10 @@ function translateValue(value, language){
     return result.split(key).join(table[key]);
   }, value);
 }
+window.translateFiscalTrack = value=>translateValue(String(value), currentLanguage);
 function translatePage(language){
+  if(language === 'fr' && !hasTranslatedFromFrench) return;
+  if(language !== 'fr') hasTranslatedFromFrench = true;
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const textNodes = [];
   let node;
@@ -1483,6 +1617,7 @@ function translatePage(language){
       if(element.getAttribute(attribute) !== nextValue) element.setAttribute(attribute, nextValue);
     });
   });
+  if(language === 'fr') hasTranslatedFromFrench = false;
 }
 function applyLanguage(language){
   const normalized = language === 'en' ? 'en' : 'fr';
@@ -1520,58 +1655,7 @@ function hideAppToast(){
   if(toast) toast.classList.remove('open');
   clearTimeout(toastTimer);
 }
-function appDialog(kind, message, initialValue){
-  const backdrop = document.getElementById('appDialogBackdrop');
-  const title = document.getElementById('appDialogTitle');
-  const body = document.getElementById('appDialogMessage');
-  const input = document.getElementById('appDialogInput');
-  const cancel = document.getElementById('appDialogCancel');
-  const confirm = document.getElementById('appDialogConfirm');
-  const isPrompt = kind === 'prompt';
-  title.textContent = translateValue(isPrompt ? 'Saisie requise' : 'Confirmation', currentLanguage);
-  body.textContent = translateValue(String(message), currentLanguage);
-  input.hidden = !isPrompt;
-  input.value = initialValue == null ? '' : initialValue;
-  cancel.textContent = translateValue('Annuler', currentLanguage);
-  confirm.textContent = translateValue(isPrompt ? 'Valider' : 'Confirmer', currentLanguage);
-  backdrop.hidden = false;
-  document.body.style.overflow = 'hidden';
-
-  return new Promise(resolve=>{
-    let settled = false;
-    const finish = accepted=>{
-      if(settled) return;
-      settled = true;
-      backdrop.hidden = true;
-      document.body.style.overflow = '';
-      cancel.removeEventListener('click', onCancel);
-      confirm.removeEventListener('click', onConfirm);
-      backdrop.removeEventListener('click', onBackdrop);
-      document.removeEventListener('keydown', onKeydown);
-      resolve(kind === 'confirm' ? accepted : (accepted ? input.value : null));
-    };
-    const onCancel = ()=>finish(false);
-    const onConfirm = ()=>finish(true);
-    const onBackdrop = event=>{if(event.target === backdrop) finish(false);};
-    const onKeydown = event=>{
-      if(event.key === 'Escape') finish(false);
-      if(event.key === 'Enter' && isPrompt) finish(true);
-    };
-    cancel.addEventListener('click', onCancel);
-    confirm.addEventListener('click', onConfirm);
-    backdrop.addEventListener('click', onBackdrop);
-    document.addEventListener('keydown', onKeydown);
-    (isPrompt ? input : confirm).focus();
-  });
-}
 window.alert = message=>showAppToast(message, 'error');
-window.appConfirm = message=>appDialog('confirm', message);
-window.appPrompt = (message, value)=>appDialog('prompt', message, value);
-const logoutForm = document.getElementById('logout-form');
-if(logoutForm) logoutForm.addEventListener('submit', async event=>{
-  event.preventDefault();
-  if(await window.appConfirm('Voulez-vous vraiment vous déconnecter ?')) logoutForm.submit();
-});
 @if (session('app_notice'))
 showAppToast(@json(session('app_notice.message')), @json(session('app_notice.type', 'success')));
 @endif
@@ -1664,9 +1748,9 @@ function renderNotifications(){
   }
 
   const build = () => list.length ? list.map(n=>`
-    <div class="notif-item ${n.tone} ${n.unread?'unread':''}" ${n.obligation_id?`onclick="goTo('declarations')" style="cursor:pointer"`:''}>
-      <div class="ic"><svg><use href="#${notifIcons[n.tone]||'i-alert'}"/></svg></div>
-      <div class="txt"><b>${n.title}</b><br>${n.text}<div class="when">${n.when||''}</div></div>
+    <div class="notif-item ${escapeHtml(n.tone)} ${n.unread?'unread':''}" ${n.obligation_id?`onclick="goTo('declarations')" style="cursor:pointer"`:''}>
+      <div class="ic"><svg><use href="#${escapeHtml(notifIcons[n.tone]||'i-alert')}"/></svg></div>
+      <div class="txt"><b>${escapeHtml(n.title)}</b><br>${escapeHtml(n.text)}<div class="when">${escapeHtml(n.when||'')}</div></div>
     </div>`).join('') : `<div class="empty" style="padding:16px;text-align:center;color:var(--text-400);font-size:12.5px;">Aucune alerte d'échéance pour le moment.</div>`;
   const notifList = document.getElementById('notifList');
   if(notifList) notifList.innerHTML = build();
@@ -1693,6 +1777,7 @@ const markAllReadBtn = document.getElementById('markAllRead');
 if(markAllReadBtn) markAllReadBtn.addEventListener('click', markAllRead);
 const markAllReadSectionBtn = document.getElementById('markAllReadSection');
 if(markAllReadSectionBtn) markAllReadSectionBtn.addEventListener('click', markAllRead);
+refreshNotifications();
 
 function renderTimeline(){
   if(!document.getElementById('timelineList')) return;
@@ -1710,7 +1795,7 @@ function renderTimeline(){
     return `<div class="tl-row">
       <div class="tl-date"><div class="d">${pad2(echeance.getDate())}</div><div class="m">${months[echeance.getMonth()+1]}</div></div>
       <div>
-        <div class="tl-info"><b>${o.contribuable_nom}</b><span>${o.type_nom} · ${o.periode_label || o.periode} ${o.annee} · ${piece}</span></div>
+        <div class="tl-info"><b>${escapeHtml(o.contribuable_nom)}</b><span>${escapeHtml(o.type_nom)} · ${escapeHtml(o.periode_label || o.periode)} ${Number(o.annee)||''} · ${piece}</span></div>
         <div class="tl-bar" style="margin-top:6px;"><i style="width:${eff==='penalite'?100:40}%;${eff==='penalite'?'background:var(--red)':''}"></i></div>
       </div>
       <span class="badge ${badgeClass(badge === 'justificatif_depose' ? 'declare' : badge)}">${statutLabel(badge)}</span>
@@ -1722,7 +1807,7 @@ function renderFeed(){
   const alerts = (notifications.length ? notifications : buildNotificationsFromObligations()).slice(0,8);
   document.getElementById('activityFeed').innerHTML = alerts.length ? alerts.map(a=>`
     <div class="feed-item"><div class="feed-dot"></div>
-      <div><p><b>${a.title}</b> — ${a.text}</p><time>${a.when||''}</time></div>
+      <div><p><b>${escapeHtml(a.title)}</b> — ${escapeHtml(a.text)}</p><time>${escapeHtml(a.when||'')}</time></div>
     </div>`).join('') : `<div class="empty" style="padding:24px;text-align:center;color:var(--text-400);font-size:12.5px;">Aucune alerte prioritaire.</div>`;
 }
 function renderKPIs(){
@@ -1731,19 +1816,16 @@ function renderKPIs(){
   const open = obligations.filter(o=>o.statut!=='declare' && o.statut!=='justificatif_depose');
   const retards = open.filter(o=>o.echeance_bucket==='retard' || o.statut_effectif==='penalite').length;
   const proches = open.filter(o=>o.echeance_bucket==='proche' || o.echeance_bucket==='aujourdhui').length;
-  const sansPiece = open.filter(o=>!o.has_justificatif).length;
   const cloturees = obligations.filter(o=>o.statut==='declare' || o.statut==='justificatif_depose').length;
   const total = obligations.length;
-  const conf = total ? Math.round((cloturees/total)*100) : null;
+  const metric = (value, denominator)=>`${value} / ${denominator}`;
 
-  setText('kpiContribuables', k.contribuables_actifs != null ? k.contribuables_actifs : contribuables.filter(c=>c.statut==='active').length);
-  setText('kpiDeclarationsEnAttente', k.obligations_en_attente != null ? k.obligations_en_attente : open.length);
-  setText('kpiRetards', k.obligations_en_retard != null ? k.obligations_en_retard : retards);
-  setText('kpiProches', k.obligations_proches != null ? (k.obligations_proches + (k.obligations_aujourdhui||0)) : proches);
-  setText('kpiSansPiece', k.sans_justificatif != null ? k.sans_justificatif : sansPiece);
-  setText('kpiDocuments', k.documents_ged != null ? k.documents_ged : documents.length);
-  setText('kpiConformite', (k.taux_conformite != null ? k.taux_conformite : conf) != null ? ((k.taux_conformite != null ? k.taux_conformite : conf)+'%') : '—');
-  setText('kpiCloturees', k.obligations_cloturees != null ? k.obligations_cloturees : cloturees);
+  setText('kpiContribuables', metric(k.contribuables_actifs != null ? k.contribuables_actifs : contribuables.filter(c=>c.statut==='active').length, k.contribuables_total != null ? k.contribuables_total : contribuables.length));
+  setText('kpiDeclarationsEnAttente', metric(k.obligations_en_attente != null ? k.obligations_en_attente : open.length, k.obligations_total != null ? k.obligations_total : total));
+  setText('kpiRetards', metric(k.obligations_en_retard != null ? k.obligations_en_retard : retards, k.obligations_total != null ? k.obligations_total : total));
+  setText('kpiProches', metric(k.obligations_proches != null ? k.obligations_proches + (k.obligations_aujourdhui||0) : proches, k.obligations_total != null ? k.obligations_total : total));
+  setText('kpiDocuments', metric(k.documents_ged != null ? k.documents_ged : documents.length, k.documents_total != null ? k.documents_total : documents.length));
+  setText('kpiCloturees', metric(k.obligations_cloturees != null ? k.obligations_cloturees : cloturees, k.obligations_total != null ? k.obligations_total : total));
 }
 function setText(id, val){
   const el = document.getElementById(id);
@@ -1919,20 +2001,20 @@ function showCalendarDay(day, fromRender){
     const joursTxt = jours==null ? '—' : (jours<0 ? `Retard ${-jours} j` : (jours===0 ? "Aujourd'hui" : `J−${jours}`));
     const piece = o.has_justificatif ? 'Justificatif joint' : 'Pièce manquante';
     const montant = o.montant != null ? fmtFCFA(o.montant) : '—';
-    return `<article class="cal-card sev-${sev}">
+    return `<article class="cal-card sev-${escapeHtml(sev)}">
       <div class="cal-card-top">
-        <div class="title">${o.type_nom}</div>
-        <span class="badge ${badgeClass(badge === 'justificatif_depose' ? 'declare' : badge)}">${statutLabel(badge)}</span>
+        <div class="title">${escapeHtml(o.type_nom)}</div>
+        <span class="badge ${badgeClass(badge === 'justificatif_depose' ? 'declare' : badge)}">${escapeHtml(statutLabel(badge))}</span>
       </div>
       <div class="cal-card-meta">
-        <span><b>${o.contribuable_nom}</b></span>
-        <span>${o.periode_label||o.periode} ${o.annee}</span>
-        <span>${o.organisme||'—'}</span>
-        <span>${joursTxt}</span>
+        <span><b>${escapeHtml(o.contribuable_nom)}</b></span>
+        <span>${escapeHtml(o.periode_label||o.periode)} ${Number(o.annee)||''}</span>
+        <span>${escapeHtml(o.organisme||'—')}</span>
+        <span>${escapeHtml(joursTxt)}</span>
         <span>${piece}</span>
       </div>
       <div class="cal-card-foot">
-        <span class="mono">${montant}</span>
+        <span class="mono">${escapeHtml(montant)}</span>
         <a class="btn btn-ghost" href="{{ route('declarations.index') }}" style="padding:5px 10px;font-size:11.5px;text-decoration:none;">Ouvrir le suivi</a>
       </div>
     </article>`;
@@ -1985,7 +2067,7 @@ function renderContribuables(){
   const regime = document.getElementById('contribFilterRegime')?.value || '';
   const standardRegimes = ['Réel','Simplifié','Classe','Classe 1','Classe 2','Classe 3','Classe 4','Classe 5','Classe 6','Classe 7','Classe 8','Classe 9','IGS Classe','NON PROFESSIONNEL'];
   const rows = contribuables.filter(c=>
-    [c.nomRaisonSociale,c.prenomSigle,c.niu,c.activitePrincipale,c.regime,c.centreRattachement,c.ville,c.quartier,c.lieuxDit]
+    [c.nomRaisonSociale,c.prenomSigle,c.email,c.niu,c.activitePrincipale,c.regime,c.centreRattachement,c.ville,c.quartier,c.lieuxDit]
       .some(value=>String(value||'').toLowerCase().includes(q)) &&
     String(c.niu||'').toLowerCase().includes(niu) &&
     (!regime || (regime === 'Autre' ? !standardRegimes.includes(c.regime) : c.regime===regime))
@@ -1995,24 +2077,29 @@ function renderContribuables(){
     const idx = contribuables.indexOf(c);
     return `
     <tr>
-      <td class="name-cell">${d(c.nomRaisonSociale)}</td>
-      <td>${d(c.prenomSigle)}</td>
-      <td class="mono">${d(c.niu)}</td>
-      <td>${d(c.activitePrincipale)}</td>
-      <td>${d(c.regime)}</td>
-      <td>${d(c.centreRattachement)}</td>
-      <td>${d(c.ville)}</td>
-      <td>${d(c.quartier)}</td>
-      <td>${d(c.lieuxDit)}</td>
+      ${authUser.role==='admin' ? `<td><input class="contrib-select" type="checkbox" value="${Number(c.id)}" aria-label="Sélectionner ${escapeHtml(d(c.nomRaisonSociale))}"></td>` : ''}
+      <td class="name-cell">${escapeHtml(d(c.nomRaisonSociale))}</td>
+      <td>${escapeHtml(d(c.prenomSigle))}</td>
+      <td>${escapeHtml(d(c.email))}</td>
+      <td class="mono">${escapeHtml(d(c.niu))}</td>
+      <td>${escapeHtml(d(c.activitePrincipale))}</td>
+      <td>${escapeHtml(d(c.regime))}</td>
+      <td>${escapeHtml(d(c.centreRattachement))}</td>
+      <td>${escapeHtml(d(c.ville))}</td>
+      <td>${escapeHtml(d(c.quartier))}</td>
+      <td>${escapeHtml(d(c.lieuxDit))}</td>
+      <td>${Number(c.obligations_count)||0}</td>
+      <td>${Number(c.documents_count)||0}</td>
+      <td>${c.last_download_at ? 'Téléchargé le '+escapeHtml(c.last_download_at) : 'Non téléchargé'}</td>
       <td class="print-hide">
         <div class="row-actions">
           <button class="mini-btn" title="Consulter" onclick="consultContribuable(${idx})"><svg><use href="#i-eye"/></svg></button>
           <button class="mini-btn" title="Modifier" onclick="editContribuable(${idx})"><svg><use href="#i-edit"/></svg></button>
-          <button class="mini-btn" title="Supprimer" onclick="deleteContribuable(${idx})"><svg><use href="#i-trash"/></svg></button>
+          ${authUser.role==='admin' ? `<button class="mini-btn" title="Supprimer" onclick="deleteContribuable(${idx})"><svg><use href="#i-trash"/></svg></button>` : ''}
         </div>
       </td>
     </tr>`;
-  }).join('') : `<tr><td colspan="10" class="empty">Aucun contribuable ne correspond à votre recherche. Cliquez sur « Ajouter un contribuable » pour commencer.</td></tr>`;
+  }).join('') : `<tr><td colspan="${authUser.role==='admin' ? 15 : 14}" class="empty">Aucun contribuable ne correspond à votre recherche. Cliquez sur « Ajouter un contribuable » pour commencer.</td></tr>`;
 }
 async function deleteContribuable(i){
   if(!await appConfirm('Supprimer ce contribuable du dossier ?')) return;
@@ -2023,6 +2110,34 @@ async function deleteContribuable(i){
     renderKPIs();
     showAppToast('Contribuable supprimé avec succès.', 'success');
   }catch(e){ alert(e.message); }
+}
+async function runContribuableBulkDelete(){
+  const ids = Array.from(document.querySelectorAll('#contribTbody .contrib-select:checked')).map(input=>Number(input.value));
+  if(!ids.length){ showAppToast('Sélectionnez au moins un contribuable.', 'info'); return; }
+  if(!await appConfirm(`Supprimer définitivement ${ids.length} contribuable(s) et leurs obligations ?`)) return;
+  try{
+    const data = await apiUsers('/contribuables/bulk', 'POST', {ids});
+    const selected = new Set(data.ids.map(Number));
+    contribuables = contribuables.filter(contribuable=>!selected.has(Number(contribuable.id)));
+    obligations = obligations.filter(obligation=>!selected.has(Number(obligation.contribuable_id)));
+    documents = documents.map(document=>selected.has(Number(document.contribuable_id))
+      ? {...document, contribuable_id:null, contrib:'—'}
+      : document);
+    archivedDocuments = archivedDocuments.map(document=>selected.has(Number(document.contribuable_id))
+      ? {...document, contribuable_id:null, contrib:'—'}
+      : document);
+    users = users.map(user=>selected.has(Number(user.contribuable_id))
+      ? {...user, contribuable_id:null}
+      : user);
+    renderContribuables();
+    renderDocuments();
+    renderArchives();
+    renderObligationsList();
+    renderUsers();
+    syncMatrixFromObligations();
+    refreshSuiviUI();
+    showAppToast(`${data.count} contribuable(s) supprimé(s).`, 'success');
+  }catch(e){ showAppToast(e.message, 'error'); }
 }
 function resetContribuables(){
   const search = document.getElementById('contribSearch');
@@ -2036,12 +2151,12 @@ function resetContribuables(){
 
 /* ---- Export du répertoire contribuables ---- */
 function contribExportHeader(){
-  return ['Nom/Raison sociale','Prénom/Sigle','NIU','Activité principale','Régime',
+  return ['Nom/Raison sociale','Prénom/Sigle','E-mail','NIU','Activité principale','Régime',
     'Centre de rattachement','Ville','Quartier','Lieux-dit'];
 }
 function contribExportRows(){
   return contribuables.map(c=>[
-    c.nomRaisonSociale||c.nom||'—', c.prenomSigle||'—', c.niu||'—', c.activitePrincipale||'—',
+    c.nomRaisonSociale||c.nom||'—', c.prenomSigle||'—', c.email||'—', c.niu||'—', c.activitePrincipale||'—',
     c.regime||'—', c.centreRattachement||'—', c.ville||'—', c.quartier||'—', c.lieuxDit||'—'
   ]);
 }
@@ -2089,19 +2204,53 @@ function renderDocuments(){
     const idx = documents.indexOf(d);
     return `
     <tr>
-      <td><div class="cell-strong">${d.nom}</div><div class="cell-sub">${d.type}</div></td>
-      <td>${d.contrib}</td>
-      <td>${d.fournisseur}</td>
-      <td class="mono">${d.montant?fmtFCFA(d.montant):'—'}</td>
-      <td>${d.date}</td>
-      <td>${d.dateModif || d.date}</td>
+      <td><input class="doc-select" type="checkbox" value="${Number(d.id)}" aria-label="Sélectionner ${escapeHtml(d.nom)}"></td>
+      <td><div class="cell-strong">${escapeHtml(d.nom)}</div><div class="cell-sub">${escapeHtml(d.type)}</div></td>
+      <td>${escapeHtml(d.contrib)}</td>
+      <td>${escapeHtml(d.fournisseur)}</td>
+      <td class="mono">${d.montant?escapeHtml(fmtFCFA(d.montant)):'—'}</td>
+      <td>${escapeHtml(d.date)}</td>
+      <td>${escapeHtml(d.dateModif || d.date)}</td>
       <td><div class="row-actions">
         <button class="mini-btn" title="Aperçu" onclick="viewDocument(${idx})"><svg><use href="#i-eye"/></svg></button>
         <button class="mini-btn" title="Modifier" onclick="editDocument(${idx})"><svg><use href="#i-edit"/></svg></button>
         <button class="mini-btn" title="Archiver" onclick="archiveDocument(${idx})"><svg><use href="#i-archive"/></svg></button>
       </div></td>
     </tr>`;
-  }).join('') : `<tr><td colspan="7" class="empty">Aucun document ne correspond à votre recherche.</td></tr>`;
+  }).join('') : `<tr><td colspan="8" class="empty">Aucun document ne correspond à votre recherche.</td></tr>`;
+}
+function toggleDocumentSelection(tbodyId, checked){
+  const tbody = document.getElementById(tbodyId);
+  if(tbody) tbody.querySelectorAll('.doc-select').forEach(input=>input.checked=checked);
+}
+function toggleTableSelection(tbodyId, selector, checked){
+  const tbody = document.getElementById(tbodyId);
+  if(tbody) tbody.querySelectorAll(selector).forEach(input=>input.checked=checked);
+}
+async function runDocumentBulk(action, tbodyId){
+  const tbody = document.getElementById(tbodyId);
+  const ids = tbody ? Array.from(tbody.querySelectorAll('.doc-select:checked')).map(input=>Number(input.value)) : [];
+  if(!ids.length){ showAppToast('Sélectionnez au moins un document.', 'info'); return; }
+  const labels = {archive:'archiver',restore:'restaurer',delete:'supprimer définitivement'};
+  if(!await appConfirm(`Confirmer : ${labels[action]} ${ids.length} document(s) ?`)) return;
+  try{
+    const data = await apiUsers('/documents/bulk', 'POST', {action, ids});
+    const selected = new Set(data.ids.map(Number));
+    if(action === 'archive'){
+      documents = documents.filter(doc=>!selected.has(Number(doc.id)));
+      archivedDocuments = data.documents.concat(archivedDocuments.filter(doc=>!selected.has(Number(doc.id))));
+    }else if(action === 'restore'){
+      archivedDocuments = archivedDocuments.filter(doc=>!selected.has(Number(doc.id)));
+      documents = data.documents.concat(documents.filter(doc=>!selected.has(Number(doc.id))));
+    }else{
+      documents = documents.filter(doc=>!selected.has(Number(doc.id)));
+      archivedDocuments = archivedDocuments.filter(doc=>!selected.has(Number(doc.id)));
+    }
+    renderDocuments();
+    renderArchives();
+    renderKPIs();
+    showAppToast(`${data.count} document(s) traité(s).`, 'success');
+  }catch(error){ showAppToast(error.message, 'error'); }
 }
 function populateDocContribFilter(){
   const sel = document.getElementById('docFilterContrib');
@@ -2135,12 +2284,13 @@ function viewDocument(i){
   const previewWrap = document.getElementById('fiche-doc-preview-wrap');
   const preview = document.getElementById('fiche-doc-preview');
   const noFile = document.getElementById('fiche-doc-nofile');
-  if(d.fileUrl && (d.fileMime||'').startsWith('image')){
+  const safeFileUrl = safeUrl(d.fileUrl);
+  if(safeFileUrl && (d.fileMime||'').startsWith('image')){
     previewWrap.style.display=''; noFile.style.display='none';
-    preview.innerHTML = `<img src="${d.fileUrl}" style="max-width:100%;border-radius:8px;border:1px solid var(--line);">`;
-  } else if(d.fileUrl){
+    preview.innerHTML = `<img src="${escapeHtml(safeFileUrl)}" style="max-width:100%;border-radius:8px;border:1px solid var(--line);">`;
+  } else if(safeFileUrl){
     previewWrap.style.display=''; noFile.style.display='none';
-    preview.innerHTML = `<embed src="${d.fileUrl}" type="${d.fileMime||'application/pdf'}" style="width:100%;height:420px;border-radius:8px;border:1px solid var(--line);">`;
+    preview.innerHTML = `<embed src="${escapeHtml(safeFileUrl)}" type="${escapeHtml(d.fileMime||'application/pdf')}" style="width:100%;height:420px;border-radius:8px;border:1px solid var(--line);">`;
   } else {
     previewWrap.style.display='none'; noFile.style.display='';
   }
@@ -2185,17 +2335,18 @@ function renderArchives(){
     const idx = archivedDocuments.indexOf(d);
     return `
     <tr>
-      <td><div class="cell-strong">${d.nom}</div><div class="cell-sub">${d.type}</div></td>
-      <td>${d.contrib}</td>
-      <td>${d.fournisseur}</td>
-      <td class="mono">${d.montant?fmtFCFA(d.montant):'—'}</td>
-      <td>${d.archivedDate||'—'}</td>
+      <td><input class="doc-select" type="checkbox" value="${Number(d.id)}" aria-label="Sélectionner ${escapeHtml(d.nom)}"></td>
+      <td><div class="cell-strong">${escapeHtml(d.nom)}</div><div class="cell-sub">${escapeHtml(d.type)}</div></td>
+      <td>${escapeHtml(d.contrib)}</td>
+      <td>${escapeHtml(d.fournisseur)}</td>
+      <td class="mono">${d.montant?escapeHtml(fmtFCFA(d.montant)):'—'}</td>
+      <td>${escapeHtml(d.archivedDate||'—')}</td>
       <td><div class="row-actions">
         <button class="mini-btn" title="Restaurer" onclick="restoreDocument(${idx})"><svg><use href="#i-restore"/></svg></button>
-        <button class="mini-btn" title="Supprimer définitivement" onclick="deleteArchivedDocument(${idx})"><svg><use href="#i-trash"/></svg></button>
+        ${authUser.role==='admin' ? `<button class="mini-btn" title="Supprimer définitivement" onclick="deleteArchivedDocument(${idx})"><svg><use href="#i-trash"/></svg></button>` : ''}
       </div></td>
     </tr>`;
-  }).join('') : `<tr><td colspan="6" class="empty">Aucun document archivé.</td></tr>`;
+  }).join('') : `<tr><td colspan="7" class="empty">Aucun document archivé.</td></tr>`;
 }
 async function restoreDocument(i){
   if(!await appConfirm('Restaurer ce document dans la liste des documents ?')) return;
@@ -2232,10 +2383,12 @@ function openObligationModal(){
   const selC = document.getElementById('f-obl-contrib');
   const selT = document.getElementById('f-obl-type');
   if(!selC || !selT){ alert('Formulaire obligation indisponible.'); return; }
-  selC.innerHTML = contribuables.map(c=>`<option value="${c.id}">${c.nom}</option>`).join('') || '<option value="">—</option>';
-  selT.innerHTML = trackedDocTypes.map(t=>`<option value="${t.id}">${t.nom}</option>`).join('') || '<option value="">—</option>';
-  document.getElementById('f-obl-annee').value = new Date().getFullYear();
-  document.getElementById('f-obl-periode').value = 'T1';
+  selC.innerHTML = '<option value="" selected>Sélectionner un contribuable</option>'
+    + contribuables.map(c=>`<option value="${Number(c.id)}">${escapeHtml(c.nom)}</option>`).join('');
+  selT.innerHTML = '<option value="" selected>Sélectionner un type d’obligation</option>'
+    + trackedDocTypes.map(t=>`<option value="${Number(t.id)}">${escapeHtml(t.nom)}</option>`).join('');
+  document.getElementById('f-obl-annee').value = '';
+  document.getElementById('f-obl-periode').value = '';
   document.getElementById('f-obl-deadline').value = '';
   document.getElementById('f-obl-org').value = '';
   document.getElementById('f-obl-montant').value = '';
@@ -2246,12 +2399,17 @@ function openObligationModal(){
 async function submitObligation(){
   const contribId = document.getElementById('f-obl-contrib').value;
   const typeId = document.getElementById('f-obl-type').value;
-  if(!contribId || !typeId){ alert('Contribuable et type obligatoires.'); return; }
+  const annee = document.getElementById('f-obl-annee').value;
+  const periode = document.getElementById('f-obl-periode').value;
+  if(!contribId || !typeId || !annee || !periode){
+    alert('Sélectionnez un contribuable, un type, une année et une période.');
+    return;
+  }
   const fd = new FormData();
   fd.append('contribuable_id', contribId);
   fd.append('tracked_doc_type_id', typeId);
-  fd.append('annee', document.getElementById('f-obl-annee').value);
-  fd.append('periode', document.getElementById('f-obl-periode').value);
+  fd.append('annee', annee);
+  fd.append('periode', periode);
   const deadline = document.getElementById('f-obl-deadline').value;
   if(deadline) fd.append('date_limite', deadline);
   const org = document.getElementById('f-obl-org').value;
@@ -2343,11 +2501,11 @@ function renderObligationsList(){
   const countEl = document.getElementById('oblCount');
   if(countEl) countEl.textContent = rows.length+' résultat(s) sur '+obligations.length;
   if(!obligations.length){
-    tbody.innerHTML = `<tr><td colspan="9" class="empty">Aucune obligation. Cliquez sur « Nouvelle obligation » pour démarrer le suivi.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="10" class="empty">Aucune obligation. Cliquez sur « Nouvelle obligation » pour démarrer le suivi.</td></tr>`;
     renderObligationKpis(); renderComplianceList(); return;
   }
   if(!rows.length){
-    tbody.innerHTML = `<tr><td colspan="9" class="empty">Aucun résultat pour ces filtres.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="10" class="empty">Aucun résultat pour ces filtres.</td></tr>`;
     renderObligationKpis(); return;
   }
   tbody.innerHTML = rows.map(o=>{
@@ -2360,20 +2518,22 @@ function renderObligationsList(){
       ? `<span class="badge b-done">Joint</span>`
       : `<span class="badge b-late">Manquant</span>`;
     const montantTxt = o.montant != null ? fmtFCFA(o.montant) : '—';
+    const oid = Number(o.id);
     return `<tr>
-      <td class="cell-strong sticky-col">${o.contribuable_nom}<div style="font-size:11px;color:var(--text-400);">${o.contribuable_niu||''}</div></td>
-      <td>${o.type_nom}</td>
-      <td>${o.periode_label||o.periode} ${o.annee}</td>
-      <td>${deadline}<div style="font-size:11px;color:var(--text-400);">${joursTxt}</div></td>
-      <td class="mono">${montantTxt}</td>
-      <td>${o.organisme||'—'}</td>
-      <td><span class="badge ${badgeClass(badge)}">${statutLabel(badge)}</span></td>
+      <td><input class="obligation-select" type="checkbox" value="${oid}" aria-label="Sélectionner l’obligation ${escapeHtml(o.type_nom)} ${escapeHtml(o.periode)} ${Number(o.annee)||''}"></td>
+      <td class="cell-strong sticky-col">${escapeHtml(o.contribuable_nom)}<div style="font-size:11px;color:var(--text-400);">${escapeHtml(o.contribuable_niu||'')}</div></td>
+      <td>${escapeHtml(o.type_nom)}</td>
+      <td>${escapeHtml(o.periode_label||o.periode)} ${Number(o.annee)||''}</td>
+      <td>${escapeHtml(deadline)}<div style="font-size:11px;color:var(--text-400);">${escapeHtml(joursTxt)}</div></td>
+      <td class="mono">${escapeHtml(montantTxt)}</td>
+      <td>${escapeHtml(o.organisme||'—')}</td>
+      <td><span class="badge ${badgeClass(badge)}">${escapeHtml(statutLabel(badge))}</span></td>
       <td>${piece}</td>
       <td>
         <div class="row-actions">
-          <button class="mini-btn" title="Joindre justificatif" onclick="openJustificatifModal(${o.id})"><svg><use href="#i-folder"/></svg></button>
-          <button class="mini-btn" title="Renouveler la déclaration" onclick="renewObligation(${o.id})"><svg><use href="#i-refresh"/></svg></button>
-          <button class="mini-btn" title="Supprimer" onclick="deleteObligation(${o.id})"><svg><use href="#i-x"/></svg></button>
+          <button class="mini-btn" title="Joindre justificatif" onclick="openJustificatifModal(${oid})"><svg><use href="#i-folder"/></svg></button>
+          <button class="mini-btn" title="Renouveler la déclaration" onclick="renewObligation(${oid})"><svg><use href="#i-refresh"/></svg></button>
+          <button class="mini-btn" title="Supprimer" onclick="deleteObligation(${oid})"><svg><use href="#i-x"/></svg></button>
         </div>
       </td>
     </tr>`;
@@ -2454,6 +2614,26 @@ async function deleteObligation(id){
     showAppToast('Obligation supprimée avec succès.', 'success');
   }catch(e){ alert(e.message); }
 }
+async function runObligationBulkDelete(){
+  const ids = Array.from(document.querySelectorAll('#oblTbody .obligation-select:checked')).map(input=>Number(input.value));
+  if(!ids.length){ showAppToast('Sélectionnez au moins une obligation.', 'info'); return; }
+  if(!await appConfirm(`Supprimer définitivement ${ids.length} obligation(s) ?`)) return;
+  try{
+    const data = await apiUsers('/obligations/bulk', 'POST', {ids});
+    const selected = new Set(data.ids.map(Number));
+    obligations = obligations.filter(obligation=>!selected.has(Number(obligation.id)));
+    documents = documents.map(document=>selected.has(Number(document.obligation_id))
+      ? {...document, obligation_id:null}
+      : document);
+    archivedDocuments = archivedDocuments.map(document=>selected.has(Number(document.obligation_id))
+      ? {...document, obligation_id:null}
+      : document);
+    applySuiviKpis(data.kpis);
+    syncMatrixFromObligations();
+    refreshSuiviUI();
+    showAppToast(`${data.count} obligation(s) supprimée(s).`, 'success');
+  }catch(e){ showAppToast(e.message, 'error'); }
+}
 async function renewObligation(id){
   const o = findObligation(id);
   if(!o) return;
@@ -2504,7 +2684,7 @@ function renderDeclarations(){
     <th class="sticky-col">Contribuable</th>
     <th>Organisme</th>
     <th>Vérification</th>
-    ${trackedDocTypes.map(t=>`<th>${t.nom}</th>`).join('')}
+    ${trackedDocTypes.map(t=>`<th>${escapeHtml(t.nom)}</th>`).join('')}
   </tr>`;
 
   if(!rows.length){
@@ -2514,16 +2694,18 @@ function renderDeclarations(){
   }
 
   document.getElementById('declTbody').innerHTML = rows.map(c=>{
+    const cid = Number(c.id);
     const orgVal = c.organisme || '';
-    const orgSelect = `<select class="inline-select" onchange="updateContribOrganisme(${c.id}, this.value)">
+    const orgSelect = `<select class="inline-select" onchange="updateContribOrganisme(${cid}, this.value)">
       <option value="" ${!orgVal?'selected':''}>—</option>
-      ${orgOptions.map(o=>`<option value="${o}" ${orgVal===o?'selected':(orgVal && !orgOptions.includes(orgVal) && o==='Autres'?'selected':'')}>${o}</option>`).join('')}
+      ${orgOptions.map(o=>`<option value="${escapeHtml(o)}" ${orgVal===o?'selected':(orgVal && !orgOptions.includes(orgVal) && o==='Autres'?'selected':'')}>${escapeHtml(o)}</option>`).join('')}
     </select>`;
     const cellsHtml = trackedDocTypes.map(t=>{
+      const tid = Number(t.id);
       const statut = computeCellStatut(c.id, t.id);
       const ui = statut==='justificatif_depose' ? 'declare' : statut;
       return `<td>
-        <select class="inline-select statut-select statut-${ui}" onchange="updateCellStatut(${c.id}, ${t.id}, this.value)">
+        <select class="inline-select statut-select statut-${escapeHtml(ui)}" onchange="updateCellStatut(${cid}, ${tid}, this.value)">
           <option value="aucun" ${statut==='aucun'?'selected':''}>Aucun</option>
           <option value="non_declare" ${statut==='non_declare'||statut==='penalite'?'selected':''}>À déclarer</option>
           <option value="declare" ${statut==='declare'||statut==='justificatif_depose'?'selected':''}>Déclaré</option>
@@ -2534,12 +2716,12 @@ function renderDeclarations(){
     const verifCell = `
       <div class="verification-actions">
         ${verifUrl
-          ? `<button class="verification-action" title="Ouvrir le lien de vérification" onclick="openVerifLink(${c.id})"><svg><use href="#i-link"/></svg><span>Ouvrir</span></button>
-             <button class="verification-action" title="Modifier le lien de vérification" onclick="editVerifLink(${c.id})"><svg><use href="#i-edit"/></svg><span>Modifier</span></button>`
-          : `<button class="verification-action primary" title="Enregistrer un lien de vérification" onclick="editVerifLink(${c.id})"><svg><use href="#i-link"/></svg><span>Enregistrer le lien</span></button>`}
+          ? `<button class="verification-action" title="Ouvrir le lien de vérification" onclick="openVerifLink(${cid})"><svg><use href="#i-link"/></svg><span>Ouvrir</span></button>
+             <button class="verification-action" title="Modifier le lien de vérification" onclick="editVerifLink(${cid})"><svg><use href="#i-edit"/></svg><span>Modifier</span></button>`
+          : `<button class="verification-action primary" title="Enregistrer un lien de vérification" onclick="editVerifLink(${cid})"><svg><use href="#i-link"/></svg><span>Enregistrer le lien</span></button>`}
       </div>`;
     return `<tr>
-      <td class="cell-strong sticky-col">${c.nom}</td>
+      <td class="cell-strong sticky-col">${escapeHtml(c.nom)}</td>
       <td>${orgSelect}</td>
       <td>${verifCell}</td>
       ${cellsHtml}
@@ -2616,16 +2798,18 @@ function openTrackedTypeModal(id){
   const idEl = document.getElementById('f-tracked-id');
   if(idEl) idEl.value = editTrackedTypeId || '';
   document.getElementById('f-tracked-nom').value = t ? t.nom : '';
-  document.getElementById('f-tracked-periodicite').value = t ? (t.periodicite || 'libre') : 'trimestrielle';
-  document.getElementById('f-tracked-organisme').value = t ? (t.organisme_defaut || '') : 'DGI';
+  document.getElementById('f-tracked-periodicite').value = t ? (t.periodicite || '') : '';
+  document.getElementById('f-tracked-organisme').value = t ? (t.organisme_defaut || '') : '';
   openModal('modalTrackedType');
 }
 async function submitTrackedType(){
   const nom = (document.getElementById('f-tracked-nom').value || '').trim();
+  const periodicite = document.getElementById('f-tracked-periodicite').value;
   if(!nom){ alert('Le libellé est obligatoire.'); return; }
+  if(!periodicite){ alert('La périodicité est obligatoire.'); return; }
   const payload = {
     nom,
-    periodicite: document.getElementById('f-tracked-periodicite').value || 'libre',
+    periodicite,
     organisme_defaut: document.getElementById('f-tracked-organisme').value || null,
   };
   const isEdit = Boolean(editTrackedTypeId);
@@ -2671,31 +2855,52 @@ async function removeTrackedDocType(id){
     showAppToast('Type d\'obligation supprimé avec succès.', 'success');
   }catch(e){ alert(e.message); }
 }
+async function runTrackedTypeBulkDelete(){
+  const ids = Array.from(document.querySelectorAll('#trackedDocList .tracked-type-select:checked')).map(input=>Number(input.value));
+  if(!ids.length){ showAppToast('Sélectionnez au moins un type d’obligation.', 'info'); return; }
+  if(!await appConfirm(`Supprimer définitivement ${ids.length} type(s) d’obligation ? Les types liés à des obligations ne pourront pas être supprimés.`)) return;
+  try{
+    const data = await apiUsers('/tracked-doc-types/bulk', 'POST', {ids});
+    const selected = new Set(data.ids.map(Number));
+    trackedDocTypes = trackedDocTypes.filter(type=>!selected.has(Number(type.id)));
+    syncMatrixFromObligations();
+    renderTrackedDocList();
+    renderDeclarations();
+    renderObligationsList();
+    showAppToast(`${data.count} type(s) supprimé(s).`, 'success');
+  }catch(e){ showAppToast(e.message, 'error'); }
+}
 function renderTrackedDocList(){
   const el = document.getElementById('trackedDocList');
   if(!el) return;
   if(el.tagName === 'TBODY'){
-    el.innerHTML = trackedDocTypes.length ? trackedDocTypes.map(t => `
+    el.innerHTML = trackedDocTypes.length ? trackedDocTypes.map(t => {
+      const tid = Number(t.id);
+      return `
       <tr>
-        <td class="cell-strong">${t.nom}</td>
-        <td>${periodiciteLabels[t.periodicite] || t.periodicite || 'Libre'}</td>
-        <td>${t.organisme_defaut || '—'}</td>
+        <td><input class="tracked-type-select" type="checkbox" value="${tid}" aria-label="Sélectionner le type ${escapeHtml(t.nom)}"></td>
+        <td class="cell-strong">${escapeHtml(t.nom)}</td>
+        <td>${escapeHtml(periodiciteLabels[t.periodicite] || t.periodicite || 'Libre')}</td>
+        <td>${escapeHtml(t.organisme_defaut || '—')}</td>
         <td>
           <div class="row-actions">
-            <button class="mini-btn" title="Modifier" onclick="openTrackedTypeModal(${t.id})"><svg><use href="#i-edit"/></svg></button>
-            <button class="mini-btn" title="Supprimer" onclick="removeTrackedDocType(${t.id})"><svg><use href="#i-x"/></svg></button>
+            <button class="mini-btn" title="Modifier" onclick="openTrackedTypeModal(${tid})"><svg><use href="#i-edit"/></svg></button>
+            <button class="mini-btn" title="Supprimer" onclick="removeTrackedDocType(${tid})"><svg><use href="#i-x"/></svg></button>
           </div>
         </td>
-      </tr>`).join('') : `<tr><td colspan="4" class="empty">Aucun type. Lancez le seeder Cameroun ou ajoutez un type.</td></tr>`;
+      </tr>`;
+    }).join('') : `<tr><td colspan="5" class="empty">Aucun type. Lancez le seeder Cameroun ou ajoutez un type.</td></tr>`;
     return;
   }
-  el.innerHTML = trackedDocTypes.length ? trackedDocTypes.map(t => `
+  el.innerHTML = trackedDocTypes.length ? trackedDocTypes.map(t => {
+    const tid = Number(t.id);
+    return `
     <span class="tag" style="padding:7px 10px;">
-      ${t.nom}
-      <button class="mini-btn" style="width:18px;height:18px;margin-left:2px;" title="Modifier" onclick="openTrackedTypeModal(${t.id})"><svg style="width:11px;height:11px"><use href="#i-edit"/></svg></button>
-      <button class="mini-btn" style="width:18px;height:18px;margin-left:2px;" title="Retirer" onclick="removeTrackedDocType(${t.id})"><svg style="width:11px;height:11px"><use href="#i-x"/></svg></button>
-    </span>
-  `).join('') : `<span style="font-size:12px;color:var(--text-400);">Aucun type d'obligation configuré.</span>`;
+      ${escapeHtml(t.nom)}
+      <button class="mini-btn" style="width:18px;height:18px;margin-left:2px;" title="Modifier" onclick="openTrackedTypeModal(${tid})"><svg style="width:11px;height:11px"><use href="#i-edit"/></svg></button>
+      <button class="mini-btn" style="width:18px;height:18px;margin-left:2px;" title="Retirer" onclick="removeTrackedDocType(${tid})"><svg style="width:11px;height:11px"><use href="#i-x"/></svg></button>
+    </span>`;
+  }).join('') : `<span style="font-size:12px;color:var(--text-400);">Aucun type d'obligation configuré.</span>`;
 }
 function renderTrackedDeadlineList(){
   /* Bloc dates limites par type retiré — échéance gérée sur chaque obligation. */
@@ -2722,10 +2927,10 @@ function renderComplianceList(){
   el.innerHTML = problems.length ? problems.map(p=>`
     <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--red-bg);border:1px solid #f2c9c9;border-radius:9px;flex-wrap:wrap;">
       <svg style="width:15px;height:15px;color:var(--red);flex:none;"><use href="#i-alert"/></svg>
-      <span class="cell-strong" style="color:var(--red);">${p.contrib}</span>
+      <span class="cell-strong" style="color:var(--red);">${escapeHtml(p.contrib)}</span>
       <span style="font-size:12px;color:var(--text-600);">n'est pas en règle :</span>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        ${p.pending.map(e=>`<span class="badge ${badgeClass(e.statut)}">${e.nom} · ${statutLabel(e.statut)}</span>`).join('')}
+        ${p.pending.map(e=>`<span class="badge ${badgeClass(e.statut)}">${escapeHtml(e.nom)} · ${escapeHtml(statutLabel(e.statut))}</span>`).join('')}
       </div>
     </div>`).join('') : `<div style="font-size:12.5px;color:var(--green);display:flex;align-items:center;gap:8px;"><svg style="width:15px;height:15px;"><use href="#i-check"/></svg>Tous les contribuables suivis sont en règle.</div>`;
 }
@@ -2782,21 +2987,25 @@ function renderUsers(){
   const q=(document.getElementById('userSearch').value||'').toLowerCase();
   const rows = users.filter(u=>String(u.nom||'').toLowerCase().includes(q)||String(u.email||'').toLowerCase().includes(q));
   document.getElementById('userCount').textContent = rows.length+' compte(s) sur '+users.length;
-  document.getElementById('userTbody').innerHTML = rows.length ? rows.map(u=>`
+  document.getElementById('userTbody').innerHTML = rows.length ? rows.map(u=>{
+    const uid = Number(u.id);
+    return `
     <tr>
+      ${authUser.role==='admin' ? `<td><input class="user-select" type="checkbox" value="${uid}" aria-label="Sélectionner le compte de ${escapeHtml(u.nom||u.email)}"></td>` : ''}
       <td><div style="display:flex;align-items:center;gap:10px;">
-        <div class="avatar" style="width:30px;height:30px;font-size:11px;">${initials(u.nom||'?')}</div>
-        <span class="cell-strong">${u.nom||'—'}</span>
+        <div class="avatar" style="width:30px;height:30px;font-size:11px;">${escapeHtml(initials(u.nom||'?'))}</div>
+        <span class="cell-strong">${escapeHtml(u.nom||'—')}</span>
       </div></td>
-      <td>${u.email||'—'}</td>
-      <td>${u.role||'—'}</td>
+      <td>${escapeHtml(u.email||'—')}</td>
+      <td>${escapeHtml(u.role||'—')}</td>
       <td><span class="badge ${u.statut==='active'?'b-active':'b-inactive'}">${u.statut==='active'?'Actif':'Suspendu'}</span></td>
       <td><div class="row-actions">
-        <button class="mini-btn" title="Modifier" onclick="editUser(${u.id})"><svg><use href="#i-edit"/></svg></button>
-        <button class="mini-btn" title="${u.statut==='active'?'Suspendre':'Réactiver'}" onclick="toggleUserStatut(${u.id})"><svg><use href="#i-alert"/></svg></button>
-        <button class="mini-btn" title="Supprimer" onclick="deleteUser(${u.id})"><svg><use href="#i-trash"/></svg></button>
+        ${authUser.role==='admin' ? `<button class="mini-btn" title="Modifier" onclick="editUser(${uid})"><svg><use href="#i-edit"/></svg></button>
+        <button class="mini-btn" title="${u.statut==='active'?'Suspendre':'Réactiver'}" onclick="toggleUserStatut(${uid})"><svg><use href="#i-alert"/></svg></button>
+        <button class="mini-btn" title="Supprimer" onclick="deleteUser(${uid})"><svg><use href="#i-trash"/></svg></button>` : ''}
       </div></td>
-    </tr>`).join('') : `<tr><td colspan="5" class="empty">Aucun compte utilisateur.</td></tr>`;
+    </tr>`;
+  }).join('') : `<tr><td colspan="${authUser.role==='admin' ? 6 : 5}" class="empty">Aucun compte utilisateur.</td></tr>`;
 }
 async function toggleUserStatut(id){
   const u = users.find(x=>Number(x.id)===Number(id));
@@ -2822,6 +3031,22 @@ async function deleteUser(id){
     showAppToast('Compte utilisateur supprimé avec succès.', 'success');
   }catch(e){ alert(e.message); }
 }
+async function runUserBulkDelete(){
+  const ids = Array.from(document.querySelectorAll('#userTbody .user-select:checked')).map(input=>Number(input.value));
+  if(!ids.length){ showAppToast('Sélectionnez au moins un compte.', 'info'); return; }
+  if(ids.includes(Number(authUser.id))){
+    showAppToast('Votre propre compte ne peut pas être supprimé. Retirez-le de la sélection.', 'error');
+    return;
+  }
+  if(!await appConfirm(`Supprimer définitivement ${ids.length} compte(s) utilisateur(s) ?`)) return;
+  try{
+    const data = await apiUsers('/users/bulk', 'POST', {ids});
+    const selected = new Set(data.ids.map(Number));
+    users = users.filter(user=>!selected.has(Number(user.id)));
+    renderUsers();
+    showAppToast(`${data.count} compte(s) supprimé(s).`, 'success');
+  }catch(e){ showAppToast(e.message, 'error'); }
+}
 const userSearchInput = document.getElementById('userSearch');
 if(userSearchInput) userSearchInput.addEventListener('input', renderUsers);
 function resetUsers(){
@@ -2846,6 +3071,7 @@ async function reloadUsers(){
 function fillContribForm(c){
   const fields = {
     'f-contrib-nom': c.nomRaisonSociale || c.nom || '', 'f-contrib-prenom': c.prenomSigle || '',
+    'f-contrib-email': c.email || '',
     'f-contrib-niu': c.niu || '', 'f-contrib-activite': c.activitePrincipale || '',
     'f-contrib-centre': c.centreRattachement || '',
     'f-contrib-ville': c.ville || '', 'f-contrib-quartier': c.quartier || '',
@@ -2872,6 +3098,7 @@ function setContribFormDisabled(disabled){
 function openAddContribuable(){
   editContribIndex = null;
   clearContribForm();
+  document.getElementById('contrib-detail').style.display = 'none';
   setContribFormDisabled(false);
   document.getElementById('modalContribuableTitle').textContent = 'Ajouter un contribuable';
   document.getElementById('modalContribuableSaveBtn').textContent = 'Enregistrer';
@@ -2880,6 +3107,7 @@ function openAddContribuable(){
 function editContribuable(i){
   editContribIndex = i;
   fillContribForm(contribuables[i]);
+  document.getElementById('contrib-detail').style.display = 'none';
   setContribFormDisabled(false);
   document.getElementById('modalContribuableTitle').textContent = 'Modifier le contribuable';
   document.getElementById('modalContribuableSaveBtn').textContent = 'Enregistrer les modifications';
@@ -2890,7 +3118,25 @@ function consultContribuable(i){
   fillContribForm(contribuables[i]);
   setContribFormDisabled(true);
   document.getElementById('modalContribuableTitle').textContent = 'Fiche du contribuable';
+  const detail = document.getElementById('contrib-detail');
+  detail.style.display = 'block';
+  detail.textContent = 'Chargement des obligations et des justificatifs…';
   openModal('modalContribuable');
+  apiUsers(`/contribuables/${contribuables[i].id}/detail`, 'GET').then(data=>{
+    const lines = [
+      `Obligations (${data.obligations.length})`,
+      ...data.obligations.map(item=>`• ${item.type_nom} — ${item.periode_label} ${item.annee} — ${item.statut_effectif}`),
+      '',
+      `Documents associés (${data.documents.length})`,
+      ...data.documents.map(item=>`• ${item.nom} (${item.type})`),
+      '',
+      `Téléchargements enregistrés (${data.downloads.length})`,
+      ...data.downloads.map(item=>`• ${item.document} — ${item.downloaded_at}`),
+    ];
+    detail.textContent = lines.join('\n');
+  }).catch(error=>{
+    detail.textContent = error.message || 'Impossible de charger le détail du contribuable.';
+  });
 }
 
 /* ---- Documents : ajout / modification ---- */
@@ -2935,11 +3181,13 @@ function openAddUser(){
   document.getElementById('f-user-nom').value='';
   document.getElementById('f-user-prenom').value='';
   document.getElementById('f-user-email').value='';
-  document.getElementById('f-user-role').value = 'Comptable';
-  document.getElementById('f-user-statut').value = 'Actif';
+  document.getElementById('f-user-role').value = '';
+  document.getElementById('f-user-statut').value = '';
   document.getElementById('f-user-pass').value='';
-  document.getElementById('f-user-pass').placeholder='••••••••';
+  document.getElementById('f-user-pass').placeholder='Au moins 8 caractères';
   document.getElementById('f-user-pass').required = true;
+  document.getElementById('f-user-contrib').value = '';
+  onUserRoleChange();
   document.getElementById('modalUserTitle').textContent = 'Créer un compte utilisateur';
   document.getElementById('modalUserSaveBtn').textContent = 'Créer le compte';
   openModal('modalUser');
@@ -2949,13 +3197,20 @@ function editUser(id){
   if(!u) return;
   editUserId = u.id;
   openModal('modalUser');
-  const parts = String(u.nom||'').trim().split(/\s+/);
-  document.getElementById('f-user-prenom').value = parts.shift() || '';
-  document.getElementById('f-user-nom').value = parts.join(' ');
+  const parts = String(u.nom||'').trim().split(/\s+/).filter(Boolean);
+  if(parts.length <= 1){
+    document.getElementById('f-user-prenom').value = '';
+    document.getElementById('f-user-nom').value = parts[0] || '';
+  } else {
+    document.getElementById('f-user-prenom').value = parts.shift() || '';
+    document.getElementById('f-user-nom').value = parts.join(' ');
+  }
   document.getElementById('f-user-email').value = u.email;
   const roleSel = document.getElementById('f-user-role');
   const knownRoles = Array.from(roleSel.options).map(o=>o.value);
-  roleSel.value = knownRoles.includes(u.role) ? u.role : 'Comptable';
+  roleSel.value = knownRoles.includes(u.role) ? u.role : '';
+  document.getElementById('f-user-contrib').value = u.contribuable_id || '';
+  onUserRoleChange();
   document.getElementById('f-user-statut').value = u.statut==='active' ? 'Actif' : 'Suspendu';
   document.getElementById('f-user-pass').value='';
   document.getElementById('f-user-pass').placeholder='Laisser vide pour ne pas changer';
@@ -2963,12 +3218,26 @@ function editUser(id){
   document.getElementById('modalUserTitle').textContent = 'Modifier le compte';
   document.getElementById('modalUserSaveBtn').textContent = 'Enregistrer les modifications';
 }
+function onUserRoleChange(){
+  const isContribuable = document.getElementById('f-user-role').value === 'Contribuable';
+  document.getElementById('userContribuableField').style.display = isContribuable ? '' : 'none';
+  document.getElementById('userPasswordField').style.display = isContribuable && editUserId !== null ? 'none' : '';
+  document.getElementById('f-user-pass').required = editUserId === null;
+  if(isContribuable) onUserContribuableChange();
+}
+function onUserContribuableChange(){
+  if(document.getElementById('f-user-role').value !== 'Contribuable') return;
+  const select = document.getElementById('f-user-contrib');
+  const option = select.options[select.selectedIndex];
+  if(!option || !option.value) return;
+  document.getElementById('f-user-email').value = option.dataset.email || '';
+}
 
 function openModal(id){
   if(id==='modalDocument'){
     const sel = document.getElementById('f-doc-contrib');
     sel.innerHTML = contribuables.length
-      ? contribuables.map(c=>`<option value="${c.id}">${c.nom}</option>`).join('')
+      ? '<option value="" selected>Sélectionner un contribuable</option>' + contribuables.map(c=>`<option value="${Number(c.id)}">${escapeHtml(c.nom)}</option>`).join('')
       : `<option value="" disabled selected>— Aucun contribuable enregistré —</option>`;
   }
   document.getElementById('ov-'+id).classList.add('open');
@@ -3026,7 +3295,7 @@ function normalizeContrib(d){
   if(d && d.contribuable) d = d.contribuable;   // ✅ déballe si la réponse est enveloppée
   return {
     id: d.id, nom: d.nom_raison_sociale || d.nom, nomRaisonSociale: d.nom_raison_sociale || d.nom,
-    prenomSigle: d.prenom_sigle, niu: d.niu, activitePrincipale: d.activite_principale,
+    prenomSigle: d.prenom_sigle, niu: d.niu, email: d.email, activitePrincipale: d.activite_principale,
     regime: d.regime, centreRattachement: d.centre_rattachement, ville: d.ville,
     quartier: d.quartier, lieuxDit: d.lieux_dit, cat: d.cat, statut: d.statut || 'active', pass: d.pass,
     montant: d.montant, t1: d.t1, t2: d.t2, t3: d.t3, t4: d.t4, tdl: d.tdl,
@@ -3036,6 +3305,8 @@ function normalizeContrib(d){
     qIgs: d.q_igs, qBail: d.q_bail, qPrecompte: d.q_precompte,
     acfIgs: d.acf_igs, acfBail: d.acf_bail, acfPrecompte: d.acf_precompte,
     lieu: d.lieu, tel: d.tel,
+    obligations_count: d.obligations_count || 0, documents_count: d.documents_count || 0,
+    last_download_at: d.last_download_at || null,
     organisme: d.organisme || null,
     lien_verification: d.lien_verification || null,
   };
@@ -3045,6 +3316,7 @@ async function submitContribuable(){
   if(!nom){ alert('Le nom du contribuable est obligatoire.'); return; }
   const record = {
     nom_raison_sociale: nom, nom, prenom_sigle: fv('f-contrib-prenom'), niu: fv('f-contrib-niu'),
+    email: fv('f-contrib-email').trim(),
     activite_principale: fv('f-contrib-activite'), regime: fv('f-contrib-regime'),
     centre_rattachement: fv('f-contrib-centre'), ville: fv('f-contrib-ville'),
     quartier: fv('f-contrib-quartier'), lieux_dit: fv('f-contrib-lieux-dit'),
@@ -3074,59 +3346,88 @@ async function submitContribuable(){
   }catch(e){ alert(e.message); }
 }
 async function submitDocument(){
-  const nom = document.getElementById('f-doc-nom').value.trim();
-  if(!nom){ alert('Le nom du document est obligatoire.'); return; }
+  const nomInput = document.getElementById('f-doc-nom').value.trim();
   const fileInput = document.getElementById('f-doc-file');
-  const file = fileInput.files[0];
+  const files = Array.from(fileInput.files || []);
   const isEdit = editDocIndex !== null;
-  if(!isEdit && !file){
+  if(!isEdit && !files.length){
     showAppToast('Veuillez sélectionner un fichier pour ce document.', 'error');
     return;
   }
-  if(file){
-    const allowedExtensions = ['pdf', 'png', 'jpg', 'jpeg'];
+  if((isEdit || files.length === 1) && !nomInput){
+    alert('Le nom du document est obligatoire.');
+    return;
+  }
+  const allowedExtensions = ['pdf', 'png', 'jpg', 'jpeg'];
+  for(const file of files){
     const extension = file.name.split('.').pop().toLowerCase();
     if(!allowedExtensions.includes(extension)){
-      alert('Le fichier doit être au format PDF, PNG, JPG ou JPEG.');
+      alert(`Le fichier « ${file.name} » doit être au format PDF, PNG, JPG ou JPEG.`);
       return;
     }
     if(file.size > 10 * 1024 * 1024){
-      alert('Le fichier ne doit pas dépasser 10 Mo.');
+      alert(`Le fichier « ${file.name} » ne doit pas dépasser 10 Mo.`);
       return;
     }
   }
- 
-  // FormData est obligatoire pour transmettre un fichier (pas de JSON possible ici)
-  const fd = new FormData();
-  fd.append('nom', nom);
-  fd.append('type', getSelectValue('f-doc-type'));
-  fd.append('fournisseur', document.getElementById('f-doc-fournisseur').value || '');
-  fd.append('montant', Number(document.getElementById('f-doc-montant').value) || 0);
-  fd.append('contribuable_id', document.getElementById('f-doc-contrib').value || '');
-  if(file) fd.append('fichier', file);
-  if(isEdit) fd.append('_method', 'PUT'); // Laravel a besoin de ce champ avec FormData
- 
-  const url = isEdit ? `/documents/${documents[editDocIndex].id}` : '/documents';
- 
+
+  const docType = getSelectValue('f-doc-type');
+  if(!docType){
+    showAppToast('Veuillez sélectionner un type de document.', 'error');
+    return;
+  }
+  const fournisseur = document.getElementById('f-doc-fournisseur').value || '';
+  const montant = Number(document.getElementById('f-doc-montant').value) || 0;
+  const contribuableId = document.getElementById('f-doc-contrib').value || '';
+
+  const buildFormData = (docNom, file)=>{
+    const fd = new FormData();
+    fd.append('nom', docNom);
+    fd.append('type', docType);
+    fd.append('fournisseur', fournisseur);
+    fd.append('montant', montant);
+    fd.append('contribuable_id', contribuableId);
+    if(file) fd.append('fichier', file);
+    if(isEdit) fd.append('_method', 'PUT');
+    return fd;
+  };
+
   try{
-    const res = await fetch(url, {
-      method: 'POST',                       // toujours POST : _method gère le PUT
-      headers: {
-        'X-CSRF-TOKEN': csrfToken,
-        'Accept': 'application/json',
-        'X-Requested-With': 'XMLHttpRequest',
-      },
-      body: fd,                             // ⚠️ ne PAS définir Content-Type : le navigateur s'en charge
-    });
-    const data = await res.json().catch(()=>({}));
-    if(!res.ok){
-      throw new Error(apiErrorMessage(res, data));
+    if(isEdit){
+      const url = `/documents/${documents[editDocIndex].id}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'X-CSRF-TOKEN': csrfToken,
+          'Accept': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+        body: buildFormData(nomInput, files[0] || null),
+      });
+      const data = await res.json().catch(()=>({}));
+      if(!res.ok) throw new Error(apiErrorMessage(res, data));
+      documents[editDocIndex] = data.document;
+      autoLinkTrackedDoc(data.document);
+    } else {
+      for(const file of files){
+        const baseName = file.name.replace(/\.[^.]+$/, '') || file.name;
+        const docNom = files.length === 1 ? nomInput : baseName;
+        const res = await fetch('/documents', {
+          method: 'POST',
+          headers: {
+            'X-CSRF-TOKEN': csrfToken,
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+          },
+          body: buildFormData(docNom, file),
+        });
+        const data = await res.json().catch(()=>({}));
+        if(!res.ok) throw new Error(apiErrorMessage(res, data));
+        documents.unshift(data.document);
+        autoLinkTrackedDoc(data.document);
+      }
     }
- 
-    if(isEdit){ documents[editDocIndex] = data.document; }
-    else { documents.unshift(data.document); }
- 
-    autoLinkTrackedDoc(data.document);
+
     closeModal('modalDocument');
     resetDocuments();
     renderKPIs();
@@ -3144,22 +3445,27 @@ async function submitDocument(){
     document.getElementById('f-doc-montant').value='';
     fileInput.value='';
     document.getElementById('doc-file-hint').style.display='none';
-    showAppToast(isEdit ? 'Document modifié avec succès.' : 'Document enregistré avec succès.', 'success');
+    showAppToast(isEdit ? 'Document modifié avec succès.' : (files.length > 1 ? `${files.length} documents enregistrés avec succès.` : 'Document enregistré avec succès.'), 'success');
   }catch(e){ alert(e.message); }
 }
 async function submitUser(){
   const nom = document.getElementById('f-user-nom').value.trim();
   const prenom = document.getElementById('f-user-prenom').value.trim();
   const email = document.getElementById('f-user-email').value.trim();
+  const role = document.getElementById('f-user-role').value;
+  const status = document.getElementById('f-user-statut').value;
   const password = document.getElementById('f-user-pass').value;
   const isEdit = editUserId !== null;
-  if(!nom || !prenom || !email){ alert('Nom, prénom et email sont obligatoires.'); return; }
+  if(!role){ alert('Veuillez sélectionner un rôle.'); return; }
+  if(!status){ alert('Veuillez sélectionner un statut.'); return; }
+  if(!email || (role !== 'Contribuable' && (!nom || !prenom))){ alert('Nom, prénom et email sont obligatoires.'); return; }
   if(editUserId === null && !password){ alert('Le mot de passe est obligatoire pour créer un compte.'); return; }
 
   const payload = {
     nom, prenom, email,
-    role: document.getElementById('f-user-role').value,
-    statut: document.getElementById('f-user-statut').value==='Actif'?'active':'inactive',
+    role,
+    contribuable_id: document.getElementById('f-user-contrib').value || null,
+    statut: status==='Actif'?'active':'inactive',
     password: password || null,
   };
 
@@ -3176,7 +3482,14 @@ async function submitUser(){
     closeModal('modalUser');
     resetUsers();
     editUserId = null;
-    showAppToast(isEdit ? 'Compte utilisateur modifié avec succès.' : 'Compte utilisateur créé avec succès.', 'success');
+    if(role === 'Contribuable' && data.activation_email_sent === false){
+      alert('Le compte est enregistré, mais le courriel n’a pas pu être envoyé. Vérifiez la configuration e-mail avant de transmettre les identifiants.');
+    }else{
+      const message = role === 'Contribuable' && data.activation_email_sent === true
+        ? (isEdit ? 'Les nouveaux identifiants ont été envoyés par e-mail.' : 'Compte créé. Les identifiants ont été envoyés par e-mail.')
+        : (isEdit ? 'Compte utilisateur modifié avec succès.' : 'Compte utilisateur créé avec succès.');
+      showAppToast(message, 'success');
+    }
   }catch(e){ alert(e.message); }
 }
 
