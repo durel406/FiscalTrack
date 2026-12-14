@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<base href="file:///C:/xampp2/htdocs/projettia/FiscalTrack/docs/">
+<title>Guide d’utilisation FiscalTrack</title>
+<style>
+@page {
+  size: A4;
+  margin: 16mm 15mm 18mm;
+  @bottom-right {
+    content: "FiscalTrack · " counter(page);
+    color: #788296;
+    font: 8pt Arial, sans-serif;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  color: #27354b;
+  font: 10pt/1.48 Arial, Helvetica, sans-serif;
+  margin: 0;
+}
+h1, h2, h3 { color: #243f70; line-height: 1.2; break-after: avoid; }
+h1 { font-size: 25pt; margin: 4mm 0 8mm; }
+h2 {
+  border-bottom: 1px solid #dfe4ee;
+  font-size: 17pt;
+  margin: 9mm 0 4mm;
+  padding-bottom: 2mm;
+}
+h3 { font-size: 12pt; margin: 6mm 0 2mm; }
+p { margin: 2.5mm 0; }
+ul, ol { margin: 2mm 0 4mm; padding-left: 7mm; }
+li { margin: 1mm 0; }
+a { color: #5f5190; text-decoration: none; }
+strong { color: #20365e; }
+blockquote {
+  background: #f3f2f8;
+  border-left: 3px solid #7665a2;
+  margin: 4mm 0;
+  padding: 3mm 4mm;
+  break-inside: avoid;
+}
+table { border-collapse: collapse; font-size: 9pt; margin: 3mm 0 5mm; width: 100%; }
+th, td { border: 1px solid #dce2ed; padding: 2mm 2.5mm; text-align: left; vertical-align: top; }
+th { background: #eef1f7; color: #243f70; }
+img {
+  break-inside: avoid;
+  display: block;
+  height: auto;
+  margin: 4mm auto 7mm;
+  max-height: 220mm;
+  max-width: 100%;
+  object-fit: contain;
+  page-break-inside: avoid;
+}
+p:has(> img) { break-inside: avoid; page-break-inside: avoid; }
+img.portal-slice { max-height: 210mm; width: 130mm; }
+code { background: #f2f4f8; border-radius: 2px; padding: 0.3mm 1mm; }
+@media print {
+  h2 { orphans: 3; widows: 3; }
+  tr { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<h1>Guide d'utilisation de FiscalTrack</h1>
+<p>Ce guide présente les écrans et les opérations courantes de FiscalTrack. Il s'adresse aux administrateurs, comptables, responsables fiscaux et contribuables.</p>
+<blockquote>
+<p><strong>À propos des captures :</strong> les illustrations ont été réalisées dans un environnement de démonstration isolé. Les noms, adresses, montants et échéances visibles sont fictifs. N'utilisez pas ces exemples comme identifiants de connexion.</p>
+</blockquote>
+<h2>Sommaire</h2>
+<ol>
+<li>
+<a href="#acces-navigation">Accès et navigation</a>
+</li>
+<li>
+<a href="#accueil-tableau-de-bord">Accueil et tableau de bord</a>
+</li>
+<li>
+<a href="#gestion-contribuables">Gestion des contribuables</a>
+</li>
+<li>
+<a href="#obligations-types">Obligations et types d'obligations</a>
+</li>
+<li>
+<a href="#documents-archives">Documents et archives</a>
+</li>
+<li>
+<a href="#notifications">Notifications</a>
+</li>
+<li>
+<a href="#comptes-utilisateurs">Comptes utilisateurs</a>
+</li>
+<li>
+<a href="#profil-parametres">Profil et paramètres</a>
+</li>
+<li>
+<a href="#espace-contribuable">Espace contribuable</a>
+</li>
+<li>
+<a href="#deconnexion-bonnes-pratiques">Déconnexion et bonnes pratiques</a>
+</li>
+</ol>
+<h2>1. Accès et navigation <a id="acces-navigation"></a></h2>
+<h3>Se connecter</h3>
+<ol>
+<li>Ouvrez l'adresse de FiscalTrack communiquée par votre organisation.</li>
+<li>Saisissez l'adresse e-mail complète associée à votre compte, par exemple <code>nom@entreprise.com</code>, puis votre mot de passe.</li>
+<li>Utilisez l'icône en forme d'œil pour vérifier le mot de passe si nécessaire, puis sélectionnez <strong>Se connecter</strong>.</li>
+<li>En cas d'erreur, vérifiez l'orthographe de l'adresse complète et du mot de passe. Après plusieurs tentatives refusées, attendez avant de réessayer ou contactez l'administrateur.</li>
+</ol>
+<p><img src="./captures-utilisation/01-connexion.png" alt="Écran de connexion" /></p>
+<h3>Mot de passe oublié</h3>
+<ol>
+<li>Depuis la connexion, sélectionnez <strong>Mot de passe oublié ?</strong>
+</li>
+<li>Saisissez l'adresse e-mail de votre compte et demandez le lien de réinitialisation.</li>
+<li>Ouvrez le message reçu et suivez le lien. Vérifiez aussi les courriers indésirables.</li>
+<li>Revenez à la connexion avec le lien prévu à cet effet. Si aucun message n'arrive, demandez de l'aide à l'administrateur.</li>
+</ol>
+<p><img src="./captures-utilisation/13-mot-de-passe-oublie.png" alt="Réinitialisation du mot de passe" /></p>
+<h3>Se repérer dans l'application</h3>
+<ul>
+<li>La barre supérieure donne accès à la recherche globale, aux notifications, à la langue, au mode d'affichage et au profil.</li>
+<li>Le menu vertical de gauche ouvre les modules autorisés pour votre rôle. Son bouton permet de le réduire ou de le rouvrir.</li>
+<li>La recherche globale porte sur les pages et les données accessibles au compte connecté. Dans les tableaux, utilisez aussi la recherche et les filtres propres au module.</li>
+<li>Utilisez <strong>Réinitialiser</strong> pour effacer les filtres d'une liste et revenir à son affichage initial.</li>
+</ul>
+<h3>Accès selon le rôle</h3>
+<table>
+<thead>
+<tr>
+<th>Rôle</th>
+<th>Principaux espaces accessibles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Administrateur</td>
+<td>Tous les modules, y compris les comptes utilisateurs et les suppressions définitives réservées à l'administration.</td>
+</tr>
+<tr>
+<td>Comptable</td>
+<td>Tableau de bord, contribuables, obligations, documents, archives, notifications, profil et paramètres.</td>
+</tr>
+<tr>
+<td>Responsable fiscal</td>
+<td>Tableau de bord, obligations et types, notifications, profil et paramètres.</td>
+</tr>
+<tr>
+<td>Contribuable</td>
+<td>Accueil et espace personnel associé à sa fiche : obligations, justificatifs disponibles, alertes et changement de mot de passe.</td>
+</tr>
+</tbody>
+</table>
+<p>Le menu et la recherche s'adaptent au rôle connecté. Si un module n'apparaît pas, demandez à l'administrateur de vérifier vos droits.</p>
+<h2>2. Accueil et tableau de bord <a id="accueil-tableau-de-bord"></a></h2>
+<h3>Accueil des applications</h3>
+<p>La page <strong>Applications</strong> présente les modules auxquels votre rôle donne accès. Sélectionnez <strong>Ouvrir</strong> sur une carte pour accéder au module, ou recherchez une application dans la barre dédiée.</p>
+<p><img src="./captures-utilisation/02-applications.png" alt="Accueil et catalogue des applications" /></p>
+<p>Le compte contribuable dispose d'un accueil adapté à son espace personnel.</p>
+<p><img src="./captures-utilisation/14-catalogue-contribuable.png" alt="Accueil du contribuable" /></p>
+<h3>Tableau de bord</h3>
+<p>Le tableau de bord donne une vue synthétique des contribuables, obligations, échéances proches, retards et justificatifs. Sélectionnez une carte KPI pour ouvrir le module correspondant. Consultez les alertes prioritaires et les échéances affichées pour repérer les dossiers à traiter.</p>
+<p><img src="./captures-utilisation/03-tableau-de-bord.png" alt="Tableau de bord" /></p>
+<h2>3. Gestion des contribuables <a id="gestion-contribuables"></a></h2>
+<p>Ce module est réservé aux administrateurs et aux comptables.</p>
+<ol>
+<li>Ouvrez <strong>Contribuables</strong>. Recherchez par nom ou NIU et affinez la liste avec les filtres disponibles.</li>
+<li>Pour une nouvelle fiche, sélectionnez <strong>Ajouter un contribuable</strong>.</li>
+<li>Renseignez les informations d'identification, les coordonnées, le NIU, l'activité, le régime et les informations de rattachement demandées.</li>
+<li>Sélectionnez <strong>Enregistrer</strong>. Pour corriger une fiche existante, utilisez l'action de modification de sa ligne.</li>
+<li>Les actions de suppression sont soumises aux droits du compte; vérifiez la fiche avant de confirmer.</li>
+</ol>
+<p><img src="./captures-utilisation/04-contribuables.png" alt="Liste des contribuables" /></p>
+<p><img src="./captures-utilisation/17-form-contribuable.png" alt="Formulaire d'ajout d'un contribuable" /></p>
+<h2>4. Obligations et types d'obligations <a id="obligations-types"></a></h2>
+<p>Les administrateurs, comptables et responsables fiscaux peuvent gérer le suivi des obligations.</p>
+<h3>Créer et suivre une obligation</h3>
+<ol>
+<li>Ouvrez <strong>Déclaration</strong>, puis <strong>Obligations</strong>.</li>
+<li>Sélectionnez <strong>Nouvelle obligation</strong>.</li>
+<li>Choisissez le contribuable et le type, puis indiquez l'année fiscale et la période.</li>
+<li>Renseignez la date limite si elle est connue. Si elle reste vide, FiscalTrack la calcule selon la périodicité configurée pour le type.</li>
+<li>Vous pouvez préciser l'organisme et le montant. Un justificatif peut être ajouté à la création ou déposé ensuite.</li>
+<li>Enregistrez, puis utilisez la recherche et les filtres (contribuable, période, organisme, statut, échéance ou justificatif) pour retrouver l'obligation.</li>
+</ol>
+<p>Le statut est calculé à partir de l'échéance et de la présence d'un justificatif. Les statuts visibles incluent notamment <strong>À déclarer</strong>, <strong>En retard</strong> et <strong>Justificatif déposé</strong>. L'ajout d'une pièce justificative met à jour le suivi.</p>
+<p><img src="./captures-utilisation/05-declarations.png" alt="Liste et suivi des obligations" /></p>
+<p><img src="./captures-utilisation/18-form-obligation.png" alt="Formulaire d'ajout d'une obligation" /></p>
+<h3>Configurer les types d'obligations</h3>
+<p>Dans <strong>Déclaration → Types d'obligations</strong>, ajoutez un type en indiquant son libellé, sa périodicité et, si nécessaire, l'organisme par défaut. Le catalogue est ensuite proposé lors de la création d'une obligation.</p>
+<p><img src="./captures-utilisation/06-types-obligations.png" alt="Catalogue des types d'obligations" /></p>
+<p><img src="./captures-utilisation/19-form-type-obligation.png" alt="Formulaire d'ajout d'un type d'obligation" /></p>
+<p>Les liens vers la DGI et la CNPS sont des raccourcis vers leurs sites. FiscalTrack ne réalise pas de télédéclaration et ne se synchronise pas directement avec ces organismes.</p>
+<h2>5. Documents et archives <a id="documents-archives"></a></h2>
+<p>La mini-GED est accessible aux administrateurs et aux comptables.</p>
+<h3>Ajouter un document</h3>
+<ol>
+<li>Ouvrez <strong>Documents (GED)</strong>, puis <strong>Ajouter un document</strong>.</li>
+<li>Indiquez le nom, le type et le contribuable associé; le fournisseur et le montant sont facultatifs.</li>
+<li>Joignez un fichier PDF, PNG ou JPG (10 Mo maximum par fichier), puis enregistrez. Plusieurs fichiers peuvent être sélectionnés lors d'un même ajout.</li>
+<li>Recherchez un document par son nom, filtrez par contribuable ou type, puis utilisez les actions de la ligne pour le consulter, le modifier ou le télécharger.</li>
+<li>Pour remplacer un fichier lors d'une modification, sélectionnez le nouveau fichier; laissez le champ vide pour conserver le fichier existant.</li>
+</ol>
+<p><img src="./captures-utilisation/07-documents-ged.png" alt="Liste des documents" /></p>
+<p><img src="./captures-utilisation/20-form-document.png" alt="Formulaire d'ajout d'un document" /></p>
+<h3>Archiver et restaurer</h3>
+<ul>
+<li>Depuis <strong>Documents (GED)</strong>, sélectionnez un document puis <strong>Archiver</strong> pour le déplacer hors de la liste active.</li>
+<li>Ouvrez <strong>Archives</strong> pour retrouver les pièces archivées. Sélectionnez <strong>Restaurer</strong> pour les remettre dans la GED active.</li>
+<li>La suppression définitive est réservée à l'administrateur et ne peut pas être annulée. Vérifiez la sélection avant de confirmer.</li>
+</ul>
+<p><img src="./captures-utilisation/08-archives.png" alt="Liste des archives" /></p>
+<h2>6. Notifications <a id="notifications"></a></h2>
+<p>Les notifications signalent les échéances proches (J−7), celles du jour et les retards. Ouvrez <strong>Notifications</strong> pour consulter les alertes. Une alerte peut être marquée comme lue; utilisez <strong>Tout marquer comme lu</strong> pour traiter la liste en une seule fois.</p>
+<p><img src="./captures-utilisation/09-notifications.png" alt="Liste des notifications" /></p>
+<p>Les contribuables consultent leurs propres alertes dans leur espace personnel.</p>
+<h2>7. Comptes utilisateurs <a id="comptes-utilisateurs"></a></h2>
+<p>La gestion des comptes est réservée à l'administrateur.</p>
+<ol>
+<li>Ouvrez <strong>Comptes utilisateurs</strong>, puis <strong>Créer un compte</strong>.</li>
+<li>Renseignez le nom, le prénom, l'adresse e-mail, le rôle et le statut.</li>
+<li>Pour un rôle <strong>Contribuable</strong>, associez le compte à la fiche contribuable correspondante.</li>
+<li>Définissez le mot de passe initial selon la consigne affichée et créez le compte.</li>
+<li>Pour suspendre, modifier ou supprimer un compte, utilisez les actions de sa ligne. Vérifiez le rôle et le statut avant d'enregistrer.</li>
+</ol>
+<p><img src="./captures-utilisation/10-comptes-utilisateurs.png" alt="Liste des comptes utilisateurs" /></p>
+<p><img src="./captures-utilisation/21-form-compte.png" alt="Formulaire de création d'un compte" /></p>
+<h2>8. Profil et paramètres <a id="profil-parametres"></a></h2>
+<h3>Profil</h3>
+<p>Dans <strong>Mon profil</strong>, modifiez votre nom ou votre adresse e-mail et enregistrez. Vous pouvez aussi changer votre photo ou votre mot de passe. Pour le mot de passe, saisissez l'actuel, puis le nouveau et sa confirmation; le nouveau mot de passe doit comporter au moins huit caractères.</p>
+<p><img src="./captures-utilisation/11-profil.png" alt="Page de profil" /></p>
+<h3>Paramètres</h3>
+<p>Dans <strong>Paramètres</strong>, activez ou désactivez le mode sombre, la densité compacte, le badge de notifications et la priorité donnée aux retards. Les préférences d'affichage sont enregistrées sur l'appareil utilisé.</p>
+<p><img src="./captures-utilisation/12-parametres.png" alt="Page des paramètres" /></p>
+<h2>9. Espace contribuable <a id="espace-contribuable"></a></h2>
+<p>L'espace contribuable est limité aux informations du compte associé. Il permet de consulter ses obligations et leurs échéances, de télécharger les justificatifs disponibles, de lire les alertes et de modifier son mot de passe.</p>
+<ol>
+<li>Depuis l'accueil, sélectionnez <strong>Mon espace contribuable</strong>.</li>
+<li>Utilisez les raccourcis pour accéder aux obligations, justificatifs et alertes.</li>
+<li>Téléchargez une pièce depuis la section <strong>Mes justificatifs</strong>. Les documents archivés ou associés à un autre contribuable ne sont pas accessibles.</li>
+<li>Pour changer le mot de passe, remplissez les trois champs de sécurité puis enregistrez.</li>
+<li>Pour demander un lien de réinitialisation lorsque le mot de passe est perdu, déconnectez-vous et utilisez <strong>Mot de passe oublié ?</strong> sur l'écran de connexion.</li>
+</ol>
+<p><img class="portal-slice" src="file:///C:/Users/durel/.copilot/session-state/a1c252db-210e-4ee8-b49c-158cb03a0e6d/fiscaltrack-guide-portal-1.png" alt="Espace contribuable, partie 1 sur 5"></p><p><img class="portal-slice" src="file:///C:/Users/durel/.copilot/session-state/a1c252db-210e-4ee8-b49c-158cb03a0e6d/fiscaltrack-guide-portal-2.png" alt="Espace contribuable, partie 2 sur 5"></p><p><img class="portal-slice" src="file:///C:/Users/durel/.copilot/session-state/a1c252db-210e-4ee8-b49c-158cb03a0e6d/fiscaltrack-guide-portal-3.png" alt="Espace contribuable, partie 3 sur 5"></p><p><img class="portal-slice" src="file:///C:/Users/durel/.copilot/session-state/a1c252db-210e-4ee8-b49c-158cb03a0e6d/fiscaltrack-guide-portal-4.png" alt="Espace contribuable, partie 4 sur 5"></p><p><img class="portal-slice" src="file:///C:/Users/durel/.copilot/session-state/a1c252db-210e-4ee8-b49c-158cb03a0e6d/fiscaltrack-guide-portal-5.png" alt="Espace contribuable, partie 5 sur 5"></p>
+<h2>10. Déconnexion et bonnes pratiques <a id="deconnexion-bonnes-pratiques"></a></h2>
+<ol>
+<li>Sélectionnez <strong>Se déconnecter</strong> dans le menu ou l'espace personnel.</li>
+<li>Confirmez la déconnexion dans la modale centrée. Pour rester connecté, choisissez <strong>Annuler</strong>.</li>
+</ol>
+<p><img src="./captures-utilisation/16-modale-confirmation.png" alt="Confirmation de déconnexion" /></p>
+<p>Pour protéger les données, ne partagez pas votre mot de passe, vérifiez le contribuable associé avant de déposer une pièce et relisez les sélections avant toute suppression définitive. En cas de doute sur un statut ou une échéance, contactez le responsable fiscal de votre organisation.</p>
+
+</body>
+</html>

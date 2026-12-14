@@ -17,6 +17,8 @@ Le cahier des charges est dans [CAHIER_DES_CHARGES.md](./CAHIER_DES_CHARGES.md).
 
 Pour retrouver l'implementation de chaque fonctionnalite, consulte [l'index des fonctionnalites](docs/guide-fonctionnalites.md). Il relie les ecrans aux routes, controles, vues, modeles et migrations.
 
+Pour apprendre à manipuler les écrans selon votre rôle, consultez le [guide d'utilisation illustré de FiscalTrack](./Guide_utilisateur_FiscalTrack.md).
+
 ---
 
 ## Comment lire ce guide
