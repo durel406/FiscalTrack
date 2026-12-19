@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
+/**
+ * Contrôleur d'administration des comptes utilisateurs (création, édition, suspension, suppression).
+ */
 class UserController extends Controller
 {
     const ROLES = ['admin', 'comptable', 'responsable_fiscal', 'contribuable'];
@@ -39,6 +42,7 @@ class UserController extends Controller
         ]);
     }
 
+    /** Crée un compte utilisateur et envoie les identifiants si c'est un contribuable. */
     public function store(Request $request, MailDeliveryService $mailDelivery)
     {
         $this->ensureAdmin();
@@ -67,6 +71,7 @@ class UserController extends Controller
         ], 201);
     }
 
+    /** Met à jour un compte utilisateur existant. */
     public function update(Request $request, $id, MailDeliveryService $mailDelivery)
     {
         $this->ensureAdmin();
@@ -104,6 +109,7 @@ class UserController extends Controller
         ]);
     }
 
+    /** Active ou suspend un compte utilisateur (hors compte courant). */
     public function toggleStatus($id)
     {
         $this->ensureAdmin();
@@ -123,6 +129,7 @@ class UserController extends Controller
         ]);
     }
 
+    /** Supprime un compte utilisateur (hors compte courant). */
     public function destroy($id)
     {
         $this->ensureAdmin();
@@ -138,13 +145,14 @@ class UserController extends Controller
         return response()->json(['message' => 'Compte supprimé.']);
     }
 
+    /** Supprime plusieurs comptes utilisateurs en transaction (hors compte courant). */
     public function bulkDestroy(Request $request)
     {
         $this->ensureAdmin();
 
         $data = $request->validate([
             'ids' => 'required|array|min:1|max:100',
-            'ids.*' => 'required|integer|distinct|exists:users,id',
+            'ids.*' => 'required|integer|distinct|exists:users,id,deleted_at,NULL',
         ]);
         $ids = array_map('intval', $data['ids']);
 
@@ -177,7 +185,6 @@ class UserController extends Controller
                 'required',
                 'email',
                 'max:255',
-                Rule::unique('users', 'email')->ignore($ignoreId),
             ],
             'role'   => ['required', 'string', 'max:100'],
             'statut' => ['required', 'in:active,inactive'],
@@ -187,12 +194,37 @@ class UserController extends Controller
                 'nullable',
                 'required_if:role,Contribuable,contribuable',
                 'integer',
-                'exists:contribuables,id',
-                Rule::unique('users', 'contribuable_id')->ignore($ignoreId),
+                'exists:contribuables,id,deleted_at,NULL',
             ],
         ];
 
         $validated = $request->validate($rules);
+        $emailDuplicate = User::withTrashed()
+            ->whereRaw('LOWER(email) = ?', [strtolower(trim($validated['email']))])
+            ->when($ignoreId, function ($q) use ($ignoreId) {
+                $q->where('id', '<>', $ignoreId);
+            })
+            ->first();
+        if ($emailDuplicate) {
+            $msg = $emailDuplicate->trashed()
+                ? 'Un compte utilisateur avec cette adresse e-mail se trouve dans les archives (corbeille).'
+                : 'Cette adresse e-mail est déjà utilisée.';
+            throw \Illuminate\Validation\ValidationException::withMessages(['email' => [$msg]]);
+        }
+        if (! empty($validated['contribuable_id'])) {
+            $contribDuplicate = User::withTrashed()
+                ->where('contribuable_id', $validated['contribuable_id'])
+                ->when($ignoreId, function ($q) use ($ignoreId) {
+                    $q->where('id', '<>', $ignoreId);
+                })
+                ->first();
+            if ($contribDuplicate) {
+                $msg = $contribDuplicate->trashed()
+                    ? 'Un compte portail lié à ce contribuable se trouve dans les archives (corbeille).'
+                    : 'Ce contribuable possède déjà un compte utilisateur.';
+                throw \Illuminate\Validation\ValidationException::withMessages(['contribuable_id' => [$msg]]);
+            }
+        }
         $role = $this->normalizeRole($validated['role']);
 
         if ($creating && $role !== 'contribuable' && empty($validated['password'])) {

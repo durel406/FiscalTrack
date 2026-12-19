@@ -14,11 +14,15 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * Contrôleur de la mini-GED : gestion, archivage, suppression et téléchargement sécurisé des pièces.
+ */
 class DocumentController extends Controller
 {
     protected $suivi;
     protected $mailDelivery;
 
+    /** Injecte les services de suivi fiscal et d'envoi d'e-mails. */
     public function __construct(FiscalSuiviService $suivi, MailDeliveryService $mailDelivery)
     {
         $this->middleware('auth');
@@ -26,26 +30,31 @@ class DocumentController extends Controller
         $this->mailDelivery = $mailDelivery;
     }
 
+    /** Affiche la liste des documents actifs dans la GED. */
     public function page()
     {
         $data = DeclarationController::donneesSuivi();
         $data['authUser'] = fiscaltrackAuthUser();
-        $data['initialDocuments'] = Document::with('contribuable')->actifs()->latest()->get()
-                                        ->map(function ($d) { return $d->toFront(); })->values();
+        $data['initialDocuments'] = Document::with('contribuable')
+            ->actifs()
+            ->where(function ($q) {
+                $q->whereNull('contribuable_id')->orWhereHas('contribuable');
+            })
+            ->latest()
+            ->get()
+            ->map(function ($d) { return $d->toFront(); })
+            ->values();
 
         return view('documents.index', $data);
     }
 
+    /** Affiche la vue des archives / corbeille unifiée. */
     public function archivesPage()
     {
-        return view('archives.index', [
-            'authUser'            => fiscaltrackAuthUser(),
-            'initialArchives'      => Document::with('contribuable')->archives()->latest('archived_at')->get()
-                                        ->map(function ($d) { return $d->toFront(); })->values(),
-            'initialContribuables' => Contribuable::latest()->get(),
-        ]);
+        return app(ArchiveController::class)->index();
     }
 
+    /** Enregistre un nouveau document GED et son fichier privé. */
     public function store(Request $request)
     {
         $data = $this->validated($request);
@@ -60,6 +69,7 @@ class DocumentController extends Controller
         return response()->json(['document' => $doc->load('contribuable')->toFront()]);
     }
 
+    /** Met à jour un document GED existant et remplace le fichier si fourni. */
     public function update(Request $request, $id)
     {
         $doc = Document::findOrFail($id);
@@ -80,6 +90,7 @@ class DocumentController extends Controller
         return response()->json(['document' => $doc->load('contribuable')->toFront()]);
     }
 
+    /** Archive un document et réévalue le statut de l'obligation liée. */
     public function archive($id)
     {
         $doc = Document::findOrFail($id);
@@ -90,9 +101,18 @@ class DocumentController extends Controller
         return response()->json(['document' => $doc->load('contribuable')->toFront()]);
     }
 
+    /** Restaure un document archivé dans la GED active. */
     public function restore($id)
     {
         $doc = Document::findOrFail($id);
+        if ($doc->contribuable_id && ! Contribuable::whereKey($doc->contribuable_id)->exists()) {
+            return response()->json([
+                'message' => 'Restaurez d’abord le contribuable associé avant de restaurer ce document.',
+            ], 422);
+        }
+        if ($doc->obligation_id && ! Obligation::whereKey($doc->obligation_id)->exists()) {
+            $doc->obligation_id = null;
+        }
         $doc->archived_at = null;
         $doc->save();
         $this->syncLinkedObligationStatus($doc->obligation_id);
@@ -100,6 +120,7 @@ class DocumentController extends Controller
         return response()->json(['document' => $doc->load('contribuable')->toFront()]);
     }
 
+    /** Applique une action groupée (archiver, restaurer ou supprimer) sur une sélection. */
     public function bulk(Request $request)
     {
         $data = $request->validate([
@@ -144,6 +165,7 @@ class DocumentController extends Controller
         ]);
     }
 
+    /** Supprime définitivement un document et son fichier physique (administrateur uniquement). */
     public function destroy($id)
     {
         if (Auth::user()->role !== 'admin') {
@@ -160,6 +182,7 @@ class DocumentController extends Controller
         return response()->json(['success' => true]);
     }
 
+    /** Sert ou télécharge le fichier d'un document après contrôle d'accès par rôle. */
     public function fichier($id)
     {
         $doc = Document::findOrFail($id);
@@ -209,8 +232,8 @@ class DocumentController extends Controller
             'type'            => 'nullable|string|max:120',
             'fournisseur'     => 'nullable|string|max:255',
             'montant'         => 'nullable|integer|min:0',
-            'contribuable_id' => 'nullable|integer|exists:contribuables,id',
-            'obligation_id'   => 'nullable|integer|exists:obligations,id',
+            'contribuable_id' => 'nullable|integer|exists:contribuables,id,deleted_at,NULL',
+            'obligation_id'   => 'nullable|integer|exists:obligations,id,deleted_at,NULL',
             'fichier'         => ($request->isMethod('post') ? 'required' : 'nullable').'|file|max:10240|mimes:pdf,png,jpg,jpeg',
         ];
 

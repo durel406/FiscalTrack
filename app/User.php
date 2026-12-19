@@ -3,12 +3,13 @@
 namespace App;
 
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    use Notifiable;
+    use Notifiable, SoftDeletes;
 
     /**
      * The attributes that are mass assignable.
@@ -38,6 +39,7 @@ class User extends Authenticatable
         'must_change_password' => 'boolean',
     ];
 
+    /** Contribuable éventuellement associé lorsque le rôle est « contribuable ». */
     public function contribuable()
     {
         return $this->belongsTo(Contribuable::class);

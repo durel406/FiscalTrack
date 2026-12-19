@@ -3,7 +3,7 @@
         'dashboard' => ['admin', 'comptable', 'fiscal'],
         'contribuables' => ['admin', 'comptable'],
         'documents' => ['admin', 'comptable'],
-        'archives' => ['admin', 'comptable'],
+        'archives' => ['admin', 'comptable', 'fiscal'],
         'declarations' => ['admin', 'comptable', 'fiscal'],
         'declarationTypes' => ['admin', 'comptable', 'fiscal'],
         'notifications' => ['admin', 'comptable', 'fiscal'],
@@ -145,7 +145,8 @@ input,select{font-family:inherit;}
 ::-webkit-scrollbar-track{background:transparent;}
 
 /* ============ SHELL ============ */
-.shell{display:grid;grid-template-columns:248px minmax(0,1fr);grid-template-rows:54px 58px minmax(0,1fr);height:100vh;transition:grid-template-columns .22s ease;}
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);grid-template-rows:54px 58px minmax(0,1fr);height:100vh;height:100dvh;transition:grid-template-columns .22s ease;}
+.sidebar-backdrop{display:none;}
 
 /* ============ SIDEBAR ============ */
 .sidebar{
@@ -500,7 +501,8 @@ tbody tr:hover{background:var(--bg-subtle);}
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
   padding:12px 18px;border-bottom:1px solid var(--line);background:var(--bg-subtle);
 }
-.dossier-scroll{overflow-x:auto;overflow-y:auto;max-height:62vh;}
+.dossier-scroll,.docs-table-scroll,.archives-table-scroll,.users-table-scroll,.tracked-types-table-scroll{overflow-x:auto;overflow-y:auto;max-width:100%;-webkit-overflow-scrolling:touch;}
+.dossier-scroll{max-height:62vh;}
 table.dossier-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;}
 .dossier-table thead th{
   background:var(--table-header-bg);color:var(--table-header-text);border:1px solid var(--table-header-border);
@@ -713,12 +715,25 @@ th.sticky-col{z-index:5;}
 }
 .modal-subtitle{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--blue-600);padding-top:12px;margin-top:2px;border-top:1px solid var(--line);}
 .modal-subtitle:first-child{border-top:none;padding-top:0;margin-top:0;}
-.modal-foot{display:flex;flex:0 0 auto;justify-content:flex-end;gap:9px;padding:16px 20px;border-top:1px solid var(--line);}
+.modal-foot{display:flex;flex:0 0 auto;justify-content:center;flex-wrap:wrap;gap:10px;padding:16px 20px;border-top:1px solid var(--line);}
+.modal-foot .btn{justify-content:center;}
 .app-toast{position:fixed;right:24px;top:122px;z-index:320;display:flex;align-items:flex-start;gap:10px;width:min(380px,calc(100vw - 32px));padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--blue-500);border-radius:6px;box-shadow:var(--shadow-md);color:var(--text-900);font-size:13px;line-height:1.45;opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .18s ease,transform .18s ease;}
 .app-toast.open{opacity:1;transform:translateY(0);pointer-events:auto;}
 .app-toast.success{border-left-color:var(--green);}
 .app-toast.error{border-left-color:var(--red);}
 .app-toast-close{margin-left:auto;flex:none;font-size:17px;line-height:1;color:var(--text-400);}
+.app-loading-bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:500;pointer-events:none;opacity:0;overflow:hidden;background:rgba(116,99,156,.18);transition:opacity .15s ease;}
+.app-loading-bar.active{opacity:1;}
+.app-loading-bar>span{display:block;height:100%;width:42%;background:linear-gradient(90deg,#7088c8,#d7a0bd,#526fb0);border-radius:0 3px 3px 0;animation:appLoadingSlide 1.05s ease-in-out infinite;}
+.app-loading-badge{position:fixed;bottom:20px;left:50%;transform:translate(-50%,12px);z-index:500;display:inline-flex;align-items:center;gap:9px;padding:9px 15px;border-radius:999px;background:var(--navy-900);color:#fff;font-size:12.5px;font-weight:600;box-shadow:var(--shadow-md);opacity:0;pointer-events:none;transition:opacity .16s ease,transform .16s ease;max-width:calc(100vw - 24px);}
+.app-loading-badge.active{opacity:1;transform:translate(-50%,0);}
+.app-loading-spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.32);border-top-color:#fff;border-radius:50%;animation:appSpin .65s linear infinite;flex:none;}
+.is-loading{position:relative;cursor:wait!important;opacity:.84;}
+.btn.is-loading::before,.export-btn.is-loading::before,.verification-action.is-loading::before,.reset-btn.is-loading::before,.app-dialog-actions button.is-loading::before{content:'';display:inline-block;width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:appSpin .65s linear infinite;flex:none;}
+.mini-btn.is-loading svg{opacity:.15;}
+.mini-btn.is-loading::after{content:'';position:absolute;inset:0;margin:auto;width:13px;height:13px;border:2px solid var(--blue-600);border-right-color:transparent;border-radius:50%;animation:appSpin .65s linear infinite;}
+@keyframes appSpin{to{transform:rotate(360deg);}}
+@keyframes appLoadingSlide{0%{transform:translateX(-110%);}100%{transform:translateX(260%);}}
 
 /* logout overlay */
 .lock-overlay{position:fixed;inset:0;background:var(--navy-900);display:none;align-items:center;justify-content:center;z-index:200;color:#fff;text-align:center;}
@@ -738,11 +753,18 @@ th.sticky-col{z-index:5;}
   .app-toolbar{grid-template-columns:minmax(0,1fr) minmax(240px,440px) minmax(0,1fr);gap:12px;padding:8px 16px;}
 }
 @media (max-width:760px){
-  .shell{grid-template-columns:1fr;grid-template-rows:54px 56px minmax(0,1fr);}
-  .sidebar{grid-row:auto;position:fixed;top:110px;bottom:0;left:0;width:264px;transform:translateX(-100%);}
+  .shell{grid-template-columns:1fr;grid-template-rows:54px minmax(56px,auto) minmax(0,1fr);}
+  .sidebar{
+    grid-row:auto;position:fixed;top:54px;bottom:0;left:0;width:min(280px,84vw);
+    z-index:60;transform:translateX(-100%);box-shadow:var(--shadow-md);
+  }
   .sidebar.open{transform:translateX(0);}
+  .sidebar-backdrop.open{
+    display:block;position:fixed;top:54px;right:0;bottom:0;left:0;
+    background:rgba(15,23,42,.45);backdrop-filter:blur(2px);z-index:55;
+  }
   .menu-toggle{display:flex;}
-  .appbar{grid-column:1;grid-row:1;gap:6px;padding:0 10px;min-width:0;}
+  .appbar{grid-column:1;grid-row:1;gap:6px;padding:0 10px;min-width:0;z-index:65;}
   .appbar-brand{gap:7px;}
   .appbar-brand-logo{width:30px;height:30px;}
   .appbar-brand-name{font-size:12px;}
@@ -753,13 +775,16 @@ th.sticky-col{z-index:5;}
   .appbar-title .crumb{display:none;}
   .appbar-global-search{min-width:0;max-width:none;}
   .appbar-search-control{min-height:36px;padding:0 9px;}
-  .appbar-search-control input{width:100%;min-width:0;height:34px;padding:0;}
+  .appbar-search-control input{width:100%;min-width:0;height:34px;padding:0;font-size:13px;}
+  .appbar-search-results{max-width:calc(100vw - 20px);max-height:min(55vh,340px);}
   #darkModeBtn{margin-left:0!important;}
   .user-chip{flex:none;padding:4px;gap:0;}
   .user-chip .who,.user-chip>svg{display:none;}
   .user-chip .avatar{width:30px;height:30px;}
   .icon-btn{width:34px;height:34px;}
   .language-select{height:32px;padding:0 6px;}
+  .dropdown{top:56px;right:10px;max-width:calc(100vw - 20px);}
+  .app-toast{right:12px;left:12px;top:116px;width:auto;}
   .main{grid-column:1;grid-row:3;min-width:0;padding:14px;}
   .section{width:100%;min-width:0;}
   .section-head{align-items:flex-start;}
@@ -767,28 +792,60 @@ th.sticky-col{z-index:5;}
   .kpi{min-width:0;padding:13px;}
   .field-row,.field-row-3,.field-row-5{grid-template-columns:repeat(2,minmax(0,1fr));}
   .org-link{flex-basis:240px;}
-  .toolbar{width:100%;min-width:0;}
+  .table-toolbar{flex-direction:column;align-items:stretch;gap:10px;}
+  .toolbar{width:100%;min-width:0;gap:8px;}
   .toolbar>*{max-width:100%;min-width:0;}
-  .search-box{flex:1 1 190px;min-width:0;}
+  .search-box{flex:1 1 200px;min-width:0;}
+  .filter-select{flex:1 1 130px;min-width:0;}
+  .export-group{width:100%;flex-wrap:wrap;}
   .btn{max-width:100%;white-space:normal;}
-  .main table:not(.dossier-table){display:block;max-width:100%;overflow-x:auto;white-space:nowrap;}
+  .main table:not(.dossier-table):not(.docs-table):not(.archives-table):not(.users-table):not(.tracked-types-table){display:block;max-width:100%;overflow-x:auto;white-space:nowrap;}
+  .docs-table,.archives-table,.users-table,.tracked-types-table{min-width:600px;}
+  .docs-table th,.docs-table td,.archives-table th,.archives-table td,.users-table th,.users-table td,.tracked-types-table th,.tracked-types-table td{padding:10px 12px;}
   .dossier-scroll{max-width:100%;}
+  .sticky-col{position:static;box-shadow:none;}
+  .cal-agenda{min-height:240px;}
+  .cal-agenda-body{max-height:320px;}
+  .setup-wrap{min-height:calc(100dvh - 180px);padding:16px 0;}
 }
 @media (max-width:520px){
   #languageSelect,#fullscreenBtn{display:none;}
   .app-toolbar{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:6px;padding-right:9px;padding-left:9px;}
-  .appbar-search-control{gap:5px;padding:0 7px;}
-  .appbar-search-control input{font-size:11.5px;}
+  .appbar-search-control{gap:5px;padding:0 8px;}
+  .appbar-search-control input{font-size:13px;}
+  .dropdown{left:10px;right:10px;width:auto!important;max-width:none;}
+  .dropdown.user-dropdown{left:auto;right:10px;width:min(230px,calc(100vw - 20px))!important;}
   .main{padding:10px;}
+  .section-head{flex-direction:column;align-items:stretch;gap:10px;}
   .section-head h2{font-size:19px;}
   .section-head p{font-size:12px;line-height:1.45;}
+  .section-head>.btn,.section-head>div>.btn{width:100%;justify-content:center;}
+  .panel-head{padding:12px;align-items:stretch;}
+  .panel-head>.btn{width:100%;justify-content:center;}
   .kpi-grid{gap:8px;}
   .kpi{padding:12px 11px;}
   .kpi .value{font-size:22px;}
   .kpi .label{font-size:11px;line-height:1.35;}
   .field-row,.field-row-3,.field-row-5{grid-template-columns:minmax(0,1fr);}
+  .field input,.field select,.search-box input{font-size:16px;}
   .org-link{flex-basis:100%;padding:11px 12px;}
+  .table-toolbar{padding:10px;gap:8px;}
+  .search-box{flex:1 1 100%;}
+  .filter-select{flex:1 1 calc(50% - 4px);}
+  .reset-btn{flex:1 1 100%;justify-content:center;}
+  .export-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .export-btn{width:100%;justify-content:center;}
+  .docs-table-scroll,.archives-table-scroll,.users-table-scroll,.tracked-types-table-scroll{padding:0 10px 12px!important;}
+  .dossier-titlebar{padding:14px 12px;font-size:15px;}
+  .verification-action{padding:5px 7px;font-size:10.5px;}
+  .tl-row{grid-template-columns:52px minmax(0,1fr);gap:8px 10px;}
+  .tl-row .badge{grid-column:2;justify-self:start;}
   .cal-fiscal{padding:0 10px 12px;}
+  .cal-fiscal-toolbar{gap:8px;}
+  .cal-fiscal-toolbar .cal-month-title{min-width:0;font-size:15px;flex:1;text-align:left;}
+  .cal-month-kpis{gap:6px;}
+  .cal-kpi-chip{padding:8px 9px;}
+  .cal-kpi-chip .n{font-size:16px;}
   .cal-board{padding:6px;}
   .cal-board .cal-dow span{font-size:8px;}
   .cal-day{min-height:42px;padding:4px 3px;}
@@ -796,21 +853,37 @@ th.sticky-col{z-index:5;}
   .cal-day-count{min-width:16px;height:16px;padding:0 3px;font-size:9px;}
   .cal-day-dots{display:none;}
   .cal-legend-pro{gap:8px;font-size:10px;}
-  .table-toolbar{padding:10px;gap:8px;}
-  .panel-head{padding:12px;}
+  .overlay{padding:10px;}
+  .modal{width:100%;max-height:calc(100dvh - 20px);border-radius:8px;}
   .modal-head,.modal-body{padding-right:14px;padding-left:14px;}
+  .modal-body{max-height:68dvh;}
   .modal-foot{flex-wrap:wrap;padding:12px 14px;}
   .modal-foot .btn{flex:1 1 auto;justify-content:center;}
+  .app-loading-badge{bottom:14px;padding:8px 13px;font-size:12px;}
+  .lock-card{padding:0 18px;}
+}
+@media (max-width:420px){
+  .appbar{gap:4px;padding:0 8px;}
+  .appbar-brand-name{font-size:11.5px;}
+  .app-toolbar{grid-template-columns:1fr;gap:6px;padding:8px 10px;}
+  .app-toolbar .appbar-global-search{grid-column:1;}
+  .cal-card-foot{flex-wrap:wrap;}
 }
 </style>
 </head>
 <body>
 
+<div class="app-loading-bar" id="appLoadingBar" aria-hidden="true"><span></span></div>
+<div class="app-loading-badge" id="appLoadingBadge" role="status" aria-live="polite" aria-atomic="true">
+  <span class="app-loading-spinner" aria-hidden="true"></span>
+  <span id="appLoadingBadgeText">Chargement en cours…</span>
+</div>
 <div class="app-toast" id="appToast" role="status" aria-live="polite">
   <span id="appToastMessage"></span>
   <button type="button" class="app-toast-close" aria-label="Fermer" onclick="hideAppToast()">&times;</button>
 </div>
 @include('partials.app-dialog')
+@include('partials.contribuable-fiche-modal')
 
 <!-- SVG ICON SPRITE -->
 <svg width="0" height="0" style="position:absolute">
@@ -905,6 +978,7 @@ th.sticky-col{z-index:5;}
       <button class="sidebar-logout" type="submit" form="logout-form"><svg><use href="#i-logout"/></svg><span>Se déconnecter</span></button>
     </div>
   </aside>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
 
   <!-- ============ APPBAR ============ -->
   <header class="appbar">
@@ -1014,6 +1088,7 @@ let users = @json($initialUsers ?? []);
 let documents = @json($initialDocuments ?? []);
 
 let archivedDocuments = @json($initialArchives ?? []);
+let trashItems = @json($initialTrashItems ?? []);
 
 /* notifications : chargées depuis app_notifications (serveur) puis resynchronisées */
 let notifications = (@json($initialNotifications ?? [])).slice();
@@ -1144,7 +1219,7 @@ const globalSearchPages = [
   {label:'Tableau de bord', detail:'Accueil et indicateurs', section:'dashboard'},
   {label:'Contribuables', detail:'Dossiers et coordonnées', section:'contribuables'},
   {label:'Documents (GED)', detail:'Documents et pièces jointes', section:'documents'},
-  {label:'Archives', detail:'Documents archivés', section:'archives'},
+  {label:'Archives (Corbeille)', detail:'Corbeille et éléments archivés', section:'archives', inputId:'archiveSearch'},
   {label:'Déclarations', detail:'Obligations et vérifications', section:'declarations', inputId:'oblSearch'},
   {label:'Types d’obligations', detail:'Catalogue des déclarations', section:'declarationTypes'},
   {label:'Notifications', detail:'Alertes et échéances', section:'notifications'},
@@ -1195,7 +1270,8 @@ function renderGlobalSearch(query){
     addRecords(documents, {section:'documents',inputId:'docSearch',kind:'Document',get:item=>({label:item.nom || item.fichier || 'Document',detail:[item.type,item.contrib,item.fournisseur].filter(Boolean).join(' · ')})});
   }
   if(canAccessSection('archives', role)){
-    addRecords(archivedDocuments, {section:'archives',inputId:'archiveSearch',kind:'Archive',get:item=>({label:item.nom || item.fichier || 'Document archivé',detail:[item.type,item.contrib].filter(Boolean).join(' · ')})});
+    const archiveSource = Array.isArray(trashItems) && trashItems.length ? trashItems : archivedDocuments;
+    addRecords(archiveSource, {section:'archives',inputId:'archiveSearch',kind:'Corbeille',get:item=>({label:item.title || item.nom || item.fichier || 'Élément archivé',detail:[item.type_label || item.type, item.subtitle || item.contrib].filter(Boolean).join(' · ')})});
   }
   if(canAccessSection('declarations', role)){
     addRecords(obligations, {section:'declarations',inputId:'oblSearch',kind:'Obligation',get:item=>({label:[item.contribuable_nom,item.type_nom].filter(Boolean).join(' · ') || 'Obligation',detail:[item.periode,item.annee,item.statut].filter(Boolean).join(' · ')})});
@@ -1332,6 +1408,7 @@ if(userAvatarInitials) userAvatarInitials.textContent = initials(authUser.name);
 
 const menuToggleBtn = document.getElementById('menuToggle');
 const sidebar = document.getElementById('sidebar');
+const sidebarBackdrop = document.getElementById('sidebarBackdrop');
 const appShell = document.querySelector('.shell');
 const compactNavigation = window.matchMedia('(max-width:760px)');
 function setMenuOpen(open){
@@ -1339,8 +1416,10 @@ function setMenuOpen(open){
   if(compactNavigation.matches){
     appShell.classList.remove('sidebar-collapsed');
     sidebar.classList.toggle('open', open);
+    if(sidebarBackdrop) sidebarBackdrop.classList.toggle('open', open);
   }else{
     sidebar.classList.remove('open');
+    if(sidebarBackdrop) sidebarBackdrop.classList.remove('open');
     appShell.classList.toggle('sidebar-collapsed', !open);
   }
   const label = open ? 'Fermer le menu' : 'Ouvrir le menu';
@@ -1353,6 +1432,14 @@ function setMenuOpen(open){
 if(menuToggleBtn && sidebar && appShell){
   setMenuOpen(!compactNavigation.matches);
   menuToggleBtn.addEventListener('click', ()=>setMenuOpen(menuToggleBtn.getAttribute('aria-expanded') !== 'true'));
+  if(sidebarBackdrop){
+    sidebarBackdrop.addEventListener('click', ()=>setMenuOpen(false));
+  }
+  sidebar.querySelectorAll('a.nav-item, a.sidebar-profile').forEach(link=>{
+    link.addEventListener('click', ()=>{
+      if(compactNavigation.matches) setMenuOpen(false);
+    });
+  });
   const syncNavigationOnResize = ()=>setMenuOpen(!compactNavigation.matches);
   if(typeof compactNavigation.addEventListener === 'function'){
     compactNavigation.addEventListener('change', syncNavigationOnResize);
@@ -1362,6 +1449,11 @@ if(menuToggleBtn && sidebar && appShell){
   document.addEventListener('click', event=>{
     if(compactNavigation.matches && sidebar.classList.contains('open')
       && !sidebar.contains(event.target) && !menuToggleBtn.contains(event.target)){
+      setMenuOpen(false);
+    }
+  });
+  document.addEventListener('keydown', event=>{
+    if(event.key === 'Escape' && compactNavigation.matches && sidebar.classList.contains('open')){
       setMenuOpen(false);
     }
   });
@@ -1498,6 +1590,14 @@ const translations = {
     'Aucun résultat pour ces filtres.':'No result for these filters.', 'Joindre justificatif':'Attach document',
     'Renouveler la déclaration':'Renew declaration', 'Supprimer définitivement':'Delete permanently',
     'Ouvrir vérification':'Open verification', 'Éditer le lien':'Edit link',
+    'Lien de vérification':'Verification link',
+    'Enregistrer le lien de vérification':'Save verification link',
+    'Modifier le lien de vérification':'Edit verification link',
+    'Ouvrir le lien de vérification':'Open verification link',
+    'Lien de vérification retiré.':'Verification link removed.',
+    'Vérifier en ligne':'Verify online',
+    'URL de vérification':'Verification URL',
+    'Ouvrir le lien':'Open link',
     'Créez d\'abord une obligation pour ce contribuable.':'Create an obligation for this taxpayer first.',
     'Aucun lien de vérification enregistré.':'No verification link saved.', 'Précisez l\'organisme :':'Specify the organization:',
     'Le libellé est obligatoire.':'The label is required.', 'Retirer':'Remove', 'Retirer «':'Remove “',
@@ -1555,7 +1655,12 @@ const translations = {
     'Ex : Quittance IGS T2 2026':'e.g. IGS Q2 2026 receipt', 'Précisez le type de document':'Specify the document type',
     'Laissée vide = calcul auto selon périodicité.':'Leave blank to calculate automatically from frequency.',
     'Si joint, le statut passe automatiquement à « Justificatif déposé ».':'When attached, the status automatically becomes “Document submitted”.',
-    'Le dépôt d\'une pièce clôture automatiquement l\'obligation.':'Uploading a document automatically closes the obligation.'
+    'Le dépôt d\'une pièce clôture automatiquement l\'obligation.':'Uploading a document automatically closes the obligation.',
+    'Chargement en cours…':'Loading…',
+    'Chargement de la page…':'Loading page…',
+    'Préparation du téléchargement…':'Preparing download…',
+    'Préparation de l’export…':'Preparing export…',
+    'Déconnexion en cours…':'Signing out…'
   }
 };
 const originalTextNodes = new WeakMap();
@@ -1634,6 +1739,10 @@ let toastTimer = null;
 function apiErrorMessage(response, data, fallback){
   if(response.status === 419){
     return 'La session a expiré ou le jeton de sécurité est invalide. Rechargez la page et reconnectez-vous.';
+  }
+  if(data.errors && (!data.message || data.message === 'The given data was invalid.')){
+    const joined = Object.values(data.errors).flat().join('\n');
+    if(joined) return joined;
   }
   return data.message
     || (data.errors && Object.values(data.errors).flat().join('\n'))
@@ -2093,7 +2202,8 @@ function renderContribuables(){
       <td>${c.last_download_at ? 'Téléchargé le '+escapeHtml(c.last_download_at) : 'Non téléchargé'}</td>
       <td class="print-hide">
         <div class="row-actions">
-          <button class="mini-btn" title="Consulter" onclick="consultContribuable(${idx})"><svg><use href="#i-eye"/></svg></button>
+          <button class="mini-btn" title="Consulter la fiche complète" aria-label="Consulter la fiche complète" onclick="consultContribuable(${idx})"><svg><use href="#i-eye"/></svg></button>
+          <a class="mini-btn" title="Télécharger la fiche (PDF)" aria-label="Télécharger la fiche (PDF)" href="/contribuables/${Number(c.id)}/fiche/download"><svg><use href="#i-download"/></svg></a>
           <button class="mini-btn" title="Modifier" onclick="editContribuable(${idx})"><svg><use href="#i-edit"/></svg></button>
           ${authUser.role==='admin' ? `<button class="mini-btn" title="Supprimer" onclick="deleteContribuable(${idx})"><svg><use href="#i-trash"/></svg></button>` : ''}
         </div>
@@ -2102,41 +2212,37 @@ function renderContribuables(){
   }).join('') : `<tr><td colspan="${authUser.role==='admin' ? 15 : 14}" class="empty">Aucun contribuable ne correspond à votre recherche. Cliquez sur « Ajouter un contribuable » pour commencer.</td></tr>`;
 }
 async function deleteContribuable(i){
-  if(!await appConfirm('Supprimer ce contribuable du dossier ?')) return;
+  if(!await appConfirm('Déplacer ce contribuable vers les archives (corbeille) ? Vous pourrez le restaurer ou le supprimer définitivement depuis Archives.')) return;
   try{
     await apiUsers(`/contribuables/${contribuables[i].id}`, 'DELETE');
+    const removed = contribuables[i];
     contribuables.splice(i,1);
+    obligations = obligations.filter(o=>Number(o.contribuable_id)!==Number(removed.id));
+    documents = documents.filter(d=>Number(d.contribuable_id)!==Number(removed.id));
     renderContribuables();
-    renderKPIs();
-    showAppToast('Contribuable supprimé avec succès.', 'success');
+    renderDocuments();
+    syncMatrixFromObligations();
+    refreshSuiviUI();
+    showAppToast('Contribuable déplacé dans les archives (corbeille).', 'success');
   }catch(e){ alert(e.message); }
 }
 async function runContribuableBulkDelete(){
   const ids = Array.from(document.querySelectorAll('#contribTbody .contrib-select:checked')).map(input=>Number(input.value));
   if(!ids.length){ showAppToast('Sélectionnez au moins un contribuable.', 'info'); return; }
-  if(!await appConfirm(`Supprimer définitivement ${ids.length} contribuable(s) et leurs obligations ?`)) return;
+  if(!await appConfirm(`Déplacer ${ids.length} contribuable(s) vers les archives (corbeille) ?`)) return;
   try{
     const data = await apiUsers('/contribuables/bulk', 'POST', {ids});
     const selected = new Set(data.ids.map(Number));
     contribuables = contribuables.filter(contribuable=>!selected.has(Number(contribuable.id)));
     obligations = obligations.filter(obligation=>!selected.has(Number(obligation.contribuable_id)));
-    documents = documents.map(document=>selected.has(Number(document.contribuable_id))
-      ? {...document, contribuable_id:null, contrib:'—'}
-      : document);
-    archivedDocuments = archivedDocuments.map(document=>selected.has(Number(document.contribuable_id))
-      ? {...document, contribuable_id:null, contrib:'—'}
-      : document);
-    users = users.map(user=>selected.has(Number(user.contribuable_id))
-      ? {...user, contribuable_id:null}
-      : user);
+    documents = documents.filter(document=>!selected.has(Number(document.contribuable_id)));
     renderContribuables();
     renderDocuments();
     renderArchives();
     renderObligationsList();
-    renderUsers();
     syncMatrixFromObligations();
     refreshSuiviUI();
-    showAppToast(`${data.count} contribuable(s) supprimé(s).`, 'success');
+    showAppToast(`${data.count} contribuable(s) déplacé(s) dans les archives (corbeille).`, 'success');
   }catch(e){ showAppToast(e.message, 'error'); }
 }
 function resetContribuables(){
@@ -2228,6 +2334,9 @@ function toggleTableSelection(tbodyId, selector, checked){
   if(tbody) tbody.querySelectorAll(selector).forEach(input=>input.checked=checked);
 }
 async function runDocumentBulk(action, tbodyId){
+  if(tbodyId === 'archiveTbody' && document.querySelector('#archiveTbody .trash-select')){
+    return runTrashBulk(action);
+  }
   const tbody = document.getElementById(tbodyId);
   const ids = tbody ? Array.from(tbody.querySelectorAll('.doc-select:checked')).map(input=>Number(input.value)) : [];
   if(!ids.length){ showAppToast('Sélectionnez au moins un document.', 'info'); return; }
@@ -2325,56 +2434,147 @@ function resetDocuments(){
   renderDocuments();
 }
 
-/* ================= RENDER: ARCHIVES ================= */
+/* ================= RENDER: ARCHIVES (CORBEILLE UNIFIÉE) ================= */
+const trashTypeBadges = {
+  document:         { label: 'Document',           cls: 'b-progress' },
+  contribuable:     { label: 'Contribuable',       cls: 'b-active' },
+  obligation:       { label: 'Obligation',         cls: 'b-todo' },
+  tracked_doc_type: { label: 'Type d’obligation',  cls: 'b-inactive' },
+  user:             { label: 'Compte utilisateur', cls: 'b-late' },
+};
+const trashFilterAllowed = {
+  admin: ['document', 'contribuable', 'obligation', 'tracked_doc_type', 'user'],
+  comptable: ['document', 'obligation', 'tracked_doc_type'],
+  fiscal: ['obligation', 'tracked_doc_type'],
+};
+function renderTrashCategoryTabs(){
+  const wrap = document.getElementById('trashCategoryTabs');
+  const select = document.getElementById('archiveFilterType');
+  if(!wrap) return;
+  const role = authUser.role || 'comptable';
+  const allowed = trashFilterAllowed[role] || ['document'];
+  const activeType = select ? select.value : '';
+  if(select){
+    Array.from(select.options).forEach(opt=>{
+      if(opt.value) opt.hidden = !allowed.includes(opt.value);
+    });
+  }
+  const counts = { '': trashItems.length };
+  allowed.forEach(t=>{ counts[t] = 0; });
+  trashItems.forEach(item=>{
+    if(counts[item.type] !== undefined) counts[item.type]++;
+  });
+  const tabs = [{ key: '', label: 'Tout' }, ...allowed.map(t=>({ key: t, label: (trashTypeBadges[t]||{}).label || t }))];
+  wrap.innerHTML = tabs.map(tab=>{
+    const isActive = activeType === tab.key;
+    return `<button type="button" class="btn ${isActive ? 'btn-primary' : 'btn-ghost'}" style="padding:6px 12px;font-size:12px;" onclick="setTrashTypeFilter('${tab.key}')">${escapeHtml(tab.label)} <span class="num" style="opacity:.85;margin-left:4px;">(${counts[tab.key] || 0})</span></button>`;
+  }).join('');
+}
+function setTrashTypeFilter(type){
+  const select = document.getElementById('archiveFilterType');
+  if(select) select.value = type || '';
+  renderArchives();
+}
 function renderArchives(){
-  if(!document.getElementById('archiveTbody')) return;
-  const q = (document.getElementById('archiveSearch').value||'').toLowerCase();
-  const rows = archivedDocuments.filter(d=> d.nom.toLowerCase().includes(q)||d.contrib.toLowerCase().includes(q));
-  document.getElementById('archiveCount').textContent = rows.length+' résultat(s) sur '+archivedDocuments.length;
-  document.getElementById('archiveTbody').innerHTML = rows.length ? rows.map(d=>{
-    const idx = archivedDocuments.indexOf(d);
+  const tbody = document.getElementById('archiveTbody');
+  if(!tbody) return;
+  renderTrashCategoryTabs();
+  const q = ((document.getElementById('archiveSearch')||{}).value || '').toLowerCase().trim();
+  const typeFilter = (document.getElementById('archiveFilterType')||{}).value || '';
+  const rows = trashItems.filter(item=>{
+    if(typeFilter && item.type !== typeFilter) return false;
+    if(!q) return true;
+    return [item.title, item.subtitle, item.details, item.type_label]
+      .some(v=>String(v||'').toLowerCase().includes(q));
+  });
+  const countEl = document.getElementById('archiveCount');
+  if(countEl) countEl.textContent = rows.length+' résultat(s) sur '+trashItems.length+' dans la corbeille';
+  tbody.innerHTML = rows.length ? rows.map(item=>{
+    const badge = trashTypeBadges[item.type] || { label: item.type_label || item.type, cls: 'b-inactive' };
+    const safeType = escapeHtml(item.type);
+    const numId = Number(item.id);
+    const docCls = item.type === 'document' ? ' doc-select' : '';
     return `
     <tr>
-      <td><input class="doc-select" type="checkbox" value="${Number(d.id)}" aria-label="Sélectionner ${escapeHtml(d.nom)}"></td>
-      <td><div class="cell-strong">${escapeHtml(d.nom)}</div><div class="cell-sub">${escapeHtml(d.type)}</div></td>
-      <td>${escapeHtml(d.contrib)}</td>
-      <td>${escapeHtml(d.fournisseur)}</td>
-      <td class="mono">${d.montant?escapeHtml(fmtFCFA(d.montant)):'—'}</td>
-      <td>${escapeHtml(d.archivedDate||'—')}</td>
+      <td><input class="trash-select${docCls}" type="checkbox" value="${numId}" data-type="${safeType}" data-id="${numId}" aria-label="Sélectionner ${escapeHtml(item.title)}"></td>
+      <td><span class="badge ${badge.cls}">${escapeHtml(badge.label)}</span></td>
+      <td><div class="cell-strong">${escapeHtml(item.title)}</div><div class="cell-sub">${escapeHtml(item.subtitle || '')}</div></td>
+      <td style="max-width:340px;white-space:normal;">${escapeHtml(item.details || '—')}</td>
+      <td>${escapeHtml(item.archived_at || '—')}</td>
       <td><div class="row-actions">
-        <button class="mini-btn" title="Restaurer" onclick="restoreDocument(${idx})"><svg><use href="#i-restore"/></svg></button>
-        ${authUser.role==='admin' ? `<button class="mini-btn" title="Supprimer définitivement" onclick="deleteArchivedDocument(${idx})"><svg><use href="#i-trash"/></svg></button>` : ''}
+        <button class="mini-btn" type="button" title="Restaurer" aria-label="Restaurer" onclick="restoreTrashItem('${safeType}', ${numId})"><svg><use href="#i-restore"/></svg></button>
+        ${authUser.role==='admin' ? `<button class="mini-btn" type="button" title="Supprimer définitivement" aria-label="Supprimer définitivement" onclick="forceDeleteTrashItem('${safeType}', ${numId})"><svg><use href="#i-trash"/></svg></button>` : ''}
       </div></td>
     </tr>`;
-  }).join('') : `<tr><td colspan="7" class="empty">Aucun document archivé.</td></tr>`;
+  }).join('') : `<tr><td colspan="6" class="empty">La corbeille est vide pour ces critères.</td></tr>`;
 }
-async function restoreDocument(i){
-  if(!await appConfirm('Restaurer ce document dans la liste des documents ?')) return;
+async function restoreTrashItem(type, id){
+  if(!await appConfirm('Restaurer cet élément vers son module d’origine ?')) return;
   try{
-    const data = await apiUsers(`/documents/${archivedDocuments[i].id}/restore`, 'PATCH');
-    archivedDocuments.splice(i,1);
-    documents.unshift(data.document);
+    const data = await apiUsers(`/archives/${encodeURIComponent(type)}/${Number(id)}/restore`, 'PATCH');
+    if(Array.isArray(data.items)) trashItems = data.items;
+    archivedDocuments = archivedDocuments.filter(d=>!(type==='document' && Number(d.id)===Number(id)));
+    if(data.kpis) applySuiviKpis(data.kpis);
     renderArchives();
-    renderDocuments();
     renderKPIs();
-    showAppToast('Document restauré avec succès.', 'success');
-  }catch(e){ alert(e.message); }
+    showAppToast(data.message || 'Élément restauré avec succès.', 'success');
+  }catch(e){ showAppToast(e.message, 'error'); }
 }
- 
-async function deleteArchivedDocument(i){
-  if(!await appConfirm('Supprimer définitivement ce document ? Cette action est irréversible.')) return;
+async function forceDeleteTrashItem(type, id){
+  if(!await appConfirm('Supprimer définitivement cet élément ? Cette action est irréversible.')) return;
   try{
-    await apiUsers(`/documents/${archivedDocuments[i].id}`, 'DELETE');
-    archivedDocuments.splice(i,1);
+    const data = await apiUsers(`/archives/${encodeURIComponent(type)}/${Number(id)}`, 'DELETE');
+    if(Array.isArray(data.items)) trashItems = data.items;
+    archivedDocuments = archivedDocuments.filter(d=>!(type==='document' && Number(d.id)===Number(id)));
+    if(data.kpis) applySuiviKpis(data.kpis);
     renderArchives();
-    showAppToast('Document supprimé définitivement avec succès.', 'success');
-  }catch(e){ alert(e.message); }
+    renderKPIs();
+    showAppToast(data.message || 'Élément supprimé définitivement.', 'success');
+  }catch(e){ showAppToast(e.message, 'error'); }
+}
+async function runTrashBulk(action){
+  const selectedInputs = Array.from(document.querySelectorAll('#archiveTbody .trash-select:checked'));
+  const items = selectedInputs.map(input=>({
+    type: input.dataset.type,
+    id: Number(input.dataset.id),
+  })).filter(x=>x.type && x.id);
+  if(!items.length){ showAppToast('Sélectionnez au moins un élément dans la corbeille.', 'info'); return; }
+  const label = action === 'restore' ? 'restaurer' : 'supprimer définitivement';
+  if(!await appConfirm(`Confirmer : ${label} ${items.length} élément(s) ?`)) return;
+  try{
+    const data = await apiUsers('/archives/bulk', 'POST', { action, items });
+    if(Array.isArray(data.items)) trashItems = data.items;
+    const deletedDocs = new Set(items.filter(x=>x.type==='document').map(x=>x.id));
+    archivedDocuments = archivedDocuments.filter(d=>!deletedDocs.has(Number(d.id)));
+    if(data.kpis) applySuiviKpis(data.kpis);
+    renderArchives();
+    renderKPIs();
+    const extra = Array.isArray(data.errors) && data.errors.length ? ` (${data.errors[0]})` : '';
+    showAppToast(`${data.count} élément(s) traité(s).${extra}`, 'success');
+  }catch(e){ showAppToast(e.message, 'error'); }
+}
+async function emptyTrash(){
+  if(!trashItems.length){ showAppToast('La corbeille est déjà vide.', 'info'); return; }
+  if(!await appConfirm('Vider définitivement toute la corbeille ? Tous les éléments archivés ou supprimés seront effacés de manière irréversible.')) return;
+  try{
+    const data = await apiUsers('/archives/empty', 'POST', {});
+    trashItems = Array.isArray(data.items) ? data.items : [];
+    archivedDocuments = [];
+    if(data.kpis) applySuiviKpis(data.kpis);
+    renderArchives();
+    renderKPIs();
+    showAppToast(`Corbeille vidée (${data.count} élément(s) supprimé(s)).`, 'success');
+  }catch(e){ showAppToast(e.message, 'error'); }
 }
 const archiveSearchInput = document.getElementById('archiveSearch');
 if(archiveSearchInput) archiveSearchInput.addEventListener('input', renderArchives);
+const archiveFilterType = document.getElementById('archiveFilterType');
+if(archiveFilterType) archiveFilterType.addEventListener('change', renderArchives);
 function resetArchives(){
   const archiveSearch = document.getElementById('archiveSearch');
+  const filterType = document.getElementById('archiveFilterType');
   if(archiveSearch) archiveSearch.value='';
+  if(filterType) filterType.value='';
   renderArchives();
 }
 
@@ -2392,8 +2592,6 @@ function openObligationModal(){
   document.getElementById('f-obl-deadline').value = '';
   document.getElementById('f-obl-org').value = '';
   document.getElementById('f-obl-montant').value = '';
-  document.getElementById('f-obl-fichier').value = '';
-  document.getElementById('f-obl-doc-nom').value = '';
   openModal('modalObligation');
 }
 async function submitObligation(){
@@ -2416,12 +2614,6 @@ async function submitObligation(){
   if(org) fd.append('organisme', org);
   const montant = document.getElementById('f-obl-montant').value;
   if(montant !== '') fd.append('montant', montant);
-  const docNom = document.getElementById('f-obl-doc-nom').value;
-  if(docNom) fd.append('document_nom', docNom);
-  const fileInput = document.getElementById('f-obl-fichier');
-  if(fileInput && fileInput.files && fileInput.files[0]){
-    fd.append('fichier', fileInput.files[0]);
-  }
   try{
     const res = await fetch('/obligations', {
       method:'POST',
@@ -2519,9 +2711,13 @@ function renderObligationsList(){
       : `<span class="badge b-late">Manquant</span>`;
     const montantTxt = o.montant != null ? fmtFCFA(o.montant) : '—';
     const oid = Number(o.id);
+    const cid = Number(o.contribuable_id);
+    const contrib = findContrib(cid);
+    const rawVerifUrl = (contrib && contrib.lien_verification) || o.contribuable_lien_verification || '';
+    const verifUrl = /^https?:\/\//i.test(rawVerifUrl) ? rawVerifUrl : '';
     return `<tr>
       <td><input class="obligation-select" type="checkbox" value="${oid}" aria-label="Sélectionner l’obligation ${escapeHtml(o.type_nom)} ${escapeHtml(o.periode)} ${Number(o.annee)||''}"></td>
-      <td class="cell-strong sticky-col">${escapeHtml(o.contribuable_nom)}<div style="font-size:11px;color:var(--text-400);">${escapeHtml(o.contribuable_niu||'')}</div></td>
+      <td class="cell-strong sticky-col"><button type="button" onclick="consultContribuableById(${cid})" title="Consulter la fiche complète du contribuable" style="all:unset;cursor:pointer;font-weight:700;color:var(--text-900);">${escapeHtml(o.contribuable_nom)}</button><div style="font-size:11px;color:var(--text-400);">${escapeHtml(o.contribuable_niu||'')}</div>${verifUrl ? `<div style="margin-top:3px;"><a href="${escapeHtml(verifUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--blue-600);text-decoration:none;" title="${escapeHtml(verifUrl)}"><svg style="width:11px;height:11px;"><use href="#i-link"/></svg>Vérifier en ligne</a></div>` : ''}</td>
       <td>${escapeHtml(o.type_nom)}</td>
       <td>${escapeHtml(o.periode_label||o.periode)} ${Number(o.annee)||''}</td>
       <td>${escapeHtml(deadline)}<div style="font-size:11px;color:var(--text-400);">${escapeHtml(joursTxt)}</div></td>
@@ -2531,9 +2727,13 @@ function renderObligationsList(){
       <td>${piece}</td>
       <td>
         <div class="row-actions">
-          <button class="mini-btn" title="Joindre justificatif" onclick="openJustificatifModal(${oid})"><svg><use href="#i-folder"/></svg></button>
-          <button class="mini-btn" title="Renouveler la déclaration" onclick="renewObligation(${oid})"><svg><use href="#i-refresh"/></svg></button>
-          <button class="mini-btn" title="Supprimer" onclick="deleteObligation(${oid})"><svg><use href="#i-x"/></svg></button>
+          ${verifUrl
+            ? `<button class="mini-btn mini-btn-active" type="button" title="Ouvrir le lien de vérification" aria-label="Ouvrir le lien de vérification" onclick="openVerifLink(${cid}, ${oid})"><svg><use href="#i-link"/></svg></button>
+               <button class="mini-btn" type="button" title="Modifier le lien de vérification" aria-label="Modifier le lien de vérification" onclick="editVerifLink(${cid}, ${oid})"><svg><use href="#i-edit"/></svg></button>`
+            : `<button class="mini-btn" type="button" title="Enregistrer le lien de vérification" aria-label="Enregistrer le lien de vérification" onclick="editVerifLink(${cid}, ${oid})"><svg><use href="#i-link"/></svg></button>`}
+          <button class="mini-btn" type="button" title="Joindre justificatif" onclick="openJustificatifModal(${oid})"><svg><use href="#i-folder"/></svg></button>
+          <button class="mini-btn" type="button" title="Renouveler la déclaration" onclick="renewObligation(${oid})"><svg><use href="#i-refresh"/></svg></button>
+          <button class="mini-btn" type="button" title="Supprimer" onclick="deleteObligation(${oid})"><svg><use href="#i-x"/></svg></button>
         </div>
       </td>
     </tr>`;
@@ -2604,34 +2804,28 @@ async function submitObligationJustificatif(){
   }catch(e){ alert(e.message); }
 }
 async function deleteObligation(id){
-  if(!await appConfirm('Supprimer cette obligation de suivi ?')) return;
+  if(!await appConfirm('Déplacer cette obligation vers les archives (corbeille) ?')) return;
   try{
     const data = await apiUsers(`/obligations/${id}`, 'DELETE');
     obligations = obligations.filter(o=>Number(o.id)!==Number(id));
     applySuiviKpis(data.kpis);
     syncMatrixFromObligations();
     refreshSuiviUI();
-    showAppToast('Obligation supprimée avec succès.', 'success');
+    showAppToast('Obligation déplacée dans les archives (corbeille).', 'success');
   }catch(e){ alert(e.message); }
 }
 async function runObligationBulkDelete(){
   const ids = Array.from(document.querySelectorAll('#oblTbody .obligation-select:checked')).map(input=>Number(input.value));
   if(!ids.length){ showAppToast('Sélectionnez au moins une obligation.', 'info'); return; }
-  if(!await appConfirm(`Supprimer définitivement ${ids.length} obligation(s) ?`)) return;
+  if(!await appConfirm(`Déplacer ${ids.length} obligation(s) vers les archives (corbeille) ?`)) return;
   try{
     const data = await apiUsers('/obligations/bulk', 'POST', {ids});
     const selected = new Set(data.ids.map(Number));
     obligations = obligations.filter(obligation=>!selected.has(Number(obligation.id)));
-    documents = documents.map(document=>selected.has(Number(document.obligation_id))
-      ? {...document, obligation_id:null}
-      : document);
-    archivedDocuments = archivedDocuments.map(document=>selected.has(Number(document.obligation_id))
-      ? {...document, obligation_id:null}
-      : document);
     applySuiviKpis(data.kpis);
     syncMatrixFromObligations();
     refreshSuiviUI();
-    showAppToast(`${data.count} obligation(s) supprimée(s).`, 'success');
+    showAppToast(`${data.count} obligation(s) déplacée(s) dans les archives (corbeille).`, 'success');
   }catch(e){ showAppToast(e.message, 'error'); }
 }
 async function renewObligation(id){
@@ -2731,30 +2925,91 @@ function renderDeclarations(){
   renderComplianceList();
 }
 
-function suggestedVerifUrl(contribId){
+function suggestedVerifUrl(contribId, obligationId){
   const c = findContrib(contribId) || {};
-  if(c.organisme==='DGI') return 'https://www.impots.cm';
-  if(c.organisme==='CNPS') return 'https://www.cnps.cm';
-  return 'https://';
+  const o = obligationId ? findObligation(obligationId) : null;
+  const org = c.organisme || (o && o.organisme) || '';
+  if(org==='DGI') return 'https://www.impots.cm';
+  if(org==='CNPS') return 'https://www.cnps.cm';
+  return '';
 }
-async function editVerifLink(contribId){
+function setVerifUrlPreset(url){
+  const input = document.getElementById('f-verif-url');
+  if(!input) return;
+  input.value = url;
+  input.focus();
+}
+async function saveVerifLinkForContrib(contribId, rawUrl){
+  const trimmed = String(rawUrl || '').trim();
+  if(trimmed !== '' && !/^https?:\/\/.+/i.test(trimmed)){
+    showAppToast('Veuillez saisir une URL valide commençant par http:// ou https://.', 'error');
+    return false;
+  }
+  const data = await apiUsers(`/contribuables/${contribId}/lien-verification`, 'PATCH',
+    { lien_verification: trimmed || null });
+  const savedUrl = data.contribuable ? (data.contribuable.lien_verification || null) : null;
   const c = findContrib(contribId);
-  const current = c.lien_verification || suggestedVerifUrl(contribId);
-  const url = await appPrompt(`Lien de vérification pour ${c.nom} (site DGI ou CNPS) :`, current);
+  if(c) c.lien_verification = savedUrl;
+  obligations.forEach(o=>{
+    if(Number(o.contribuable_id) === Number(contribId)){
+      o.contribuable_lien_verification = savedUrl;
+    }
+  });
+  renderDeclarations();
+  showAppToast(savedUrl ? 'Lien de vérification enregistré avec succès.' : 'Lien de vérification retiré.', 'success');
+  return true;
+}
+async function editVerifLink(contribId, obligationId){
+  const c = findContrib(contribId);
+  const o = obligationId ? findObligation(obligationId) : null;
+  const contribName = (c && c.nom) || (o && o.contribuable_nom) || 'ce contribuable';
+  const existing = (c && c.lien_verification) || (o && o.contribuable_lien_verification) || '';
+  const initialVal = existing || suggestedVerifUrl(contribId, obligationId);
+  const modal = document.getElementById('ov-modalVerifLink');
+  if(modal){
+    document.getElementById('f-verif-contrib-id').value = contribId;
+    document.getElementById('modalVerifLinkTitle').textContent = existing
+      ? 'Modifier le lien de vérification'
+      : 'Enregistrer le lien de vérification';
+    document.getElementById('verifLinkHint').textContent =
+      `Lien de vérification des obligations pour ${contribName} (DGI ou CNPS).`;
+    const urlInput = document.getElementById('f-verif-url');
+    urlInput.value = initialVal;
+    const preview = document.getElementById('verifLinkOpenPreview');
+    if(preview){
+      if(existing && /^https?:\/\//i.test(existing)){
+        preview.href = existing;
+        preview.style.display = 'inline-flex';
+      }else{
+        preview.href = '#';
+        preview.style.display = 'none';
+      }
+    }
+    openModal('modalVerifLink');
+    setTimeout(()=>urlInput.focus(), 20);
+    return;
+  }
+  const url = await appPrompt(`Lien de vérification pour ${contribName} (site DGI ou CNPS) :`, initialVal || 'https://');
   if(url === null) return;
   try{
-    const data = await apiUsers(`/contribuables/${contribId}/lien-verification`, 'PATCH',
-      { lien_verification: url.trim() || null });
-    c.lien_verification = data.contribuable.lien_verification;
-    renderDeclarations();
-    showAppToast('Lien de vérification enregistré avec succès.', 'success');
+    await saveVerifLinkForContrib(contribId, url);
   }catch(e){ alert(e.message); }
 }
-function openVerifLink(contribId){
+async function submitVerifLink(){
+  const contribId = document.getElementById('f-verif-contrib-id').value;
+  const rawUrl = document.getElementById('f-verif-url').value;
+  if(!contribId) return;
+  try{
+    const ok = await saveVerifLinkForContrib(contribId, rawUrl);
+    if(ok) closeModal('modalVerifLink');
+  }catch(e){ showAppToast(e.message, 'error'); }
+}
+function openVerifLink(contribId, obligationId){
   const c = findContrib(contribId);
-  const url = c && c.lien_verification;
-  if(!url){ alert("Aucun lien de vérification enregistré."); return; }
-  window.open(url, '_blank', 'noopener');
+  const o = obligationId ? findObligation(obligationId) : null;
+  const url = (c && c.lien_verification) || (o && o.contribuable_lien_verification) || '';
+  if(!url || !/^https?:\/\//i.test(url)){ showAppToast('Aucun lien de vérification enregistré.', 'error'); return; }
+  window.open(url, '_blank', 'noopener,noreferrer');
 }
 async function updateContribOrganisme(contribId, value){
   const c = findContrib(contribId);
@@ -2844,7 +3099,7 @@ async function submitTrackedType(){
 async function removeTrackedDocType(id){
   const type = findTrackedDocType(id);
   if(!type) return;
-  if(!await appConfirm(`Retirer « ${type.nom} » des types d'obligations ?`)) return;
+  if(!await appConfirm(`Déplacer « ${type.nom} » vers les archives (corbeille) ?`)) return;
   try{
     await apiUsers(`/tracked-doc-types/${id}`, 'DELETE');
     trackedDocTypes = trackedDocTypes.filter(t=>Number(t.id)!==Number(id));
@@ -2852,13 +3107,13 @@ async function removeTrackedDocType(id){
     syncMatrixFromObligations();
     refreshSuiviUI();
     renderTrackedDocList();
-    showAppToast('Type d\'obligation supprimé avec succès.', 'success');
+    showAppToast('Type d\'obligation déplacé dans les archives (corbeille).', 'success');
   }catch(e){ alert(e.message); }
 }
 async function runTrackedTypeBulkDelete(){
   const ids = Array.from(document.querySelectorAll('#trackedDocList .tracked-type-select:checked')).map(input=>Number(input.value));
   if(!ids.length){ showAppToast('Sélectionnez au moins un type d’obligation.', 'info'); return; }
-  if(!await appConfirm(`Supprimer définitivement ${ids.length} type(s) d’obligation ? Les types liés à des obligations ne pourront pas être supprimés.`)) return;
+  if(!await appConfirm(`Déplacer ${ids.length} type(s) d’obligation vers les archives (corbeille) ? Les types liés à des obligations actives ne peuvent pas être retirés.`)) return;
   try{
     const data = await apiUsers('/tracked-doc-types/bulk', 'POST', {ids});
     const selected = new Set(data.ids.map(Number));
@@ -2867,7 +3122,7 @@ async function runTrackedTypeBulkDelete(){
     renderTrackedDocList();
     renderDeclarations();
     renderObligationsList();
-    showAppToast(`${data.count} type(s) supprimé(s).`, 'success');
+    showAppToast(`${data.count} type(s) déplacé(s) dans les archives (corbeille).`, 'success');
   }catch(e){ showAppToast(e.message, 'error'); }
 }
 function renderTrackedDocList(){
@@ -3023,12 +3278,12 @@ async function toggleUserStatut(id){
 async function deleteUser(id){
   const u = users.find(x=>Number(x.id)===Number(id));
   if(!u) return;
-  if(!await appConfirm(`Supprimer définitivement le compte de ${u.nom} ?`)) return;
+  if(!await appConfirm(`Déplacer le compte de ${u.nom} vers les archives (corbeille) ?`)) return;
   try{
     await apiUsers(`/users/${id}`, 'DELETE');
     users = users.filter(x=>Number(x.id)!==Number(id));
     renderUsers();
-    showAppToast('Compte utilisateur supprimé avec succès.', 'success');
+    showAppToast('Compte utilisateur déplacé dans les archives (corbeille).', 'success');
   }catch(e){ alert(e.message); }
 }
 async function runUserBulkDelete(){
@@ -3038,13 +3293,13 @@ async function runUserBulkDelete(){
     showAppToast('Votre propre compte ne peut pas être supprimé. Retirez-le de la sélection.', 'error');
     return;
   }
-  if(!await appConfirm(`Supprimer définitivement ${ids.length} compte(s) utilisateur(s) ?`)) return;
+  if(!await appConfirm(`Déplacer ${ids.length} compte(s) utilisateur(s) vers les archives (corbeille) ?`)) return;
   try{
     const data = await apiUsers('/users/bulk', 'POST', {ids});
     const selected = new Set(data.ids.map(Number));
     users = users.filter(user=>!selected.has(Number(user.id)));
     renderUsers();
-    showAppToast(`${data.count} compte(s) supprimé(s).`, 'success');
+    showAppToast(`${data.count} compte(s) déplacé(s) dans les archives (corbeille).`, 'success');
   }catch(e){ showAppToast(e.message, 'error'); }
 }
 const userSearchInput = document.getElementById('userSearch');
@@ -3113,30 +3368,244 @@ function editContribuable(i){
   document.getElementById('modalContribuableSaveBtn').textContent = 'Enregistrer les modifications';
   openModal('modalContribuable');
 }
+let currentFichePayload = null;
 function consultContribuable(i){
-  editContribIndex = null;
-  fillContribForm(contribuables[i]);
-  setContribFormDisabled(true);
-  document.getElementById('modalContribuableTitle').textContent = 'Fiche du contribuable';
-  const detail = document.getElementById('contrib-detail');
-  detail.style.display = 'block';
-  detail.textContent = 'Chargement des obligations et des justificatifs…';
-  openModal('modalContribuable');
-  apiUsers(`/contribuables/${contribuables[i].id}/detail`, 'GET').then(data=>{
-    const lines = [
-      `Obligations (${data.obligations.length})`,
-      ...data.obligations.map(item=>`• ${item.type_nom} — ${item.periode_label} ${item.annee} — ${item.statut_effectif}`),
-      '',
-      `Documents associés (${data.documents.length})`,
-      ...data.documents.map(item=>`• ${item.nom} (${item.type})`),
-      '',
-      `Téléchargements enregistrés (${data.downloads.length})`,
-      ...data.downloads.map(item=>`• ${item.document} — ${item.downloaded_at}`),
-    ];
-    detail.textContent = lines.join('\n');
-  }).catch(error=>{
-    detail.textContent = error.message || 'Impossible de charger le détail du contribuable.';
-  });
+  const c = contribuables[i];
+  if(!c) return;
+  consultContribuableById(c.id);
+}
+async function consultContribuableById(contribId){
+  const cid = Number(contribId);
+  if(!cid) return;
+  currentFichePayload = null;
+  const fallback = findContrib(cid);
+  const titleEl = document.getElementById('ficheContribTitle');
+  const subEl = document.getElementById('ficheContribSubtitle');
+  const bodyEl = document.getElementById('ficheContribBody');
+  const pdfBtn = document.getElementById('ficheDownloadPdfBtn');
+  if(!titleEl || !bodyEl) return;
+
+  titleEl.textContent = fallback ? `Fiche de ${fallback.nomRaisonSociale || fallback.nom}` : 'Fiche du contribuable';
+  subEl.textContent = fallback && fallback.niu ? `NIU : ${fallback.niu}` : 'Chargement des informations…';
+  bodyEl.innerHTML = `<div class="fiche-empty">Chargement complet des informations, alertes et obligations…</div>`;
+  if(pdfBtn) pdfBtn.href = `/contribuables/${cid}/fiche/download`;
+  openModal('modalContribuableFiche');
+
+  try{
+    const data = await apiUsers(`/contribuables/${cid}/detail`, 'GET');
+    currentFichePayload = data;
+    renderContribuableFicheContent(data);
+  }catch(error){
+    bodyEl.innerHTML = `<div class="fiche-empty" style="color:var(--red);">${escapeHtml(error.message || 'Impossible de charger le détail du contribuable.')}</div>`;
+  }
+}
+function renderContribuableFicheContent(data){
+  const c = data.contribuable || {};
+  const summary = data.summary || {};
+  const obligationsList = Array.isArray(data.obligations) ? data.obligations : [];
+  const alertsList = Array.isArray(data.alerts) ? data.alerts : [];
+  const docsList = Array.isArray(data.documents) ? data.documents : [];
+  const downloadsList = Array.isArray(data.downloads) ? data.downloads : [];
+  const account = data.account || null;
+
+  const nom = c.nom_raison_sociale || c.nom || '—';
+  const statutActif = (c.statut || 'active') === 'active';
+  const verifSafe = c.lien_verification && /^https?:\/\//i.test(c.lien_verification) ? c.lien_verification : '';
+  const createdTxt = c.created_at ? fmtFR(new Date(c.created_at)) : '—';
+
+  document.getElementById('ficheContribTitle').textContent = `Fiche — ${nom}`;
+  document.getElementById('ficheContribSubtitle').innerHTML = `${escapeHtml(c.niu ? 'NIU : ' + c.niu : 'Sans NIU')} · <span class="badge ${statutActif ? 'b-active' : 'b-inactive'}">${statutActif ? 'Actif' : 'Suspendu'}</span>`;
+
+  const infoField = (label, value, full=false)=>`
+    <div class="fiche-info-item${full ? ' full' : ''}">
+      <div class="fiche-info-label">${escapeHtml(label)}</div>
+      <div class="fiche-info-value">${value}</div>
+    </div>`;
+
+  const verifHtml = verifSafe
+    ? `<a href="${escapeHtml(verifSafe)}" target="_blank" rel="noopener noreferrer" style="color:var(--blue-600);font-weight:600;text-decoration:none;">${escapeHtml(verifSafe)}</a>`
+    : '—';
+
+  const accountHtml = account
+    ? `${escapeHtml(account.email)} <span class="badge ${account.status === 'active' ? 'b-active' : 'b-inactive'}" style="margin-left:6px;">${account.status === 'active' ? 'Actif' : 'Suspendu'}</span>`
+    : 'Aucun compte portail associé';
+
+  const oblRowsHtml = obligationsList.length ? `
+    <div class="fiche-table-wrap">
+      <table class="fiche-table">
+        <thead>
+          <tr>
+            <th>Obligation</th><th>Période</th><th>Échéance</th><th>Dépôt</th><th>Montant</th><th>Organisme</th><th>Statut</th><th>Justificatif</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${obligationsList.map(o=>{
+            const eff = o.statut_effectif || o.statut;
+            const badge = eff === 'a_declarer' ? 'non_declare' : eff;
+            const dl = o.date_limite ? fmtFR(parseISODate(o.date_limite)) : '—';
+            const dp = o.date_depot ? fmtFR(parseISODate(o.date_depot)) : '—';
+            const mnt = o.montant != null ? fmtFCFA(Number(o.montant)) : '—';
+            return `<tr>
+              <td><strong>${escapeHtml(o.type_nom || '—')}</strong></td>
+              <td>${escapeHtml(o.periode_label || o.periode || '—')} ${Number(o.annee)||''}</td>
+              <td>${escapeHtml(dl)}</td>
+              <td>${escapeHtml(dp)}</td>
+              <td class="mono">${escapeHtml(mnt)}</td>
+              <td>${escapeHtml(o.organisme || '—')}</td>
+              <td><span class="badge ${badgeClass(badge)}">${escapeHtml(statutLabel(badge))}</span></td>
+              <td>${o.has_justificatif ? '<span class="badge b-done">Joint</span>' : '<span class="badge b-late">Manquant</span>'}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>` : `<div class="fiche-empty">Aucune obligation enregistrée pour ce contribuable.</div>`;
+
+  const alertsHtml = alertsList.length ? `
+    <div class="fiche-list">
+      ${alertsList.map(a=>{
+        const isLate = a.type === 'retard';
+        const toneBadge = isLate ? 'b-late' : (a.type === 'aujourdhui' ? 'b-todo' : 'b-progress');
+        const typeLbl = isLate ? 'En retard' : (a.type === 'aujourdhui' ? 'Aujourd\'hui' : 'Échéance proche');
+        return `<div class="fiche-alert-item${isLate ? ' is-late' : ''}">
+          <div style="min-width:0;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+              <span class="badge ${toneBadge}">${escapeHtml(typeLbl)}</span>
+              <strong style="font-size:12.5px;">${escapeHtml(a.title || 'Alerte')}</strong>
+              <span style="font-size:11px;color:var(--text-400);">${escapeHtml(a.when || '')}</span>
+            </div>
+            <div style="font-size:12.5px;color:var(--text-600);line-height:1.45;">${escapeHtml(a.text || '')}</div>
+          </div>
+          <span class="badge ${a.unread ? 'b-todo' : 'b-inactive'}" style="flex:none;">${a.unread ? 'Non lue' : 'Lue'}</span>
+        </div>`;
+      }).join('')}
+    </div>` : `<div class="fiche-empty">Aucune alerte enregistrée pour ce contribuable.</div>`;
+
+  const docsHtml = docsList.length ? `
+    <div class="fiche-table-wrap">
+      <table class="fiche-table">
+        <thead><tr><th>Document</th><th>Type</th><th>Date d'ajout</th><th>Fichier</th></tr></thead>
+        <tbody>
+          ${docsList.map(doc=>`<tr>
+            <td><strong>${escapeHtml(doc.nom || '—')}</strong></td>
+            <td>${escapeHtml(doc.type || '—')}</td>
+            <td>${escapeHtml(doc.date || '—')}</td>
+            <td>${doc.hasFile && doc.fileUrl ? `<a href="${escapeHtml(doc.fileUrl)}" style="color:var(--blue-600);font-weight:600;text-decoration:none;">Télécharger</a>` : '—'}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>` : `<div class="fiche-empty">Aucun document associé dans la GED.</div>`;
+
+  const downloadsHtml = downloadsList.length ? `
+    <div class="fiche-list">
+      ${downloadsList.map(dl=>`<div style="font-size:12.5px;color:var(--text-600);">• <strong style="color:var(--text-900);">${escapeHtml(dl.document)}</strong> — téléchargé le ${escapeHtml(dl.downloaded_at)}</div>`).join('')}
+    </div>` : `<div class="fiche-empty">Aucun téléchargement enregistré.</div>`;
+
+  document.getElementById('ficheContribBody').innerHTML = `
+    <div class="fiche-kpis">
+      <div class="fiche-kpi"><div class="fiche-kpi-val num">${Number(summary.obligations_total ?? obligationsList.length)}</div><div class="fiche-kpi-lbl">Obligations</div></div>
+      <div class="fiche-kpi"><div class="fiche-kpi-val num" style="color:${Number(summary.obligations_en_retard)>0?'var(--red)':'var(--text-900)'};">${Number(summary.obligations_en_retard || 0)}</div><div class="fiche-kpi-lbl">En retard</div></div>
+      <div class="fiche-kpi"><div class="fiche-kpi-val num">${Number(summary.alerts_count ?? alertsList.length)}</div><div class="fiche-kpi-lbl">Alertes</div></div>
+      <div class="fiche-kpi"><div class="fiche-kpi-val num">${Number(summary.documents_count ?? docsList.length)}</div><div class="fiche-kpi-lbl">Documents GED</div></div>
+    </div>
+
+    <div class="fiche-section">
+      <div class="fiche-section-head"><span>Informations complètes du contribuable</span></div>
+      <div class="fiche-info-grid">
+        ${infoField('Nom / Raison sociale', escapeHtml(nom))}
+        ${infoField('Prénom / Sigle', escapeHtml(c.prenom_sigle || '—'))}
+        ${infoField('NIU', `<span class="mono">${escapeHtml(c.niu || '—')}</span>`)}
+        ${infoField('E-mail', escapeHtml(c.email || '—'))}
+        ${infoField('Téléphone', escapeHtml(c.tel || '—'))}
+        ${infoField('Activité principale', escapeHtml(c.activite_principale || '—'))}
+        ${infoField('Régime / Classe', escapeHtml(c.regime || '—'))}
+        ${infoField('Catégorie', escapeHtml(c.cat || '—'))}
+        ${infoField('Organisme', escapeHtml(c.organisme || '—'))}
+        ${infoField('Centre de rattachement', escapeHtml(c.centre_rattachement || '—'))}
+        ${infoField('Ville', escapeHtml(c.ville || '—'))}
+        ${infoField('Quartier', escapeHtml(c.quartier || '—'))}
+        ${infoField('Lieux-dit / Lieu', escapeHtml(c.lieux_dit || c.lieu || '—'))}
+        ${infoField('Date d\'ajout', escapeHtml(createdTxt))}
+        ${infoField('Compte portail', accountHtml)}
+        ${infoField('Lien de vérification des obligations', verifHtml, true)}
+      </div>
+    </div>
+
+    <div class="fiche-section">
+      <div class="fiche-section-head"><span>Alertes et notifications</span><span>${alertsList.length} alerte(s)</span></div>
+      ${alertsHtml}
+    </div>
+
+    <div class="fiche-section">
+      <div class="fiche-section-head"><span>Obligations fiscales et sociales</span><span>${obligationsList.length} obligation(s)</span></div>
+      ${oblRowsHtml}
+    </div>
+
+    <div class="fiche-section">
+      <div class="fiche-section-head"><span>Documents GED associés</span><span>${docsList.length} document(s)</span></div>
+      ${docsHtml}
+    </div>
+
+    <div class="fiche-section">
+      <div class="fiche-section-head"><span>Téléchargements enregistrés</span><span>${downloadsList.length}</span></div>
+      ${downloadsHtml}
+    </div>
+  `;
+}
+function exportCurrentContribuableFicheExcel(){
+  if(!currentFichePayload){ showAppToast('Fiche en cours de chargement.', 'info'); return; }
+  if(typeof XLSX==='undefined'){ alert("La bibliothèque Excel n'a pas pu se charger."); return; }
+  const c = currentFichePayload.contribuable || {};
+  const obligationsList = currentFichePayload.obligations || [];
+  const alertsList = currentFichePayload.alerts || [];
+  const docsList = currentFichePayload.documents || [];
+  const nom = c.nom_raison_sociale || c.nom || 'Contribuable';
+
+  const wb = XLSX.utils.book_new();
+  const wsInfo = XLSX.utils.aoa_to_sheet([
+    ['Champ', 'Valeur'],
+    ['Nom / Raison sociale', nom],
+    ['Prénom / Sigle', c.prenom_sigle || '—'],
+    ['NIU', c.niu || '—'],
+    ['E-mail', c.email || '—'],
+    ['Téléphone', c.tel || '—'],
+    ['Statut', (c.statut || 'active') === 'active' ? 'Actif' : 'Suspendu'],
+    ['Activité principale', c.activite_principale || '—'],
+    ['Régime / Classe', c.regime || '—'],
+    ['Catégorie', c.cat || '—'],
+    ['Organisme', c.organisme || '—'],
+    ['Centre de rattachement', c.centre_rattachement || '—'],
+    ['Ville', c.ville || '—'],
+    ['Quartier', c.quartier || '—'],
+    ['Lieux-dit / Lieu', c.lieux_dit || c.lieu || '—'],
+    ['Lien de vérification', c.lien_verification || '—'],
+  ]);
+  XLSX.utils.book_append_sheet(wb, wsInfo, 'Informations');
+
+  const wsObl = XLSX.utils.aoa_to_sheet([
+    ['Obligation', 'Année', 'Période', 'Échéance', 'Dépôt', 'Montant (FCFA)', 'Organisme', 'Statut', 'Justificatif'],
+    ...obligationsList.map(o=>[
+      o.type_nom || '—', o.annee || '', o.periode_label || o.periode || '—',
+      o.date_limite || '—', o.date_depot || '—', o.montant != null ? o.montant : '',
+      o.organisme || '—', statutLabel((o.statut_effectif || o.statut) === 'a_declarer' ? 'non_declare' : (o.statut_effectif || o.statut)),
+      o.has_justificatif ? 'Joint' : 'Manquant',
+    ]),
+  ]);
+  XLSX.utils.book_append_sheet(wb, wsObl, 'Obligations');
+
+  const wsAlerts = XLSX.utils.aoa_to_sheet([
+    ['Type', 'Titre', 'Message', 'Date', 'État'],
+    ...alertsList.map(a=>[a.type || '', a.title || '', a.text || '', a.when || '', a.unread ? 'Non lue' : 'Lue']),
+  ]);
+  XLSX.utils.book_append_sheet(wb, wsAlerts, 'Alertes');
+
+  const wsDocs = XLSX.utils.aoa_to_sheet([
+    ['Document', 'Type', 'Date', 'Fichier'],
+    ...docsList.map(d=>[d.nom || '', d.type || '', d.date || '', d.fileName || (d.hasFile ? 'Joint' : 'Aucun')]),
+  ]);
+  XLSX.utils.book_append_sheet(wb, wsDocs, 'Documents');
+
+  const safeSlug = String(nom).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'contribuable';
+  XLSX.writeFile(wb, `fiche-${safeSlug}.xlsx`);
 }
 
 /* ---- Documents : ajout / modification ---- */
@@ -3493,7 +3962,146 @@ async function submitUser(){
   }catch(e){ alert(e.message); }
 }
 
+/* ================= INDICATEUR DE CHARGEMENT EN TEMPS RÉEL ================= */
+(function initRealtimeLoadingFeedback(){
+  const loadingBar = document.getElementById('appLoadingBar');
+  const loadingBadge = document.getElementById('appLoadingBadge');
+  const loadingBadgeText = document.getElementById('appLoadingBadgeText');
+  const ACTION_SELECTOR = 'button, a.btn, a.nav-item, a.kpi-link, a.org-link, a.sidebar-profile, .export-btn, .verification-action, .mini-btn, .reset-btn, .app-dialog-actions button';
+  let activeTasks = 0;
+  let lastActionTrigger = { el: null, at: 0 };
 
+  function syncLoadingUi(label){
+    const active = activeTasks > 0;
+    if(loadingBar) loadingBar.classList.toggle('active', active);
+    if(loadingBadge) loadingBadge.classList.toggle('active', active);
+    if(active && loadingBadgeText){
+      const text = label || 'Chargement en cours…';
+      loadingBadgeText.textContent = typeof translateValue === 'function' ? translateValue(text, currentLanguage) : text;
+    }
+    document.body.setAttribute('aria-busy', active ? 'true' : 'false');
+  }
+
+  function startGlobalLoading(label){
+    activeTasks++;
+    syncLoadingUi(label);
+    return function stop(){
+      activeTasks = Math.max(0, activeTasks - 1);
+      syncLoadingUi();
+    };
+  }
+
+  function lockElementLoading(el){
+    if(!el || el.dataset.skipAutoLoading === '1') return function(){};
+    const isButton = el.tagName === 'BUTTON' || el.tagName === 'INPUT';
+    const wasDisabled = isButton ? !!el.disabled : false;
+    el.classList.add('is-loading');
+    el.setAttribute('aria-busy', 'true');
+    if(isButton) el.disabled = true;
+    return function unlock(){
+      el.classList.remove('is-loading');
+      el.removeAttribute('aria-busy');
+      if(isButton && !wasDisabled) el.disabled = false;
+    };
+  }
+
+  function shouldIgnoreTrigger(el){
+    if(!el) return true;
+    const ignoredIds = new Set(['menuToggle', 'darkModeBtn', 'fullscreenBtn', 'notifBtn', 'userBtn', 'globalSearchClear']);
+    if(ignoredIds.has(el.id)) return true;
+    if(el.classList.contains('app-toast-close')) return true;
+    if(el.closest('.modal-head') && el.classList.contains('mini-btn')) return true;
+    return false;
+  }
+
+  window.showGlobalLoading = function(label){
+    activeTasks = Math.max(activeTasks, 1);
+    syncLoadingUi(label);
+  };
+  window.hideGlobalLoading = function(){
+    activeTasks = 0;
+    syncLoadingUi();
+  };
+  window.pulseButtonLoading = function(el, durationMs, label){
+    const stopLoading = startGlobalLoading(label || 'Préparation de l’export…');
+    const unlockBtn = lockElementLoading(el);
+    window.setTimeout(function(){
+      unlockBtn();
+      stopLoading();
+    }, durationMs || 650);
+  };
+
+  document.addEventListener('click', function(event){
+    const trigger = event.target.closest(ACTION_SELECTOR);
+    if(!trigger || shouldIgnoreTrigger(trigger)) return;
+    if(trigger.disabled || trigger.getAttribute('aria-disabled') === 'true') return;
+    lastActionTrigger = { el: trigger, at: Date.now() };
+
+    if(trigger.classList.contains('export-btn') || trigger.id === 'ficheExportExcelBtn'){
+      window.pulseButtonLoading(trigger, 650, 'Préparation de l’export…');
+      return;
+    }
+
+    if(trigger.tagName === 'A'){
+      const href = trigger.getAttribute('href') || '';
+      if(!href || href === '#' || href.startsWith('javascript:')) return;
+      if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      const isDownloadLink = trigger.id === 'ficheDownloadPdfBtn' || trigger.id === 'fiche-doc-download-btn' || trigger.hasAttribute('download');
+      const isExternalNewTab = trigger.target === '_blank';
+      if(isExternalNewTab) return;
+      if(isDownloadLink){
+        window.pulseButtonLoading(trigger, 1400, 'Préparation du téléchargement…');
+      }else{
+        window.setTimeout(function(){
+          if(!event.defaultPrevented){
+            startGlobalLoading('Chargement de la page…');
+            lockElementLoading(trigger);
+          }
+        }, 0);
+      }
+    }
+  }, true);
+
+  document.addEventListener('submit', function(event){
+    const form = event.target;
+    if(!form || form.hasAttribute('data-logout-confirm')) return;
+    const submitter = event.submitter || form.querySelector('button[type="submit"], input[type="submit"]');
+    startGlobalLoading('Chargement en cours…');
+    if(submitter) lockElementLoading(submitter);
+  });
+
+  if(typeof window.fetch === 'function'){
+    const nativeFetch = window.fetch.bind(window);
+    window.fetch = async function(input, init){
+      const url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+      const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+      const recentTrigger = (Date.now() - lastActionTrigger.at) <= 450 ? lastActionTrigger.el : null;
+      const isSilentNotifPoll = url.includes('/api/notifications') && method === 'GET' && !recentTrigger;
+      if(isSilentNotifPoll){
+        return nativeFetch(input, init);
+      }
+      const stopLoading = startGlobalLoading('Chargement en cours…');
+      const unlockBtn = recentTrigger ? lockElementLoading(recentTrigger) : function(){};
+      lastActionTrigger = { el: null, at: 0 };
+      try{
+        return await nativeFetch(input, init);
+      }finally{
+        unlockBtn();
+        stopLoading();
+      }
+    };
+  }
+
+  window.addEventListener('pageshow', function(){
+    activeTasks = 0;
+    syncLoadingUi();
+    document.querySelectorAll('.is-loading').forEach(function(el){
+      el.classList.remove('is-loading');
+      el.removeAttribute('aria-busy');
+      if(el.tagName === 'BUTTON' || el.tagName === 'INPUT') el.disabled = false;
+    });
+  });
+})();
 
 </script>
 

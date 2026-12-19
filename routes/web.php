@@ -2,12 +2,22 @@
 
 use Illuminate\Support\Facades\Route;
 
+/*
+|--------------------------------------------------------------------------
+| Routes Web — FiscalTrack
+|--------------------------------------------------------------------------
+| Définit les écrans publics d'authentification, les portails par rôle,
+| les actions CRUD sur les contribuables, documents, obligations et comptes.
+*/
+
+// ---- Page d'accueil publique ou redirection vers l'espace connecté ----
 Route::get('/', function () {
     return auth()->check()
         ? redirect()->route('accueil')
         : view('splash');
 })->name('welcome');
 
+// ---- Authentification & réinitialisation de mot de passe ----
 Route::get('/login', 'Auth\LoginController@showLoginForm')->name('login')->middleware('guest');
 Route::post('/login', 'Auth\LoginController@login')->middleware(['guest', 'throttle:5,1']);
 Route::post('/logout', 'Auth\LoginController@logout')->name('logout')->middleware('auth');
@@ -17,18 +27,24 @@ Route::post('/password/email', 'Auth\ForgotPasswordController@sendResetLinkEmail
 Route::get('/password/reset/{token}', 'Auth\ResetPasswordController@showResetForm')->name('password.reset')->middleware('guest');
 Route::post('/password/reset', 'Auth\ResetPasswordController@reset')->name('password.update')->middleware('guest');
 
+// ---- Gestion des contribuables, fiche détaillée, export PDF et fichiers GED ----
 Route::post('/contribuables', 'ContribuableController@store')->name('contribuables.store')->middleware(['auth', 'role:admin,comptable']);
 Route::post('/contribuables/bulk', 'ContribuableController@bulkDestroy')->name('contribuables.bulk')->middleware(['auth', 'role:admin']);
 Route::put('/contribuables/{contribuable}', 'ContribuableController@update')->name('contribuables.update')->middleware(['auth', 'role:admin,comptable']);
 Route::delete('/contribuables/{contribuable}', 'ContribuableController@destroy')->name('contribuables.destroy')->middleware(['auth', 'role:admin']);
 Route::get('/contribuables/{contribuable}/detail', 'ContribuableController@show')->name('contribuables.show')->middleware(['auth', 'role:admin,comptable,responsable_fiscal']);
+Route::get('/contribuables/{contribuable}/fiche/download', 'ContribuableController@downloadFiche')->name('contribuables.fiche.download')->middleware(['auth', 'role:admin,comptable,responsable_fiscal']);
 Route::get('/documents/{id}/fichier', 'DocumentController@fichier')->name('documents.fichier')->middleware('auth');
+
+// ---- Portail dédié au rôle Contribuable ----
 Route::get('/espace-contribuable', 'ContribuablePortalController@index')
     ->name('contribuable.portal')
     ->middleware(['auth', 'role:contribuable']);
 Route::put('/espace-contribuable/mot-de-passe', 'ProfileController@updatePassword')
     ->name('contribuable.password.update')
     ->middleware(['auth', 'role:contribuable', 'throttle:5,1']);
+
+// ---- API JSON des notifications in-app (tous rôles actifs) ----
 Route::middleware(['auth', 'role:admin,comptable,responsable_fiscal,contribuable'])->group(function () {
     Route::get('/api/notifications', 'NotificationController@listJson')->name('notifications.list');
     Route::patch('/api/notifications/{id}/read', 'NotificationController@markRead')->name('notifications.read');
@@ -125,7 +141,6 @@ Route::middleware(['auth', 'role:admin,comptable,responsable_fiscal'])->group(fu
     // ---- Documents (GED) et actions de gestion ----
     Route::middleware('role:admin,comptable')->group(function () {
         Route::get('/documents', 'DocumentController@page')->name('documents.index');
-        Route::get('/archives',  'DocumentController@archivesPage')->name('archives.index');
         Route::post('/documents', 'DocumentController@store')->name('documents.store');
         Route::post('/documents/bulk', 'DocumentController@bulk')->name('documents.bulk');
         Route::put('/documents/{id}', 'DocumentController@update')->name('documents.update');
@@ -133,19 +148,14 @@ Route::middleware(['auth', 'role:admin,comptable,responsable_fiscal'])->group(fu
         Route::patch('/documents/{id}/restore', 'DocumentController@restore')->name('documents.restore');
         Route::delete('/documents/{id}', 'DocumentController@destroy')->name('documents.destroy');
     });
-    // Route::get('/documents', function () {
-    //     return view('documents.index', [
-    //         'authUser' => fiscaltrackAuthUser(),
-    //         'initialContribuables' => \App\Contribuable::latest()->get(),
-    //     ]);
-    // })->name('documents.index');
 
-    // ---- Archives ----
-    // Route::get('/archives', function () {
-    //     return view('archives.index', [
-    //         'authUser' => fiscaltrackAuthUser(),
-    //     ]);
-    // })->name('archives.index');
+    // ---- Archives / Corbeille unifiée ----
+    Route::get('/archives', 'ArchiveController@index')->name('archives.index');
+    Route::get('/archives/items', 'ArchiveController@items')->name('archives.items');
+    Route::patch('/archives/{type}/{id}/restore', 'ArchiveController@restore')->name('archives.restore');
+    Route::post('/archives/bulk', 'ArchiveController@bulk')->name('archives.bulk');
+    Route::delete('/archives/{type}/{id}', 'ArchiveController@forceDestroy')->name('archives.destroy')->middleware('role:admin');
+    Route::post('/archives/empty', 'ArchiveController@emptyTrash')->name('archives.empty')->middleware('role:admin');
 
     // ---- Déclaration ----
     Route::get('/declarations', 'DeclarationController@page')->name('declarations.index');

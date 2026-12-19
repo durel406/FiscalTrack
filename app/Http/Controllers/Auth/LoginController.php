@@ -7,18 +7,24 @@ use App\Providers\RouteServiceProvider;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
+/**
+ * Contrôleur d'authentification des utilisateurs (connexion, contrôle de statut et déconnexion).
+ */
 class LoginController extends Controller
 {
+    /** Limite l'accès aux visiteurs non connectés, sauf pour la déconnexion. */
     public function __construct()
     {
         $this->middleware('guest')->except('logout');
     }
 
+    /** Affiche le formulaire de connexion. */
     public function showLoginForm()
     {
         return view('auth.login');
     }
 
+    /** Authentifie l'utilisateur, vérifie le statut actif et régénère la session. */
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -48,12 +54,12 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
-        if (Auth::user()->role === 'contribuable' && ! Auth::user()->contribuable_id) {
+        if (Auth::user()->role === 'contribuable' && (! Auth::user()->contribuable_id || ! Auth::user()->contribuable()->exists())) {
             Auth::logout();
 
             return back()
                 ->withInput($request->except('password'))
-                ->withErrors(['email' => 'Ce compte contribuable n’est pas encore rattaché à une fiche.']);
+                ->withErrors(['email' => 'Ce compte contribuable n’est pas rattaché à une fiche active.']);
         }
 
         return redirect()->route('accueil')->with('app_notice', [
@@ -62,6 +68,7 @@ class LoginController extends Controller
         ]);
     }
 
+    /** Ferme la session, invalide le cookie de session et régénère le jeton CSRF. */
     public function logout(Request $request)
     {
         Auth::logout();

@@ -9,13 +9,18 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 
+/**
+ * Contrôleur de validation et d'enregistrement du nouveau mot de passe réinitialisé.
+ */
 class ResetPasswordController extends Controller
 {
+    /** Réserve la réinitialisation aux visiteurs non connectés. */
     public function __construct()
     {
         $this->middleware('guest');
     }
 
+    /** Affiche le formulaire de saisie du nouveau mot de passe. */
     public function showResetForm(Request $request, $token = null)
     {
         return view('auth.passwords.reset', [
@@ -24,6 +29,7 @@ class ResetPasswordController extends Controller
         ]);
     }
 
+    /** Valide le jeton de réinitialisation et met à jour le mot de passe. */
     public function reset(Request $request)
     {
         $credentials = $request->validate([

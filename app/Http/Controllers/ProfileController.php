@@ -8,13 +8,18 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
+/**
+ * Contrôleur de gestion du profil personnel, de la photo et des préférences d'interface.
+ */
 class ProfileController extends Controller
 {
+    /** Protège toutes les actions du profil par authentification. */
     public function __construct()
     {
         $this->middleware('auth');
     }
 
+    /** Affiche la page « Mon profil ». */
     public function show()
     {
         $user = Auth::user();
@@ -24,6 +29,7 @@ class ProfileController extends Controller
         ]);
     }
 
+    /** Met à jour le nom complet et l'adresse e-mail de l'utilisateur connecté. */
     public function update(Request $request)
     {
         $user = Auth::user();
@@ -48,6 +54,7 @@ class ProfileController extends Controller
         ]);
     }
 
+    /** Remplace la photo de profil sur le disque public et supprime l'ancienne. */
     public function updatePhoto(Request $request)
     {
         $data = $request->validate([
@@ -75,6 +82,7 @@ class ProfileController extends Controller
         ]);
     }
 
+    /** Modifie le mot de passe après vérification du mot de passe actuel. */
     public function updatePassword(Request $request)
     {
         $user = Auth::user();
@@ -99,6 +107,7 @@ class ProfileController extends Controller
         ]);
     }
 
+    /** Affiche la page des paramètres d'affichage et d'alertes. */
     public function settings()
     {
         return view('settings.index', [

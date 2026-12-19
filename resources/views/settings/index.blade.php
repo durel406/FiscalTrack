@@ -107,6 +107,10 @@
 .switch input:checked + .slider:before{transform:translateX(20px);}
 body.compact-ui table td, body.compact-ui table th{padding-top:7px;padding-bottom:7px;}
 body.compact-ui .panel-head{padding-top:10px;padding-bottom:10px;}
+@media (max-width:520px){
+  .settings-row{gap:12px;}
+  #sec-settings .btn-ghost{flex:1 1 100%;justify-content:center;}
+}
 </style>
 <script>
 function prefGet(key, def){

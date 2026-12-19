@@ -9,7 +9,7 @@
     <style>
         :root{color-scheme:dark;--night:#223967;--blue:#526fb0;--purple:#74639c;--rose:#d7a0bd;--ice:#f4f6fb;--muted:#c4cde0}
         *{box-sizing:border-box}
-        body{margin:0;min-height:100vh;overflow:hidden;background:linear-gradient(145deg,#223967 0%,#344c7e 56%,#4b6094 100%);color:var(--ice);font-family:'Segoe UI',Arial,sans-serif;display:grid;place-items:center}
+        body{margin:0;min-height:100vh;min-height:100dvh;overflow-x:hidden;overflow-y:auto;padding:28px 0;background:linear-gradient(145deg,#223967 0%,#344c7e 56%,#4b6094 100%);color:var(--ice);font-family:'Segoe UI',Arial,sans-serif;display:grid;place-items:center}
         body::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 86% 16%,rgba(215,160,189,.12),transparent 30%),linear-gradient(90deg,transparent 49.9%,rgba(220,230,248,.045) 50%,transparent 50.1%),linear-gradient(0deg,transparent 49.9%,rgba(220,230,248,.04) 50%,transparent 50.1%);background-size:auto,88px 88px,88px 88px;mask-image:linear-gradient(135deg,#000,transparent 75%)}
         .frame{position:absolute;inset:22px;border:1px solid rgba(151,184,231,.1);pointer-events:none}
         .frame::before,.frame::after{content:"";position:absolute;width:52px;height:52px;border-color:rgba(215,160,189,.58);border-style:solid}
@@ -33,7 +33,7 @@
         @keyframes orbit{to{transform:rotateX(68deg) rotateZ(334deg)}}
         @keyframes float{50%{transform:translateY(-8px) rotateY(4deg)}}
         @keyframes load{to{width:100%}}
-        @media(max-width:540px){.frame{inset:12px}.stage{height:220px}.logo-wrap{width:112px;height:112px;border-radius:22px}.orbit{width:200px;height:200px}.tagline{font-size:15px}.continue{right:50%;transform:translateX(50%);bottom:-64px;white-space:nowrap}}
+        @media(max-width:540px){.frame{inset:12px}.stage{height:190px}.logo-wrap{width:104px;height:104px;border-radius:22px}.orbit{width:184px;height:184px}.tagline{font-size:15px}.continue{position:static;display:inline-block;margin-top:26px;right:auto;bottom:auto;transform:none;white-space:nowrap}}
         @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
     </style>
 </head>

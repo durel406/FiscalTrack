@@ -397,9 +397,24 @@
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
         }
+        .app-loading-bar { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 500; pointer-events: none; opacity: 0; overflow: hidden; background: rgba(116,99,156,.2); transition: opacity .15s ease; }
+        .app-loading-bar.active { opacity: 1; }
+        .app-loading-bar > span { display: block; height: 100%; width: 42%; background: linear-gradient(90deg,#7088c8,#d7a0bd,#526fb0); animation: appLoadingSlide 1.05s ease-in-out infinite; }
+        .app-loading-badge { position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 12px); z-index: 500; display: inline-flex; align-items: center; gap: 9px; padding: 9px 15px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 12.5px; font-weight: 600; box-shadow: 0 12px 26px rgba(34,57,103,.25); opacity: 0; pointer-events: none; transition: opacity .15s ease, transform .15s ease; }
+        .app-loading-badge.active { opacity: 1; transform: translate(-50%, 0); }
+        .app-loading-spinner { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.32); border-top-color: #fff; border-radius: 50%; animation: appSpin .65s linear infinite; flex: none; }
+        .is-loading { opacity: .82; cursor: wait !important; }
+        .open-link.is-loading::before { content: ''; display: inline-block; width: 12px; height: 12px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: appSpin .65s linear infinite; margin-right: 6px; vertical-align: -2px; }
+        @keyframes appSpin { to { transform: rotate(360deg); } }
+        @keyframes appLoadingSlide { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
     </style>
 </head>
 <body>
+    <div class="app-loading-bar" id="appLoadingBar" aria-hidden="true"><span></span></div>
+    <div class="app-loading-badge" id="appLoadingBadge" role="status" aria-live="polite" aria-atomic="true">
+        <span class="app-loading-spinner" aria-hidden="true"></span>
+        <span id="appLoadingBadgeText">Chargement en cours…</span>
+    </div>
     <header class="topbar">
         <div class="topbar-brand">
             <button class="menu-toggle" id="appMenuToggle" type="button" aria-controls="appSidebar" aria-expanded="true" aria-label="Fermer le menu" title="Fermer le menu">
@@ -624,12 +639,14 @@
                             <div class="application-copy"><h2>Documents (GED)</h2><p>Centralisez et retrouvez les pièces de vos dossiers.</p></div>
                             <div class="application-actions"><a class="open-link" href="{{ route('documents.index') }}">Ouvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
                         </article>
+                    @endif
 
-                        <article class="application-card" data-app-card data-category="dossiers" data-search="archives documents archivés restaurer">
+                    @if(in_array($currentUser->role, ['admin', 'comptable', 'responsable_fiscal'], true))
+                        <article class="application-card" data-app-card data-category="dossiers" data-search="archives corbeille documents contribuables obligations comptes restaurer supprimer">
                             <div class="application-icon" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></svg>
                             </div>
-                            <div class="application-copy"><h2>Archives</h2><p>Consultez et restaurez les documents archivés.</p></div>
+                            <div class="application-copy"><h2>Archives (Corbeille)</h2><p>Consultez, restaurez ou supprimez définitivement les éléments archivés.</p></div>
                             <div class="application-actions"><a class="open-link" href="{{ route('archives.index') }}">Ouvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
                         </article>
                     @endif
@@ -793,6 +810,27 @@
 
             search.addEventListener('input', updateCatalog);
             updateCatalog();
+
+            const loadingBar = document.getElementById('appLoadingBar');
+            const loadingBadge = document.getElementById('appLoadingBadge');
+            const loadingBadgeText = document.getElementById('appLoadingBadgeText');
+            window.showGlobalLoading = function (label) {
+                if (loadingBar) loadingBar.classList.add('active');
+                if (loadingBadge) loadingBadge.classList.add('active');
+                if (loadingBadgeText && label) loadingBadgeText.textContent = label;
+            };
+            document.addEventListener('click', function (event) {
+                const trigger = event.target.closest('a.open-link, a.module-link, a.header-icon');
+                if (!trigger || trigger.target === '_blank') return;
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+                trigger.classList.add('is-loading');
+                window.showGlobalLoading('Chargement de la page…');
+            });
+            window.addEventListener('pageshow', function () {
+                if (loadingBar) loadingBar.classList.remove('active');
+                if (loadingBadge) loadingBadge.classList.remove('active');
+                document.querySelectorAll('.is-loading').forEach(function (el) { el.classList.remove('is-loading'); });
+            });
         })();
     </script>
     @include('partials.app-dialog')

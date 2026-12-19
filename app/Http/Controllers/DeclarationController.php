@@ -13,16 +13,21 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * Contrôleur du suivi des obligations fiscales, du catalogue des types et des liens de vérification.
+ */
 class DeclarationController extends Controller
 {
     protected $suivi;
 
+    /** Injecte le service de suivi fiscal et impose l'authentification. */
     public function __construct(FiscalSuiviService $suivi)
     {
         $this->middleware('auth');
         $this->suivi = $suivi;
     }
 
+    /** Affiche la page principale du suivi des obligations. */
     public function page()
     {
         $data = self::donneesSuivi();
@@ -31,6 +36,7 @@ class DeclarationController extends Controller
         return view('declarations.index', $data);
     }
 
+    /** Affiche le catalogue des types d'obligations (DGI / CNPS). */
     public function typesPage()
     {
         $data = self::donneesSuivi();
@@ -39,10 +45,14 @@ class DeclarationController extends Controller
         return view('declarations.types', $data);
     }
 
+    /** Rassemble les données initiales partagées entre le tableau de bord et le module Déclaration. */
     public static function donneesSuivi()
     {
         $suivi = app(FiscalSuiviService::class);
         $obligations = Obligation::with(['contribuable', 'trackedDocType', 'documents'])
+            ->where(function ($q) {
+                $q->whereNull('contribuable_id')->orWhereHas('contribuable');
+            })
             ->orderBy('date_limite')
             ->orderBy('annee', 'desc')
             ->get();
@@ -68,13 +78,22 @@ class DeclarationController extends Controller
 
     // ================= TYPES À SUIVRE =================
 
+    /** Crée un nouveau type d'obligation dans le catalogue. */
     public function storeTrackedDocType(Request $request)
     {
         $data = $request->validate([
-            'nom'              => 'required|string|max:120|unique:tracked_doc_types,nom',
+            'nom'              => 'required|string|max:120',
             'periodicite'      => 'nullable|in:libre,mensuelle,trimestrielle,annuelle',
             'organisme_defaut' => 'nullable|string|max:40',
         ]);
+
+        $existing = TrackedDocType::withTrashed()->where('nom', $data['nom'])->first();
+        if ($existing) {
+            $message = $existing->trashed()
+                ? 'Un type d\'obligation portant ce nom se trouve dans les archives (corbeille). Restaurez-le ou supprimez-le définitivement.'
+                : 'Ce type d\'obligation existe déjà.';
+            throw ValidationException::withMessages(['nom' => [$message]]);
+        }
 
         $type = TrackedDocType::create([
             'nom'              => $data['nom'],
@@ -85,15 +104,27 @@ class DeclarationController extends Controller
         return response()->json(['trackedDocType' => $type->toFront()], 201);
     }
 
+    /** Met à jour un type d'obligation existant. */
     public function updateTrackedDocType(Request $request, $id)
     {
         $type = TrackedDocType::findOrFail($id);
 
         $data = $request->validate([
-            'nom'              => 'required|string|max:120|unique:tracked_doc_types,nom,'.$type->id,
+            'nom'              => 'required|string|max:120',
             'periodicite'      => 'nullable|in:libre,mensuelle,trimestrielle,annuelle',
             'organisme_defaut' => 'nullable|string|max:40',
         ]);
+
+        $duplicate = TrackedDocType::withTrashed()
+            ->where('nom', $data['nom'])
+            ->where('id', '<>', $type->id)
+            ->first();
+        if ($duplicate) {
+            $message = $duplicate->trashed()
+                ? 'Un type d\'obligation portant ce nom se trouve dans les archives (corbeille). Restaurez-le ou supprimez-le définitivement.'
+                : 'Ce type d\'obligation existe déjà.';
+            throw ValidationException::withMessages(['nom' => [$message]]);
+        }
 
         $type->nom = $data['nom'];
         $type->periodicite = isset($data['periodicite']) ? $data['periodicite'] : 'libre';
@@ -103,6 +134,7 @@ class DeclarationController extends Controller
         return response()->json(['trackedDocType' => $type->toFront()]);
     }
 
+    /** Supprime un type d'obligation s'il n'est rattaché à aucune obligation. */
     public function destroyTrackedDocType($id)
     {
         $type = TrackedDocType::findOrFail($id);
@@ -118,11 +150,12 @@ class DeclarationController extends Controller
         return response()->json(['success' => true]);
     }
 
+    /** Supprime plusieurs types d'obligations inutilisés en une transaction. */
     public function bulkDestroyTrackedDocTypes(Request $request)
     {
         $data = $request->validate([
             'ids' => 'required|array|min:1|max:100',
-            'ids.*' => 'required|integer|distinct|exists:tracked_doc_types,id',
+            'ids.*' => 'required|integer|distinct|exists:tracked_doc_types,id,deleted_at,NULL',
         ]);
         $ids = array_map('intval', $data['ids']);
         $types = TrackedDocType::withCount('obligations')->whereIn('id', $ids)->get();
@@ -160,6 +193,7 @@ class DeclarationController extends Controller
 
     // ================= OBLIGATIONS =================
 
+    /** Retourne la liste JSON des obligations et les KPIs de suivi. */
     public function indexObligations()
     {
         return response()->json([
@@ -168,11 +202,12 @@ class DeclarationController extends Controller
         ]);
     }
 
+    /** Crée une nouvelle obligation de suivi (avec calcul auto de la date limite si vide). */
     public function storeObligation(Request $request)
     {
         $data = $request->validate([
-            'contribuable_id'     => 'required|integer|exists:contribuables,id',
-            'tracked_doc_type_id' => 'required|integer|exists:tracked_doc_types,id',
+            'contribuable_id'     => 'required|integer|exists:contribuables,id,deleted_at,NULL',
+            'tracked_doc_type_id' => 'required|integer|exists:tracked_doc_types,id,deleted_at,NULL',
             'annee'               => 'required|integer|min:2000|max:2100',
             'periode'             => 'required|string|max:20',
             'date_limite'         => 'nullable|date',
@@ -185,6 +220,19 @@ class DeclarationController extends Controller
 
         $type = TrackedDocType::findOrFail($data['tracked_doc_type_id']);
         $periode = strtoupper(trim($data['periode']));
+
+        $existingObligation = Obligation::withTrashed()->where([
+            'contribuable_id'     => $data['contribuable_id'],
+            'tracked_doc_type_id' => $data['tracked_doc_type_id'],
+            'annee'               => $data['annee'],
+            'periode'             => $periode,
+        ])->first();
+        if ($existingObligation) {
+            $msg = $existingObligation->trashed()
+                ? 'Une obligation identique se trouve dans les archives (corbeille). Restaurez-la ou supprimez-la définitivement.'
+                : "Une obligation existe déjà pour {$periode} {$data['annee']}.";
+            return response()->json(['message' => $msg], 422);
+        }
 
         $dateLimite = isset($data['date_limite']) && $data['date_limite']
             ? $data['date_limite']
@@ -245,6 +293,7 @@ class DeclarationController extends Controller
         return response()->json($payload, 201);
     }
 
+    /** Met à jour les informations ou le statut d'une obligation existante. */
     public function updateObligation(Request $request, $id)
     {
         $obligation = Obligation::with('documents')->findOrFail($id);
@@ -290,6 +339,7 @@ class DeclarationController extends Controller
         ]);
     }
 
+    /** Supprime une obligation et resynchronise les notifications. */
     public function destroyObligation($id)
     {
         $obligation = Obligation::findOrFail($id);
@@ -299,11 +349,12 @@ class DeclarationController extends Controller
         return response()->json(['success' => true, 'kpis' => $this->suivi->kpis()]);
     }
 
+    /** Supprime en masse les obligations sélectionnées. */
     public function bulkDestroyObligations(Request $request)
     {
         $data = $request->validate([
             'ids' => 'required|array|min:1|max:100',
-            'ids.*' => 'required|integer|distinct|exists:obligations,id',
+            'ids.*' => 'required|integer|distinct|exists:obligations,id,deleted_at,NULL',
         ]);
         $ids = array_map('intval', $data['ids']);
         $obligations = Obligation::whereIn('id', $ids)->get();
@@ -379,16 +430,19 @@ class DeclarationController extends Controller
         $periodicite = $source->trackedDocType ? ($source->trackedDocType->periodicite ?: 'libre') : 'libre';
         list($annee, $periode) = $this->nextPeriod((int) $source->annee, $source->periode, $periodicite);
 
-        $exists = Obligation::where([
+        $existing = Obligation::withTrashed()->where([
             'contribuable_id'     => $source->contribuable_id,
             'tracked_doc_type_id' => $source->tracked_doc_type_id,
             'annee'               => $annee,
             'periode'             => $periode,
-        ])->exists();
+        ])->first();
 
-        if ($exists) {
+        if ($existing) {
+            $msg = $existing->trashed()
+                ? "Une obligation identique pour {$periode} {$annee} se trouve dans les archives (corbeille)."
+                : "Une obligation existe déjà pour {$periode} {$annee}.";
             return response()->json([
-                'message' => "Une obligation existe déjà pour {$periode} {$annee}.",
+                'message' => $msg,
             ], 422);
         }
 
@@ -514,6 +568,7 @@ class DeclarationController extends Controller
         ]);
     }
 
+    /** Met à jour l'organisme par défaut (DGI / CNPS / Autres) d'un contribuable. */
     public function updateOrganisme(Request $request, $id)
     {
         $data = $request->validate([
@@ -527,6 +582,7 @@ class DeclarationController extends Controller
         return response()->json(['contribuable' => $c]);
     }
 
+    /** Enregistre ou met à jour le lien de vérification des obligations d'un contribuable. */
     public function updateLienVerification(Request $request, $id)
     {
         $data = $request->validate([
@@ -540,6 +596,9 @@ class DeclarationController extends Controller
                     }
                 },
             ],
+        ], [
+            'lien_verification.url' => 'Veuillez saisir une URL valide (ex. https://www.impots.cm/...).',
+            'lien_verification.max' => 'Le lien de vérification ne doit pas dépasser 500 caractères.',
         ]);
 
         $c = Contribuable::findOrFail($id);
@@ -557,6 +616,7 @@ class DeclarationController extends Controller
         return response()->json(['contribuable' => $c]);
     }
 
+    /** Vérifie qu'une obligation dispose d'un justificatif GED avant sa clôture. */
     protected function assertStatutAllowed(Obligation $obligation, $statut)
     {
         if (in_array($statut, [Obligation::STATUT_DECLARE, Obligation::STATUT_JUSTIFICATIF], true)) {

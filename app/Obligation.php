@@ -4,9 +4,15 @@ namespace App;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * Modèle central du suivi d'une obligation fiscale ou sociale (contribuable × type × période).
+ */
 class Obligation extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = [
         'contribuable_id',
         'tracked_doc_type_id',
@@ -28,21 +34,25 @@ class Obligation extends Model
     const STATUT_DECLARE = 'declare';
     const STATUT_JUSTIFICATIF = 'justificatif_depose';
 
+    /** Contribuable concerné par l'obligation. */
     public function contribuable()
     {
         return $this->belongsTo(Contribuable::class);
     }
 
+    /** Type d'obligation issu du catalogue (TVA, IGS, CNPS, etc.). */
     public function trackedDocType()
     {
         return $this->belongsTo(TrackedDocType::class);
     }
 
+    /** Pièces justificatives GED associées à cette obligation. */
     public function documents()
     {
         return $this->hasMany(Document::class);
     }
 
+    /** Alertes d'échéance générées pour cette obligation. */
     public function notifications()
     {
         return $this->hasMany(AppNotification::class);
@@ -57,6 +67,7 @@ class Obligation extends Model
             ->exists();
     }
 
+    /** Indique si l'obligation est clôturée (déclarée ou avec justificatif). */
     public function isCloturee()
     {
         return in_array($this->statut, [self::STATUT_DECLARE, self::STATUT_JUSTIFICATIF], true);
@@ -81,6 +92,7 @@ class Obligation extends Model
         return self::STATUT_A_DECLARER;
     }
 
+    /** Nombre de jours restants avant l'échéance (négatif si dépassée). */
     public function joursAvantEcheance()
     {
         if (! $this->date_limite) {
@@ -132,6 +144,7 @@ class Obligation extends Model
         return null;
     }
 
+    /** Sérialise l'obligation et ses indicateurs calculés pour l'interface JavaScript. */
     public function toFront()
     {
         $type = $this->trackedDocType;
@@ -154,6 +167,7 @@ class Obligation extends Model
             'contribuable_niu'    => $contrib ? $contrib->niu : null,
             'contribuable_regime' => $contrib ? $contrib->regime : null,
             'contribuable_cat'    => $contrib ? $contrib->cat : null,
+            'contribuable_lien_verification' => $contrib ? $contrib->lien_verification : null,
             'tracked_doc_type_id' => $this->tracked_doc_type_id,
             'type_nom'            => $type && ! empty($type->nom) ? $type->nom : '—',
             'periodicite'         => $type ? ($type->periodicite ?: 'libre') : 'libre',
@@ -177,6 +191,7 @@ class Obligation extends Model
         ];
     }
 
+    /** Convertit le code période (T1, M01, ANNUEL...) en libellé lisible. */
     public static function periodeLabel($periode)
     {
         $p = strtoupper((string) $periode);
@@ -196,6 +211,7 @@ class Obligation extends Model
         return $periode ?: '—';
     }
 
+    /** Classe l'échéance par niveau d'urgence (ok, proche, aujourdhui, retard, sans_date). */
     public static function echeanceBucket($jours, $cloturee)
     {
         if ($cloturee) {

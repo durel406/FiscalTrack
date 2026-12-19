@@ -7,8 +7,12 @@ use App\Contribuable;
 use App\Document;
 use Illuminate\Support\Facades\Auth;
 
+/**
+ * Contrôleur du portail personnel réservé au rôle contribuable.
+ */
 class ContribuablePortalController extends Controller
 {
+    /** Charge les obligations, justificatifs actifs et alertes propres au contribuable connecté. */
     public function index()
     {
         $user = Auth::user();

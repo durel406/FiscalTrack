@@ -252,6 +252,10 @@
         .error-text { margin: 6px 0 0; color: #bf4248; font-size: 12px; line-height: 1.45; }
 
         .btn-submit {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
             width: 100%;
             min-height: 50px;
             margin-top: 5px;
@@ -266,6 +270,18 @@
             cursor: pointer;
             transition: filter .16s ease, transform .16s ease, box-shadow .16s ease;
         }
+        .btn-submit.is-loading { opacity: .88; cursor: wait; }
+        .btn-submit.is-loading::before {
+            content: '';
+            width: 15px;
+            height: 15px;
+            border: 2px solid rgba(255, 255, 255, .38);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: authSpin .65s linear infinite;
+            flex: none;
+        }
+        @keyframes authSpin { to { transform: rotate(360deg); } }
 
         .btn-submit:hover {
             filter: brightness(1.05);
@@ -297,6 +313,20 @@
             .auth-features { display: none; }
             .auth-right { padding: 36px clamp(26px, 7vw, 48px) 40px; }
             .auth-heading { margin-bottom: 27px; }
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 12px; }
+            .auth-card { border-radius: 16px; }
+            .auth-left { padding: 24px 20px; }
+            .auth-left .brand-lockup { width: 48px; height: 48px; margin-bottom: 16px; border-radius: 12px; }
+            .auth-left h1 { font-size: 26px; }
+            .auth-description { font-size: 13.5px; }
+            .auth-right { padding: 26px 20px 30px; }
+            .auth-heading { margin-bottom: 22px; }
+            .auth-heading .brand-lockup { width: 52px; height: 52px; margin-bottom: 12px; }
+            .field input { font-size: 16px; padding: 12px 13px; }
+            .btn-submit { min-height: 46px; }
         }
 
         @media (max-height: 680px) and (min-width: 861px) {
@@ -394,6 +424,24 @@
             button.setAttribute('aria-pressed', String(isVisible));
             button.setAttribute('aria-label', isVisible ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
             button.setAttribute('title', isVisible ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+        }
+
+        const loginForm = document.querySelector('.auth-right form');
+        const loginSubmitBtn = loginForm ? loginForm.querySelector('.btn-submit') : null;
+        if (loginForm && loginSubmitBtn) {
+            const defaultLabel = loginSubmitBtn.textContent;
+            loginForm.addEventListener('submit', function () {
+                loginSubmitBtn.classList.add('is-loading');
+                loginSubmitBtn.disabled = true;
+                loginSubmitBtn.setAttribute('aria-busy', 'true');
+                loginSubmitBtn.textContent = 'Connexion en cours…';
+            });
+            window.addEventListener('pageshow', function () {
+                loginSubmitBtn.classList.remove('is-loading');
+                loginSubmitBtn.disabled = false;
+                loginSubmitBtn.removeAttribute('aria-busy');
+                loginSubmitBtn.textContent = defaultLabel;
+            });
         }
     </script>
 </body>

@@ -26,7 +26,7 @@ class BulkDeleteListsTest extends TestCase
             ->assertJson(['success' => true, 'count' => 2]);
 
         foreach ($contribuables as $contribuable) {
-            $this->assertDatabaseMissing('contribuables', ['id' => $contribuable->id]);
+            $this->assertSoftDeleted('contribuables', ['id' => $contribuable->id]);
         }
     }
 
@@ -47,8 +47,8 @@ class BulkDeleteListsTest extends TestCase
         $this->postJson('/users/bulk', ['ids' => [$otherUser->id, $anotherUser->id]])
             ->assertOk()
             ->assertJson(['success' => true, 'count' => 2]);
-        $this->assertDatabaseMissing('users', ['id' => $otherUser->id]);
-        $this->assertDatabaseMissing('users', ['id' => $anotherUser->id]);
+        $this->assertSoftDeleted('users', ['id' => $otherUser->id]);
+        $this->assertSoftDeleted('users', ['id' => $anotherUser->id]);
     }
 
     public function test_staff_can_bulk_delete_obligations(): void
@@ -72,7 +72,7 @@ class BulkDeleteListsTest extends TestCase
             ->assertJson(['success' => true, 'count' => 2]);
 
         foreach ($obligations as $obligation) {
-            $this->assertDatabaseMissing('obligations', ['id' => $obligation->id]);
+            $this->assertSoftDeleted('obligations', ['id' => $obligation->id]);
         }
     }
 
@@ -101,7 +101,7 @@ class BulkDeleteListsTest extends TestCase
         $this->postJson('/tracked-doc-types/bulk', ['ids' => [$unusedType->id]])
             ->assertOk()
             ->assertJson(['success' => true, 'count' => 1]);
-        $this->assertDatabaseMissing('tracked_doc_types', ['id' => $unusedType->id]);
+        $this->assertSoftDeleted('tracked_doc_types', ['id' => $unusedType->id]);
     }
 
     public function test_admin_sees_bulk_delete_on_all_individually_deletable_lists(): void

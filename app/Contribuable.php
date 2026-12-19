@@ -3,9 +3,15 @@
 namespace App;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * Modèle représentant un contribuable suivi par le cabinet.
+ */
 class Contribuable extends Model
 {
+    use SoftDeletes;
+
     protected $hidden = ['pass'];
 
     protected $fillable = [
@@ -52,21 +58,25 @@ class Contribuable extends Model
         'lien_verification',
     ];
 
+    /** Obligations fiscales et sociales rattachées au contribuable. */
     public function obligations()
     {
         return $this->hasMany(Obligation::class);
     }
 
+    /** Documents et justificatifs GED rattachés au contribuable. */
     public function documents()
     {
         return $this->hasMany(Document::class);
     }
 
+    /** Compte utilisateur portail associé au contribuable. */
     public function user()
     {
         return $this->hasOne(User::class);
     }
 
+    /** Journal des téléchargements effectués par ce contribuable. */
     public function downloads()
     {
         return $this->hasMany(DocumentDownload::class);

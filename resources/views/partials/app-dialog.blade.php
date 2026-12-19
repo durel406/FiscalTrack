@@ -162,6 +162,9 @@
                 form.addEventListener('submit', async function (event) {
                     event.preventDefault();
                     if (await window.appConfirm('Voulez-vous vraiment vous déconnecter ?', 'Se déconnecter')) {
+                        if (typeof window.showGlobalLoading === 'function') {
+                            window.showGlobalLoading('Déconnexion en cours…');
+                        }
                         form.submit();
                     }
                 });

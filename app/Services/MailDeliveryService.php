@@ -12,8 +12,12 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
+/**
+ * Service d'envoi, de journalisation et de reprise des e-mails transactionnels.
+ */
 class MailDeliveryService
 {
+    /** Relance l'envoi d'un e-mail précédemment échoué ou en attente. */
     public function retry(EmailDelivery $delivery)
     {
         $user = $delivery->user;
@@ -91,6 +95,7 @@ class MailDeliveryService
         return null;
     }
 
+    /** Envoie un e-mail via Laravel Mail et trace la tentative dans `email_deliveries`. */
     public function send(User $user, $type, $title, $message, $url, $eventKey, array $references = [])
     {
         $delivery = EmailDelivery::firstOrNew(['event_key' => $eventKey]);
@@ -136,6 +141,7 @@ class MailDeliveryService
         return true;
     }
 
+    /** Crée une notification in-app et envoie un e-mail lorsqu'un justificatif est disponible. */
     public function notifyDocumentAvailable(Document $document)
     {
         $contribuable = $document->contribuable;
@@ -169,6 +175,7 @@ class MailDeliveryService
         );
     }
 
+    /** Envoie au contribuable ses identifiants de connexion lors de la création ou mise à jour du compte. */
     public function notifyTaxpayerAccountCreated(User $user, ?string $temporaryPassword = null)
     {
         $emailHash = sha1(strtolower(trim((string) $user->email)));
@@ -190,6 +197,7 @@ class MailDeliveryService
         );
     }
 
+    /** Enregistre une alerte et prévient l'administration lorsqu'un contribuable télécharge une pièce. */
     public function notifyDocumentDownloaded(Document $document, $downloadId)
     {
         $contribuable = $document->contribuable;
@@ -227,6 +235,7 @@ class MailDeliveryService
         }
     }
 
+    /** Envoie un e-mail de rappel d'échéance (proche, du jour ou en retard) au contribuable. */
     public function sendObligationReminder(User $user, Obligation $obligation, $type, $title, $message)
     {
         return $this->send(

@@ -343,9 +343,24 @@
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
         }
+        .app-loading-bar { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 500; pointer-events: none; opacity: 0; overflow: hidden; background: rgba(116,99,156,.2); transition: opacity .15s ease; }
+        .app-loading-bar.active { opacity: 1; }
+        .app-loading-bar > span { display: block; height: 100%; width: 42%; background: linear-gradient(90deg,#7088c8,#d7a0bd,#526fb0); animation: appLoadingSlide 1.05s ease-in-out infinite; }
+        .app-loading-badge { position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 12px); z-index: 500; display: inline-flex; align-items: center; gap: 9px; padding: 9px 15px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 12.5px; font-weight: 600; box-shadow: 0 12px 26px rgba(34,57,103,.25); opacity: 0; pointer-events: none; transition: opacity .15s ease, transform .15s ease; }
+        .app-loading-badge.active { opacity: 1; transform: translate(-50%, 0); }
+        .app-loading-spinner { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.32); border-top-color: #fff; border-radius: 50%; animation: appSpin .65s linear infinite; flex: none; }
+        .is-loading { opacity: .84; cursor: wait !important; }
+        .button.is-loading::before, .action-link.is-loading::before { content: ''; display: inline-block; width: 13px; height: 13px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: appSpin .65s linear infinite; margin-right: 7px; vertical-align: -2px; }
+        @keyframes appSpin { to { transform: rotate(360deg); } }
+        @keyframes appLoadingSlide { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
     </style>
 </head>
 <body>
+<div class="app-loading-bar" id="appLoadingBar" aria-hidden="true"><span></span></div>
+<div class="app-loading-badge" id="appLoadingBadge" role="status" aria-live="polite" aria-atomic="true">
+    <span class="app-loading-spinner" aria-hidden="true"></span>
+    <span id="appLoadingBadgeText">Chargement en cours…</span>
+</div>
 <header class="site-header">
     <a class="brand" href="{{ route('accueil') }}">
         <span class="brand-logo"><img src="{{ asset('images/fiscaltrack-logo.png') }}" alt=""></span>
@@ -588,6 +603,46 @@ document.getElementById('taxpayer-password-form').addEventListener('submit', asy
     submitButton.textContent = 'Mettre à jour mon mot de passe';
     if (response.ok) form.reset();
 });
+
+(function () {
+    const bar = document.getElementById('appLoadingBar');
+    const badge = document.getElementById('appLoadingBadge');
+    const badgeText = document.getElementById('appLoadingBadgeText');
+    let count = 0;
+    function sync(label) {
+        const active = count > 0;
+        if (bar) bar.classList.toggle('active', active);
+        if (badge) badge.classList.toggle('active', active);
+        if (active && badgeText && label) badgeText.textContent = label;
+    }
+    window.showGlobalLoading = function (label) { count = Math.max(count, 1); sync(label || 'Chargement en cours…'); };
+    if (typeof window.fetch === 'function') {
+        const nativeFetch = window.fetch.bind(window);
+        window.fetch = async function (input, init) {
+            count++;
+            sync('Mise à jour en cours…');
+            try { return await nativeFetch(input, init); }
+            finally { count = Math.max(0, count - 1); sync(); }
+        };
+    }
+    document.addEventListener('click', function (event) {
+        const link = event.target.closest('a.action-link, a.quick-card, a.brand');
+        if (!link || link.target === '_blank') return;
+        const href = link.getAttribute('href') || '';
+        if (!href || href.startsWith('#')) return;
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        link.classList.add('is-loading');
+        window.showGlobalLoading(link.hasAttribute('download') ? 'Préparation du téléchargement…' : 'Chargement en cours…');
+        if (link.hasAttribute('download')) {
+            window.setTimeout(function () { count = 0; sync(); link.classList.remove('is-loading'); }, 1400);
+        }
+    });
+    window.addEventListener('pageshow', function () {
+        count = 0;
+        sync();
+        document.querySelectorAll('.is-loading').forEach(function (el) { el.classList.remove('is-loading'); });
+    });
+})();
 </script>
 @include('partials.app-dialog')
 </body>

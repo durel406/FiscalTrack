@@ -17,7 +17,11 @@ class FiscalSuiviService
     public function kpis($obligations = null)
     {
         if ($obligations === null) {
-            $obligations = Obligation::with(['documents'])->get();
+            $obligations = Obligation::with(['documents'])
+                ->where(function ($q) {
+                    $q->whereNull('contribuable_id')->orWhereHas('contribuable');
+                })
+                ->get();
         }
 
         $enAttente = 0;
@@ -72,8 +76,15 @@ class FiscalSuiviService
             'obligations_aujourdhui' => $aujourdhui,
             'obligations_cloturees'  => $cloturees,
             'avec_justificatif'      => $avecPiece,
-            'documents_ged'          => Document::actifs()->count(),
-            'documents_total'        => Document::count(),
+            'documents_ged'          => Document::actifs()
+                ->where(function ($q) {
+                    $q->whereNull('contribuable_id')->orWhereHas('contribuable');
+                })
+                ->count(),
+            'documents_total'        => Document::where(function ($q) {
+                    $q->whereNull('contribuable_id')->orWhereHas('contribuable');
+                })
+                ->count(),
             'notifications_non_lues' => AppNotification::unread()->count(),
         ];
     }
@@ -88,6 +99,9 @@ class FiscalSuiviService
         $created = 0;
 
         $obligations = Obligation::with(['contribuable.user', 'trackedDocType'])
+            ->where(function ($q) {
+                $q->whereNull('contribuable_id')->orWhereHas('contribuable');
+            })
             ->whereNotNull('date_limite')
             ->whereNotIn('statut', [Obligation::STATUT_DECLARE, Obligation::STATUT_JUSTIFICATIF])
             ->get();
@@ -197,9 +211,13 @@ class FiscalSuiviService
         return $created;
     }
 
+    /** Liste toutes les obligations formatées pour l'interface JavaScript. */
     public function listObligationsForFront()
     {
         return Obligation::with(['contribuable', 'trackedDocType', 'documents'])
+            ->where(function ($q) {
+                $q->whereNull('contribuable_id')->orWhereHas('contribuable');
+            })
             ->orderBy('date_limite')
             ->orderBy('annee', 'desc')
             ->get()
@@ -209,10 +227,19 @@ class FiscalSuiviService
             ->values();
     }
 
+    /** Liste les notifications visibles par l'utilisateur connecté, triées par urgence. */
     public function listNotificationsForFront()
     {
         $user = auth()->user();
-        $query = AppNotification::with('obligation');
+        $query = AppNotification::with('obligation')
+            ->where(function ($q) {
+                $q->whereNull('contribuable_id')->orWhereHas('contribuable');
+            })
+            ->where(function ($q) {
+                $q->whereNull('obligation_id')->orWhereHas('obligation', function ($oq) {
+                    $oq->whereNull('contribuable_id')->orWhereHas('contribuable');
+                });
+            });
         if ($user && $user->role === 'contribuable') {
             $query->where('user_id', $user->id);
         } elseif ($user) {

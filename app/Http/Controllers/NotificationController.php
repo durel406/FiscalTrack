@@ -7,16 +7,21 @@ use App\Services\FiscalSuiviService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 
+/**
+ * Contrôleur des notifications in-app d'échéances et d'activité.
+ */
 class NotificationController extends Controller
 {
     protected $suivi;
 
+    /** Injecte le service de suivi fiscal. */
     public function __construct(FiscalSuiviService $suivi)
     {
         $this->middleware('auth');
         $this->suivi = $suivi;
     }
 
+    /** Affiche la page des notifications. */
     public function index()
     {
         $data = DeclarationController::donneesSuivi();
@@ -24,6 +29,7 @@ class NotificationController extends Controller
         return view('notifications.index', $data);
     }
 
+    /** Retourne les notifications accessibles en JSON. */
     public function listJson()
     {
         return response()->json([
@@ -31,6 +37,7 @@ class NotificationController extends Controller
         ]);
     }
 
+    /** Marque une notification spécifique comme lue. */
     public function markRead($id)
     {
         $n = $this->accessibleNotifications()->findOrFail($id);
@@ -40,6 +47,7 @@ class NotificationController extends Controller
         return response()->json(['notification' => $n->toFront()]);
     }
 
+    /** Marque toutes les notifications accessibles comme lues. */
     public function markAllRead()
     {
         $this->accessibleNotifications()->unread()->update(['read_at' => now()]);
@@ -49,6 +57,7 @@ class NotificationController extends Controller
         ]);
     }
 
+    /** Restreint la requête aux notifications appartenant à l'utilisateur courant. */
     private function accessibleNotifications()
     {
         $user = Auth::user();

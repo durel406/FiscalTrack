@@ -18,7 +18,7 @@
         <div><h3>Identité</h3><div class="sub">Visible par l'équipe du cabinet selon vos droits.</div></div>
       </div>
       <div style="padding:16px 18px 20px;">
-        <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;">
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px;">
           <div class="avatar profile-avatar" style="width:52px;height:52px;font-size:16px;overflow:hidden;position:relative;" id="profileAvatar">
             <img id="profileAvatarPhoto" src="{{ $profile['photo_url'] ?? '' }}" alt="" style="{{ empty($profile['photo_url']) ? 'display:none;' : '' }}width:100%;height:100%;object-fit:cover;">
             <span id="profileAvatarInitials" style="{{ empty($profile['photo_url']) ? '' : 'display:none;' }}">{{ strtoupper(\Illuminate\Support\Str::substr($profile['name'], 0, 2)) }}</span>
@@ -36,7 +36,7 @@
           <div class="field"><label>Rôle</label><input value="{{ $profile['role_label'] }}" disabled></div>
           <div class="field"><label>Membre depuis</label><input value="{{ $profile['created_at'] }}" disabled></div>
         </div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+        <div style="display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:8px;">
           <button class="btn btn-primary" type="button" onclick="saveProfile()">Enregistrer</button>
         </div>
         <p id="profileMsg" style="display:none;margin:12px 0 0;font-size:12.5px;"></p>
@@ -51,7 +51,7 @@
         <div class="field"><label>Mot de passe actuel</label><input id="f-profile-current" type="password" autocomplete="current-password"></div>
         <div class="field"><label>Nouveau mot de passe</label><input id="f-profile-password" type="password" autocomplete="new-password" minlength="8" placeholder="8 caractères minimum"></div>
         <div class="field"><label>Confirmer le nouveau mot de passe</label><input id="f-profile-password-confirm" type="password" autocomplete="new-password"></div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+        <div style="display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:8px;">
           <button class="btn btn-primary" type="button" onclick="saveProfilePassword()">Modifier le mot de passe</button>
         </div>
         <p id="profilePassMsg" style="display:none;margin:12px 0 0;font-size:12.5px;"></p>

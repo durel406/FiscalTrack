@@ -7,18 +7,24 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 
+/**
+ * Contrôleur d'envoi des liens de réinitialisation de mot de passe par e-mail.
+ */
 class ForgotPasswordController extends Controller
 {
+    /** Réserve le formulaire aux utilisateurs non connectés. */
     public function __construct()
     {
         $this->middleware('guest');
     }
 
+    /** Affiche le formulaire de demande de réinitialisation. */
     public function showLinkRequestForm()
     {
         return view('auth.passwords.email');
     }
 
+    /** Envoie le lien de réinitialisation sans révéler l'existence de l'e-mail. */
     public function sendResetLinkEmail(Request $request)
     {
         $request->validate(['email' => ['required', 'email']]);

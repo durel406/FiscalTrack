@@ -7,8 +7,12 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * Contrôleur d'activation initiale d'un compte contribuable via son NIU.
+ */
 class ContribuableActivationController extends Controller
 {
+    /** Affiche le formulaire d'activation si un changement de mot de passe est requis. */
     public function show()
     {
         if (! Auth::user()->must_change_password) {
@@ -18,6 +22,7 @@ class ContribuableActivationController extends Controller
         return view('contribuables.activation');
     }
 
+    /** Vérifie le NIU du contribuable et enregistre le mot de passe personnel. */
     public function update(Request $request)
     {
         $data = $request->validate([
