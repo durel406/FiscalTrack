@@ -1,17 +1,3 @@
-@php
-    $layoutSectionPermissions = [
-        'dashboard' => ['admin', 'comptable', 'fiscal'],
-        'contribuables' => ['admin', 'comptable'],
-        'documents' => ['admin', 'comptable'],
-        'archives' => ['admin', 'comptable', 'fiscal'],
-        'declarations' => ['admin', 'comptable', 'fiscal'],
-        'declarationTypes' => ['admin', 'comptable', 'fiscal'],
-        'notifications' => ['admin', 'comptable', 'fiscal'],
-        'comptes' => ['admin'],
-        'profile' => ['admin', 'comptable', 'fiscal'],
-        'settings' => ['admin', 'comptable', 'fiscal'],
-    ];
-@endphp
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -19,91 +5,75 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FiscalTrack — @yield('title', 'Tableau de bord')</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
-<script src="{{ asset('vendor/xlsx/xlsx.full.min.js') }}"></script>
+  <link rel="icon" type="image/png" href="{{ asset('images/fiscaltrack-logo.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="{{ asset('vendor/xlsx/xlsx-lite.js') }}"></script>
 <style>
 /* ============ TOKENS ============ */
 :root{
-  --navy-900:#223967;
-  --navy-800:#344c7e;
-  --indigo-600:#4b6094;
-  --blue-600:#526fb0;
-  --blue-500:#7088c8;
-  --blue-400:#a0b0da;
-  --ice-200:#e0e3f2;
-  --ice-100:#f0eff7;
-  --rose-400:#d7a0bd;
-  --topbar-bg:#74639c;
-  --sidebar-bg:#f6f7f9;
-  --sidebar-text:#29364d;
-  --sidebar-muted:#69758a;
-  --sidebar-line:#e2e5eb;
-  --sidebar-hover:#eceff4;
-  --sidebar-active:#d8eaf7;
-  --sidebar-active-text:#223967;
-  --bg:#f4f4f9;
-  --bg-subtle:#faf9fc;
+  --navy-900:#1595df;
+  --navy-800:#0f6fb7;
+  --indigo-600:#1595df;
+  --blue-600:#1595df;
+  --blue-500:#1c8fe6;
+  --blue-400:#7fc8f8;
+  --ice-200:#dff0ff;
+  --ice-100:#edf7ff;
+  --bg:#f5f5f5;
+  --bg-subtle:#f9fbff;
   --surface:#ffffff;
-  --kpi-surface:rgba(255,255,255,.76);
-  --line:#e4e5ef;
-  --text-900:#202d45;
-  --text-600:#596780;
-  --text-400:#8792a8;
+  --line:#dfeaf5;
+  --text-900:#1e2d3d;
+  --text-600:#52657a;
+  --text-400:#7d8ea2;
   --amber:#d78a2c;
   --amber-bg:#fff3e3;
   --green:#2d8b68;
   --green-bg:#ebf7f2;
   --red:#d65552;
   --red-bg:#fdeceb;
-  --table-header-bg:#f1eff7;
-  --table-header-border:#e1ddec;
-  --table-header-text:#405274;
-  --title-navy:#223967;
+  --table-header-bg:#edf5ff;
+  --table-header-border:#cfe5ff;
+  --table-header-text:#214b7a;
+  --title-navy:#0f6fb7;
   --dossier-orange:#d78a2c;
   --dossier-orange-dark:#b8761e;
-  --radius:8px;
-  --shadow-sm:0 1px 2px rgba(38,60,109,.05);
-  --shadow-md:0 16px 28px rgba(38,60,109,.11);
+  --radius:12px;
+  --shadow-sm:0 1px 2px rgba(21,149,223,.04);
+  --shadow-md:0 16px 28px rgba(15,111,183,.12);
 }
 /* ============ MODE SOMBRE ============
    Bascule via .dark sur <body> (voir bouton lune/soleil de l'appbar).
    Comme la plupart des composants utilisent déjà var(--bg), var(--surface),
    var(--line), var(--text-...), les redéfinir ici assombrit toute l'application. */
 body.dark{
-  --navy-900:#172442;
-  --navy-800:#22345a;
-  --indigo-600:#364d7d;
-  --blue-600:#8da5e0;
-  --blue-500:#7792d1;
-  --blue-400:#526b9f;
-  --ice-200:#394768;
-  --ice-100:#293550;
-  --rose-400:#c18aaa;
-  --topbar-bg:#594a78;
-  --sidebar-bg:#20283a;
-  --sidebar-text:#e5e9f2;
-  --sidebar-muted:#a8b2c7;
-  --sidebar-line:#36415a;
-  --sidebar-hover:#2a3449;
-  --sidebar-active:#303d59;
-  --sidebar-active-text:#f0f2f8;
-  --bg:#171c2b;
-  --bg-subtle:#1d2436;
-  --surface:#222a3e;
-  --kpi-surface:rgba(34,42,62,.86);
-  --line:#36415a;
-  --text-900:#edf0f8;
-  --text-600:#b4bfd6;
-  --text-400:#8793ad;
+  --navy-900:#13251e;
+  --navy-800:#1d382c;
+  --indigo-600:#1E67C7;
+  --blue-600:#78B2FA;
+  --blue-500:#5599EF;
+  --blue-400:#376FAE;
+  --ice-200:#425B77;
+  --ice-100:#26394F;
+  --bg:#171f1a;
+  --bg-subtle:#1d2821;
+  --surface:#222e26;
+  --line:#36443a;
+  --text-900:#edf1eb;
+  --text-600:#b3beb5;
+  --text-400:#87958b;
   --amber:#e0a174;
-  --amber-bg:#3b2b27;
+  --amber-bg:#3b2b22;
   --green:#83c29b;
-  --green-bg:#26392f;
+  --green-bg:#26392d;
   --red:#e17c70;
-  --red-bg:#3b282b;
-  --table-header-bg:#29344b;
-  --table-header-border:#3b4965;
-  --table-header-text:#c7d2ea;
-  --title-navy:#aebde0;
+  --red-bg:#3b2826;
+  --table-header-bg:#263748;
+  --table-header-border:#3A536D;
+  --table-header-text:#C4D9F2;
+  --title-navy:#234b3c;
   --dossier-orange:#c47a53;
   --dossier-orange-dark:#a85f3b;
   --shadow-sm:0 1px 2px rgba(0,0,0,.2);
@@ -129,13 +99,13 @@ body{transition:background-color .2s ease, color .2s ease;}
 *{box-sizing:border-box;margin:0;padding:0;}
 html,body{height:100%;}
 body{
-  font-family:'Segoe UI',Arial,sans-serif;
+   font-family:'Poppins', sans-serif;
   background:var(--bg);
   color:var(--text-900);
   -webkit-font-smoothing:antialiased;
   overflow:hidden;
 }
-h1,h2,h3,.display{font-family:'Segoe UI',Arial,sans-serif;}
+h1,h2,h3,.display{font-family:'Poppins',sans-serif;}
 .num{font-family:Consolas,'Courier New',monospace;}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
 input,select{font-family:inherit;}
@@ -145,22 +115,30 @@ input,select{font-family:inherit;}
 ::-webkit-scrollbar-track{background:transparent;}
 
 /* ============ SHELL ============ */
-.shell{display:grid;grid-template-columns:248px minmax(0,1fr);grid-template-rows:54px 58px minmax(0,1fr);height:100vh;height:100dvh;transition:grid-template-columns .22s ease;}
-.sidebar-backdrop{display:none;}
+.shell{display:grid;grid-template-columns:248px 1fr;grid-template-rows:66px 1fr;height:100vh;}
 
 /* ============ SIDEBAR ============ */
 .sidebar{
-  grid-row:3;
-  min-width:0;
-  background:var(--sidebar-bg);
-  color:var(--sidebar-text);
-  border-right:1px solid var(--sidebar-line);
+  grid-row:1 / 3;
+  background:var(--navy-900);
+  color:#fff;
   display:flex;flex-direction:column;
   padding:16px 12px;
   position:relative;
   z-index:20;
   transition:transform .25s ease;
   overflow:hidden;
+}
+.sidebar > img{
+  display:block;
+  width:118px;
+  max-width:70%;
+  height:auto;
+  margin:0 auto 12px;
+  object-fit:contain;
+  padding:4px 8px;
+  background:#fff;
+  border-radius:3px;
 }
 .sidebar-nav-scroll{
   flex:1;
@@ -171,36 +149,20 @@ input,select{font-family:inherit;}
   margin-right:-2px;
 }
 .sidebar-nav-scroll::-webkit-scrollbar{width:4px;}
-.sidebar-nav-scroll::-webkit-scrollbar-thumb{background:rgba(105,117,138,.35);border-radius:4px;}
-.appbar-global-search{position:relative;z-index:40;display:flex;width:100%;min-width:150px;max-width:440px;justify-self:center;margin:0;}
-.appbar-search-control{display:flex;align-items:center;gap:8px;width:100%;padding:0 12px;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:0 1px 3px rgba(27,35,56,.06);}
-.appbar-search-control>svg{width:15px;height:15px;flex:none;color:var(--text-400);}
-.appbar-search-control input{width:100%;min-width:0;height:36px;border:0;outline:0;background:transparent;color:var(--text-900);font-size:12px;}
-.appbar-search-control input::placeholder{color:var(--text-400);}
-.appbar-search-control input::-webkit-search-cancel-button{-webkit-appearance:none;}
-.appbar-search-clear{display:flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;color:var(--text-400);}
-.appbar-search-clear[hidden]{display:none;}
-.appbar-search-clear svg{width:14px;height:14px;}
-.appbar-search-results{position:absolute;top:calc(100% + 5px);left:0;right:0;max-height:min(50vh,360px);overflow-y:auto;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow-md);}
-.appbar-search-results[hidden]{display:none;}
-.appbar-search-result{display:flex;flex-direction:column;gap:3px;width:100%;padding:9px 10px;border-radius:3px;text-align:left;color:var(--text-900);}
-.appbar-search-result:hover,.appbar-search-result:focus{background:var(--ice-100);outline:none;}
-.appbar-search-result strong{font-size:12px;font-weight:600;line-height:1.35;}
-.appbar-search-result span{font-size:10.5px;color:var(--text-600);line-height:1.35;}
-.appbar-search-empty{padding:10px;font-size:11.5px;color:var(--text-600);}
+.sidebar-nav-scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:4px;}
 /* .brand{display:flex;align-items:center;gap:10px;padding:0 8px 22px 8px;}
 .brand-mark{width:34px;height:34px;position:relative;flex:none;}
 .brand-mark svg{width:100%;height:100%;display:block;}
-.brand-word{font-family:'Segoe UI',Arial,sans-serif;font-weight:700;font-size:17px;line-height:1;}
+.brand-word{font-family:'Poppins',sans-serif;font-weight:700;font-size:17px;line-height:1;}
 .brand-word span{font-weight:400;color:var(--ice-200);} */
 .role-pill{display:none;}
 
 .nav-group{margin-bottom:4px;}
-.nav-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--sidebar-muted);padding:14px 12px 6px;}
+.nav-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:rgba(255,255,255,.4);padding:14px 12px 6px;}
 .nav-item{
   display:flex;align-items:center;gap:11px;
   padding:10px 12px;margin:2px 0;border-radius:4px;
-  font-size:13.5px;font-weight:500;color:var(--sidebar-text);
+  font-size:13.5px;font-weight:500;color:rgba(255,255,255,.8);
   position:relative;transition:background .15s;
   text-decoration:none;cursor:pointer;
 }
@@ -209,96 +171,78 @@ input,select{font-family:inherit;}
   margin-left:auto;background:var(--blue-500);color:#fff;font-size:10.5px;font-weight:700;
   min-width:18px;height:18px;border-radius:20px;display:flex;align-items:center;justify-content:center;padding:0 5px;
 }
-.nav-item:hover{background:var(--sidebar-hover);color:var(--sidebar-active-text);}
-.nav-item.active{background:var(--sidebar-active);color:var(--sidebar-active-text);}
+.nav-item:hover{background:rgba(255,255,255,.07);color:#fff;}
+.nav-item.active{background:rgba(255,255,255,.1);color:#fff;}
 .nav-item.active::before{
   content:'';position:absolute;left:-14px;top:8px;bottom:8px;width:3px;border-radius:3px;
-  background:var(--topbar-bg);
+  background:var(--blue-500);
 }
 .nav-item.hidden{display:none;}
 .nav-sub.hidden{display:none;}
 .nav-item.nav-parent{cursor:pointer;opacity:.95;font-weight:600;}
-.nav-item.nav-parent:hover{background:var(--sidebar-hover);color:var(--sidebar-active-text);}
+.nav-item.nav-parent:hover{background:rgba(255,255,255,.07);color:#fff;}
 .nav-item.nav-parent.active::before{display:none;}
 .nav-parent .nav-parent-chevron{margin-left:auto;width:14px;height:14px;transition:transform .2s ease;}
 .nav-parent.open .nav-parent-chevron{transform:rotate(180deg);}
-.nav-sub{display:none;flex-direction:column;gap:1px;margin:0 0 6px 8px;padding-left:10px;border-left:1px solid var(--sidebar-line);}
+.nav-sub{display:none;flex-direction:column;gap:1px;margin:0 0 6px 8px;padding-left:10px;border-left:1px solid rgba(255,255,255,.12);}
 .nav-sub.open{display:flex;}
-.nav-item.nav-sub-item{padding:8px 10px;font-size:12.5px;color:var(--sidebar-muted);}
+.nav-item.nav-sub-item{padding:8px 10px;font-size:12.5px;color:rgba(255,255,255,.72);}
 .nav-item.nav-sub-item svg{width:15px;height:15px;}
 
-.sidebar-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--sidebar-line);}
-.sidebar-profile{display:flex;align-items:center;gap:10px;padding:10px 8px;color:var(--sidebar-text);text-decoration:none;border-radius:4px;}
-.sidebar-profile:hover{background:var(--sidebar-hover);}
-.sidebar-profile-copy{display:flex;flex-direction:column;min-width:0;gap:3px;}
-.sidebar-profile-copy strong,.sidebar-profile-copy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.sidebar-profile-copy strong{font-size:12.5px;}
-.sidebar-profile-copy span{font-size:11px;color:var(--sidebar-muted);}
-.sidebar-logout{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;color:var(--sidebar-muted);font-size:12px;text-align:left;border-radius:4px;}
-.sidebar-logout:hover{background:var(--sidebar-hover);color:var(--sidebar-active-text);}
+.sidebar-foot{margin-top:auto;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);}
+.sidebar-profile{display:flex;flex-direction:column;gap:9px;padding:10px 8px 2px;}
+.sidebar-profile-top{display:flex;align-items:center;gap:10px;min-width:0;}
+.sidebar-profile-photo{position:relative;width:44px;height:44px;flex:none;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:13px;font-weight:700;}
+.sidebar-profile-photo img{width:100%;height:100%;object-fit:cover;}
+.sidebar-profile-copy{display:flex;flex-direction:column;min-width:0;line-height:1.3;}
+.sidebar-profile-copy a{color:#fff;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:600;}
+.sidebar-profile-copy span{color:rgba(255,255,255,.65);font-size:11px;}
+.sidebar-profile-change{align-self:flex-start;padding:3px 0;color:rgba(255,255,255,.72);font-size:11px;text-decoration:underline;text-underline-offset:2px;}
+.sidebar-profile-change:hover{color:#fff;}
+.sidebar-logout{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:7px 10px;border:1px solid rgba(255,255,255,.22);border-radius:4px;color:#fff;font-size:12px;font-weight:600;}
+.sidebar-logout:hover{background:rgba(255,255,255,.1);}
 .sidebar-logout svg{width:15px;height:15px;}
-.nav-item:focus-visible,.sidebar-profile:focus-visible,.sidebar-logout:focus-visible{outline:2px solid var(--blue-600);outline-offset:2px;}
+.profile-photo-input{display:none;}
 
 /* ============ APPBAR ============ */
 .appbar{
-  grid-column:1 / -1;grid-row:1;
-  background:var(--topbar-bg);border-bottom:1px solid rgba(0,0,0,.08);color:#fff;
+  grid-column:2;grid-row:1;
+  background:var(--surface);border-bottom:1px solid var(--line);
   display:flex;align-items:center;gap:16px;
   padding:0 24px;position:relative;z-index:15;
+   font-family:'Poppins', sans-serif;
 }
-.appbar-brand{display:flex;align-items:center;gap:9px;min-width:0;color:#fff;text-decoration:none;}
-.appbar-brand:hover{color:#fff;}
-.appbar-brand-logo{display:block;width:32px;height:32px;flex:none;object-fit:contain;background:#fff;border:1px solid rgba(255,255,255,.7);border-radius:8px;}
-.appbar-brand-name{font-size:13px;font-weight:700;white-space:nowrap;}
-.appbar-brand-separator{height:22px;margin:0 2px;border-left:1px solid rgba(255,255,255,.34);}
-.appbar-brand-context{color:rgba(255,255,255,.82);font-size:11.5px;white-space:nowrap;}
-.menu-toggle{display:flex;width:34px;height:34px;flex:none;border-radius:4px;align-items:center;justify-content:center;color:rgba(255,255,255,.9);}
-.menu-toggle:hover{background:rgba(255,255,255,.12);}
-.menu-toggle svg{width:18px;height:18px;}
+.menu-toggle{display:none;width:34px;height:34px;border-radius:4px;align-items:center;justify-content:center;color:var(--text-600);}
+.menu-toggle:hover{background:var(--bg);}
+.mobile-nav-backdrop{display:none;}
 .appbar-title{display:flex;flex-direction:column;gap:1px;}
-.appbar-title h1{font-size:16px;font-weight:700;}
-.appbar-title .crumb{font-size:11px;color:var(--text-400);}
-.app-toolbar{
-  grid-column:1 / -1;grid-row:2;
-  display:grid;grid-template-columns:minmax(180px,1fr) minmax(250px,440px) minmax(180px,1fr);
-  align-items:center;gap:18px;min-height:58px;padding:8px 22px;
-  background:var(--surface);border-bottom:1px solid var(--line);position:relative;z-index:10;
-}
-.app-toolbar .appbar-title{min-width:0;}
-.app-toolbar .appbar-title h1{overflow:hidden;color:var(--text-900);text-overflow:ellipsis;white-space:nowrap;}
-.app-toolbar .appbar-global-search{grid-column:2;}
-.app-toolbar .appbar-search-control{min-height:38px;}
+.appbar-title h1{font-size:16.5px;font-weight:700;}
+.appbar-title .crumb{font-size:11.5px;color:var(--text-400);}
 .icon-btn{
   width:38px;height:38px;border-radius:4px;display:flex;align-items:center;justify-content:center;
-  color:rgba(255,255,255,.92);position:relative;flex:none;
+  color:var(--text-600);position:relative;flex:none;
 }
-.icon-btn:hover{background:rgba(255,255,255,.12);}
+.icon-btn:hover{background:var(--bg);}
 .icon-btn svg{width:19px;height:19px;}
-.menu-toggle:focus-visible,.icon-btn:focus-visible,.user-chip:focus-visible{outline:2px solid #fff;outline-offset:2px;}
-.appbar-search-control:focus-within{outline:2px solid rgba(94,71,190,.35);outline-offset:2px;}
-@media (min-width:761px){
-  .shell.sidebar-collapsed{grid-template-columns:0 minmax(0,1fr);}
-  .shell.sidebar-collapsed .sidebar{visibility:hidden;padding:0;border-right:0;pointer-events:none;}
-}
 .language-select{
-  height:34px;padding:0 9px;border:1px solid rgba(255,255,255,.35);border-radius:4px;
-  background:rgba(255,255,255,.1);color:#fff;font-size:11.5px;font-weight:600;
+  height:34px;padding:0 9px;border:1px solid var(--line);border-radius:4px;
+  background:var(--surface);color:var(--text-600);font-size:11.5px;font-weight:600;
   cursor:pointer;outline:none;
 }
-.language-select:hover,.language-select:focus{border-color:#fff;color:#fff;}
-.language-select option{color:var(--text-900);background:var(--surface);}
-.dot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--red);border:2px solid var(--topbar-bg);display:none;}
+.language-select:hover,.language-select:focus{border-color:var(--blue-400);color:var(--text-900);}
+.dot{display:none;position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--red);border:2px solid #fff;}
 .user-chip{display:flex;align-items:center;gap:9px;padding:6px 10px 6px 6px;border-radius:11px;}
-.user-chip:hover{background:rgba(255,255,255,.12);}
+.user-chip:hover{background:var(--bg);}
 .avatar{
   width:32px;height:32px;border-radius:4px;flex:none;
   background:var(--navy-800);
-  color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12.5px;overflow:hidden;position:relative;
+  color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12.5px;
 }
 .avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit;}
+.user-chip .avatar{border-radius:50%;overflow:hidden;}
 .user-chip .who{text-align:left;line-height:1.25;}
 .user-chip .who .name{font-size:12.5px;font-weight:600;}
-.user-chip .who .role{font-size:10.5px;color:rgba(255,255,255,.72);}
+.user-chip .who .role{font-size:10.5px;color:var(--text-400);}
 
 /* dropdowns */
 .dropdown{
@@ -333,9 +277,11 @@ input,select{font-family:inherit;}
 .user-dropdown hr{border:none;border-top:1px solid var(--line);margin:6px 2px;}
 
 /* ============ MAIN ============ */
-.main{grid-column:2;grid-row:3;min-width:0;overflow-y:auto;overflow-x:hidden;padding:24px;}
-.section{display:block;width:100%;min-width:0;animation:fade .25s ease;}
+.main{grid-column:2;grid-row:2;overflow-y:auto;overflow-x:auto;padding:24px;}
+.section{display:block;animation:fade .25s ease;min-width:920px;}
 @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+@keyframes kpiEnter{from{opacity:0;}to{opacity:1;}}
+@keyframes panelEnter{from{opacity:0;transform:translateY(7px);}to{opacity:1;transform:translateY(0);}}
 
 .section-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:18px;gap:12px;flex-wrap:wrap;}
 .section-head h2{font-size:21px;font-weight:700;}
@@ -345,21 +291,25 @@ input,select{font-family:inherit;}
   font-size:13px;font-weight:600;white-space:nowrap;
 }
 .btn svg{width:15px;height:15px;}
-.btn-primary{background:var(--topbar-bg);color:#fff;border:1px solid var(--topbar-bg);}
+.btn-primary{background:var(--blue-500);color:#fff;border:1px solid var(--blue-500);}
 .btn-primary:hover{filter:brightness(1.06);}
 .btn-ghost{background:var(--surface);border:1px solid var(--line);color:var(--text-900);}
 .btn-ghost:hover{background:var(--bg);}
-.btn:focus-visible,.filter-select:focus-visible,.search-box:focus-within{outline:2px solid var(--blue-600);outline-offset:2px;}
 
 /* KPI cards */
-.kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:20px;}
-.kpi{background:var(--kpi-surface);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:var(--radius);padding:17px 18px;box-shadow:none;}
-.kpi-link{display:block;color:inherit;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;}
-.kpi-link:hover{transform:translateY(-2px);border-color:var(--blue-400);box-shadow:0 10px 24px rgba(34,57,103,.12);}
-.kpi-link:focus-visible{outline:3px solid var(--blue-600);outline-offset:3px;}
-.kpi-link:active{transform:translateY(0);}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.kpi{background:var(--surface);border:1px solid var(--line);border-top:2px solid var(--navy-800);border-radius:var(--radius);padding:17px 18px;box-shadow:none;animation:kpiEnter .42s cubic-bezier(.2,.7,.25,1) both;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;}
+.kpi:nth-child(2){animation-delay:45ms;}
+.kpi:nth-child(3){animation-delay:90ms;}
+.kpi:nth-child(4){animation-delay:135ms;}
+.kpi:nth-child(5){animation-delay:180ms;}
+.kpi:nth-child(6){animation-delay:225ms;}
+.kpi:nth-child(7){animation-delay:270ms;}
+.kpi:nth-child(8){animation-delay:315ms;}
+.kpi:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(15,111,183,.12);border-color:var(--blue-400);}
 .kpi .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
-.kpi .ic{width:34px;height:34px;border-radius:4px;display:flex;align-items:center;justify-content:center;}
+.kpi .ic{width:34px;height:34px;border-radius:4px;display:flex;align-items:center;justify-content:center;transition:transform .2s ease,box-shadow .2s ease;}
+.kpi:hover .ic{transform:scale(1.06);box-shadow:0 3px 9px rgba(15,111,183,.12);}
 .kpi .ic svg{width:17px;height:17px;}
 .kpi .trend{font-size:11px;font-weight:700;padding:3px 7px;border-radius:20px;}
 .kpi .trend.up{color:var(--green);background:var(--green-bg);}
@@ -375,7 +325,10 @@ input,select{font-family:inherit;}
 .grid-2{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;}
 
 /* panel / table card */
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:none;overflow:hidden;}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:none;overflow:hidden;animation:panelEnter .36s ease-out both;}
+.panel:nth-of-type(2){animation-delay:55ms;}
+.panel:nth-of-type(3){animation-delay:110ms;}
+.panel:nth-of-type(4){animation-delay:165ms;}
 .panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line);gap:10px;flex-wrap:wrap;}
 .panel-head h3{font-size:14.5px;font-weight:700;}
 .panel-head .sub{font-size:11.5px;color:var(--text-400);margin-top:1px;}
@@ -414,7 +367,6 @@ input,select{font-family:inherit;}
 @media print{
   body.print-contribuables .sidebar,
   body.print-contribuables .appbar,
-  body.print-contribuables .app-toolbar,
   body.print-contribuables #sec-contribuables .section-head,
   body.print-contribuables #sec-contribuables .table-toolbar,
   body.print-contribuables .print-hide{ display:none !important; }
@@ -463,12 +415,6 @@ tbody tr:hover{background:var(--bg-subtle);}
 .badge.b-inactive{background:#eef0f4;color:var(--text-600);}
 
 .row-actions{display:flex;gap:5px;justify-content:flex-end;}
-.verification-actions{display:flex;align-items:center;gap:6px;min-width:max-content;}
-.verification-action{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 8px;border:1px solid var(--line);border-radius:4px;color:var(--blue-600);font-size:11px;font-weight:600;white-space:nowrap;}
-.verification-action:hover{background:var(--ice-100);}
-.verification-action.primary{background:var(--blue-500);border-color:var(--blue-500);color:#fff;}
-.verification-action.primary:hover{filter:brightness(1.05);}
-.verification-action svg{width:13px;height:13px;flex:none;}
 .mini-btn{width:29px;height:29px;border-radius:4px;display:flex;align-items:center;justify-content:center;color:var(--text-400);}
 .mini-btn-active{color:var(--blue-600);background:var(--ice-100);}
 .mini-btn:hover{background:var(--bg);color:var(--blue-600);}
@@ -494,15 +440,14 @@ tbody tr:hover{background:var(--bg-subtle);}
 .dossier-panel{padding:0;overflow:hidden;}
 .dossier-titlebar{
   background:var(--title-navy);
-  color:#fff;padding:20px 24px;font-family:'Segoe UI',Arial,sans-serif;font-weight:700;
+  color:#fff;padding:20px 24px;font-family:'Poppins',sans-serif;font-weight:700;
   font-size:19px;letter-spacing:.01em;text-align:center;
 }
 .panel-toolbar{
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
   padding:12px 18px;border-bottom:1px solid var(--line);background:var(--bg-subtle);
 }
-.dossier-scroll,.docs-table-scroll,.archives-table-scroll,.users-table-scroll,.tracked-types-table-scroll{overflow-x:auto;overflow-y:auto;max-width:100%;-webkit-overflow-scrolling:touch;}
-.dossier-scroll{max-height:62vh;}
+.dossier-scroll{overflow-x:auto;overflow-y:auto;max-height:62vh;}
 table.dossier-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;}
 .dossier-table thead th{
   background:var(--table-header-bg);color:var(--table-header-text);border:1px solid var(--table-header-border);
@@ -543,12 +488,12 @@ th.sticky-col{z-index:5;}
 .feed-item time{font-size:10.5px;color:var(--text-400);}
 
 /* modal */
-.overlay{position:fixed;inset:0;padding:16px;background:rgba(17,29,22,.58);display:none;align-items:center;justify-content:center;overflow-y:auto;z-index:100;}
+.overlay{position:fixed;inset:0;background:rgba(17,29,22,.58);display:none;align-items:center;justify-content:center;z-index:100;}
 .overlay.open{display:flex;}
-.modal{display:flex;flex-direction:column;margin:auto;background:var(--surface);border:1px solid var(--line);border-radius:5px;width:min(460px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);box-shadow:var(--shadow-md);overflow:hidden;}
-.modal-head{display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line);}
+.modal{background:var(--surface);border:1px solid var(--line);border-radius:5px;width:460px;max-width:92vw;box-shadow:var(--shadow-md);overflow:hidden;}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line);}
 .modal-head h3{font-size:15px;font-weight:700;}
-.modal-body{flex:1 1 auto;min-height:0;padding:18px 20px;display:flex;flex-direction:column;gap:13px;max-height:60vh;overflow-y:auto;}
+.modal-body{padding:18px 20px;display:flex;flex-direction:column;gap:13px;max-height:60vh;overflow-y:auto;}
 .field label{font-size:11.5px;font-weight:600;color:var(--text-600);display:block;margin-bottom:5px;}
 .field input,.field select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:4px;font-size:13px;outline:none;background:var(--surface);}
 .field input:focus,.field select:focus{border-color:var(--blue-500);background:var(--surface);}
@@ -561,13 +506,13 @@ th.sticky-col{z-index:5;}
 .multi-select-item{display:flex;align-items:center;gap:8px;padding:6px 7px;border-radius:7px;font-size:12.5px;color:var(--text-900);cursor:pointer;}
 .multi-select-item:hover{background:var(--surface);}
 .multi-select-item input{width:14px;height:14px;accent-color:var(--blue-600);cursor:pointer;flex:none;}
-.org-links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px 0 16px;}
+.org-links{display:flex;gap:10px;margin:14px 0 16px;}
 .org-link{
-  display:flex;flex:1 1 270px;min-width:0;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);
+  display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);
   border-radius:12px;padding:12px 16px;font-size:12.5px;font-weight:600;color:var(--text-900);
-  box-shadow:var(--shadow-sm);transition:border-color .15s,box-shadow .15s;
+  box-shadow:var(--shadow-sm);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
 }
-.org-link:hover{border-color:var(--blue-500);box-shadow:var(--shadow-md);}
+.org-link:hover{transform:translateY(-2px);border-color:var(--blue-500);box-shadow:var(--shadow-md);}
 .org-link .ic{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--ice-100);color:var(--blue-600);}
 .org-link .ic svg{width:17px;height:17px;}
 .org-link .meta{display:flex;flex-direction:column;gap:1px;}
@@ -601,7 +546,7 @@ th.sticky-col{z-index:5;}
   margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line);
 }
 .cal-fiscal-toolbar .cal-month-title{
-  font-family:'Segoe UI',Arial,sans-serif;font-size:18px;font-weight:700;color:var(--text-900);
+  font-family:'Poppins',sans-serif;font-size:18px;font-weight:700;color:var(--text-900);
   min-width:160px;text-align:center;
 }
 .cal-fiscal-toolbar .cal-nav{display:flex;align-items:center;gap:6px;}
@@ -715,25 +660,23 @@ th.sticky-col{z-index:5;}
 }
 .modal-subtitle{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--blue-600);padding-top:12px;margin-top:2px;border-top:1px solid var(--line);}
 .modal-subtitle:first-child{border-top:none;padding-top:0;margin-top:0;}
-.modal-foot{display:flex;flex:0 0 auto;justify-content:center;flex-wrap:wrap;gap:10px;padding:16px 20px;border-top:1px solid var(--line);}
-.modal-foot .btn{justify-content:center;}
-.app-toast{position:fixed;right:24px;top:122px;z-index:320;display:flex;align-items:flex-start;gap:10px;width:min(380px,calc(100vw - 32px));padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--blue-500);border-radius:6px;box-shadow:var(--shadow-md);color:var(--text-900);font-size:13px;line-height:1.45;opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .18s ease,transform .18s ease;}
+.modal-foot{display:flex;justify-content:flex-end;gap:9px;padding:16px 20px;border-top:1px solid var(--line);}
+.app-dialog-backdrop{position:fixed;inset:0;z-index:300;background:rgba(15,35,52,.46);display:flex;align-items:center;justify-content:center;padding:20px;}
+.app-dialog-backdrop[hidden]{display:none;}
+.app-dialog{width:420px;max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow-md);overflow:hidden;animation:dialogIn .16s ease-out;}
+@keyframes dialogIn{from{opacity:0;transform:translateY(8px) scale(.985);}to{opacity:1;transform:translateY(0) scale(1);}}
+.app-dialog-head{padding:17px 20px 10px;font-size:15px;font-weight:700;color:var(--text-900);}
+.app-dialog-message{padding:0 20px 18px;font-size:13px;line-height:1.55;color:var(--text-600);white-space:pre-line;}
+.app-dialog-input{display:block;width:calc(100% - 40px);margin:0 20px 18px;padding:10px 12px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--text-900);font:inherit;}
+.app-dialog-input:focus{outline:2px solid rgba(21,149,223,.2);border-color:var(--blue-500);}
+.app-dialog-actions{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--line);}
+.app-dialog-actions button{min-width:88px;padding:9px 13px;border:1px solid var(--line);border-radius:4px;background:var(--surface);font-size:12.5px;font-weight:600;}
+.app-dialog-actions .app-dialog-primary{background:var(--blue-500);border-color:var(--blue-500);color:#fff;}
+.app-toast{position:fixed;right:24px;top:82px;z-index:320;display:flex;align-items:flex-start;gap:10px;width:min(380px,calc(100vw - 32px));padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--blue-500);border-radius:6px;box-shadow:var(--shadow-md);color:var(--text-900);font-size:13px;line-height:1.45;opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .18s ease,transform .18s ease;}
 .app-toast.open{opacity:1;transform:translateY(0);pointer-events:auto;}
 .app-toast.success{border-left-color:var(--green);}
 .app-toast.error{border-left-color:var(--red);}
 .app-toast-close{margin-left:auto;flex:none;font-size:17px;line-height:1;color:var(--text-400);}
-.app-loading-bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:500;pointer-events:none;opacity:0;overflow:hidden;background:rgba(116,99,156,.18);transition:opacity .15s ease;}
-.app-loading-bar.active{opacity:1;}
-.app-loading-bar>span{display:block;height:100%;width:42%;background:linear-gradient(90deg,#7088c8,#d7a0bd,#526fb0);border-radius:0 3px 3px 0;animation:appLoadingSlide 1.05s ease-in-out infinite;}
-.app-loading-badge{position:fixed;bottom:20px;left:50%;transform:translate(-50%,12px);z-index:500;display:inline-flex;align-items:center;gap:9px;padding:9px 15px;border-radius:999px;background:var(--navy-900);color:#fff;font-size:12.5px;font-weight:600;box-shadow:var(--shadow-md);opacity:0;pointer-events:none;transition:opacity .16s ease,transform .16s ease;max-width:calc(100vw - 24px);}
-.app-loading-badge.active{opacity:1;transform:translate(-50%,0);}
-.app-loading-spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.32);border-top-color:#fff;border-radius:50%;animation:appSpin .65s linear infinite;flex:none;}
-.is-loading{position:relative;cursor:wait!important;opacity:.84;}
-.btn.is-loading::before,.export-btn.is-loading::before,.verification-action.is-loading::before,.reset-btn.is-loading::before,.app-dialog-actions button.is-loading::before{content:'';display:inline-block;width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:appSpin .65s linear infinite;flex:none;}
-.mini-btn.is-loading svg{opacity:.15;}
-.mini-btn.is-loading::after{content:'';position:absolute;inset:0;margin:auto;width:13px;height:13px;border:2px solid var(--blue-600);border-right-color:transparent;border-radius:50%;animation:appSpin .65s linear infinite;}
-@keyframes appSpin{to{transform:rotate(360deg);}}
-@keyframes appLoadingSlide{0%{transform:translateX(-110%);}100%{transform:translateX(260%);}}
 
 /* logout overlay */
 .lock-overlay{position:fixed;inset:0;background:var(--navy-900);display:none;align-items:center;justify-content:center;z-index:200;color:#fff;text-align:center;}
@@ -744,146 +687,122 @@ th.sticky-col{z-index:5;}
 .lock-card p{font-size:13px;color:rgba(255,255,255,.7);margin-bottom:22px;line-height:1.6;}
 
 @media (max-width:980px){
-  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .kpi-grid{grid-template-columns:repeat(2,1fr);}
   .grid-2{grid-template-columns:1fr;}
-  .field-row-3{grid-template-columns:repeat(2,minmax(0,1fr));}
-  .field-row-5{grid-template-columns:repeat(3,minmax(0,1fr));}
-  .cal-fiscal-layout{grid-template-columns:minmax(0,1fr);}
-  .appbar{gap:10px;padding:0 16px;}
-  .app-toolbar{grid-template-columns:minmax(0,1fr) minmax(240px,440px) minmax(0,1fr);gap:12px;padding:8px 16px;}
 }
 @media (max-width:760px){
-  .shell{grid-template-columns:1fr;grid-template-rows:54px minmax(56px,auto) minmax(0,1fr);}
-  .sidebar{
-    grid-row:auto;position:fixed;top:54px;bottom:0;left:0;width:min(280px,84vw);
-    z-index:60;transform:translateX(-100%);box-shadow:var(--shadow-md);
-  }
+  .shell{grid-template-columns:minmax(0,1fr);grid-template-rows:58px minmax(0,1fr);height:100vh;height:100dvh;}
+  .sidebar{position:fixed;top:0;bottom:0;left:0;width:min(288px,84vw);transform:translateX(-100%);z-index:25;}
   .sidebar.open{transform:translateX(0);}
-  .sidebar-backdrop.open{
-    display:block;position:fixed;top:54px;right:0;bottom:0;left:0;
-    background:rgba(15,23,42,.45);backdrop-filter:blur(2px);z-index:55;
-  }
-  .menu-toggle{display:flex;}
-  .appbar{grid-column:1;grid-row:1;gap:6px;padding:0 10px;min-width:0;z-index:65;}
-  .appbar-brand{gap:7px;}
-  .appbar-brand-logo{width:30px;height:30px;}
-  .appbar-brand-name{font-size:12px;}
-  .appbar-brand-context,.appbar-brand-separator{display:none;}
-  .app-toolbar{grid-column:1;grid-row:2;grid-template-columns:minmax(0,1fr) minmax(140px,1.2fr);gap:8px;min-height:56px;padding:7px 12px;}
-  .appbar-title{min-width:0;overflow:hidden;}
-  .appbar-title h1{max-width:100%;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .mobile-nav-backdrop{display:block;position:fixed;inset:58px 0 0;z-index:23;background:rgba(15,35,52,.42);opacity:0;pointer-events:none;transition:opacity .2s ease;}
+  body.mobile-nav-open .mobile-nav-backdrop{opacity:1;pointer-events:auto;}
+  .menu-toggle{display:flex;flex:none;width:36px;height:36px;}
+  .appbar{grid-column:1;grid-row:1;gap:8px;padding:0 12px;z-index:24;min-width:0;}
+  .appbar-title{flex:1;min-width:0;overflow:hidden;}
+  .appbar-title h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;}
   .appbar-title .crumb{display:none;}
-  .appbar-global-search{min-width:0;max-width:none;}
-  .appbar-search-control{min-height:36px;padding:0 9px;}
-  .appbar-search-control input{width:100%;min-width:0;height:34px;padding:0;font-size:13px;}
-  .appbar-search-results{max-width:calc(100vw - 20px);max-height:min(55vh,340px);}
-  #darkModeBtn{margin-left:0!important;}
-  .user-chip{flex:none;padding:4px;gap:0;}
-  .user-chip .who,.user-chip>svg{display:none;}
-  .user-chip .avatar{width:30px;height:30px;}
-  .icon-btn{width:34px;height:34px;}
-  .language-select{height:32px;padding:0 6px;}
-  .dropdown{top:56px;right:10px;max-width:calc(100vw - 20px);}
-  .app-toast{right:12px;left:12px;top:116px;width:auto;}
-  .main{grid-column:1;grid-row:3;min-width:0;padding:14px;}
-  .section{width:100%;min-width:0;}
+  .appbar .icon-btn{width:34px;height:34px;}
+  .main{grid-column:1;grid-row:2;min-width:0;overflow-x:hidden;padding:16px 12px;}
+  .main .section{width:100%;min-width:0;}
   .section-head{align-items:flex-start;}
-  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
-  .kpi{min-width:0;padding:13px;}
-  .field-row,.field-row-3,.field-row-5{grid-template-columns:repeat(2,minmax(0,1fr));}
-  .org-link{flex-basis:240px;}
-  .table-toolbar{flex-direction:column;align-items:stretch;gap:10px;}
-  .toolbar{width:100%;min-width:0;gap:8px;}
-  .toolbar>*{max-width:100%;min-width:0;}
-  .search-box{flex:1 1 200px;min-width:0;}
-  .filter-select{flex:1 1 130px;min-width:0;}
-  .export-group{width:100%;flex-wrap:wrap;}
-  .btn{max-width:100%;white-space:normal;}
-  .main table:not(.dossier-table):not(.docs-table):not(.archives-table):not(.users-table):not(.tracked-types-table){display:block;max-width:100%;overflow-x:auto;white-space:nowrap;}
-  .docs-table,.archives-table,.users-table,.tracked-types-table{min-width:600px;}
-  .docs-table th,.docs-table td,.archives-table th,.archives-table td,.users-table th,.users-table td,.tracked-types-table th,.tracked-types-table td{padding:10px 12px;}
-  .dossier-scroll{max-width:100%;}
-  .sticky-col{position:static;box-shadow:none;}
-  .cal-agenda{min-height:240px;}
-  .cal-agenda-body{max-height:320px;}
-  .setup-wrap{min-height:calc(100dvh - 180px);padding:16px 0;}
-}
-@media (max-width:520px){
-  #languageSelect,#fullscreenBtn{display:none;}
-  .app-toolbar{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:6px;padding-right:9px;padding-left:9px;}
-  .appbar-search-control{gap:5px;padding:0 8px;}
-  .appbar-search-control input{font-size:13px;}
-  .dropdown{left:10px;right:10px;width:auto!important;max-width:none;}
-  .dropdown.user-dropdown{left:auto;right:10px;width:min(230px,calc(100vw - 20px))!important;}
-  .main{padding:10px;}
-  .section-head{flex-direction:column;align-items:stretch;gap:10px;}
+  .section-head > div{min-width:0;}
   .section-head h2{font-size:19px;}
-  .section-head p{font-size:12px;line-height:1.45;}
-  .section-head>.btn,.section-head>div>.btn{width:100%;justify-content:center;}
-  .panel-head{padding:12px;align-items:stretch;}
-  .panel-head>.btn{width:100%;justify-content:center;}
-  .kpi-grid{gap:8px;}
-  .kpi{padding:12px 11px;}
-  .kpi .value{font-size:22px;}
-  .kpi .label{font-size:11px;line-height:1.35;}
-  .field-row,.field-row-3,.field-row-5{grid-template-columns:minmax(0,1fr);}
-  .field input,.field select,.search-box input{font-size:16px;}
-  .org-link{flex-basis:100%;padding:11px 12px;}
-  .table-toolbar{padding:10px;gap:8px;}
-  .search-box{flex:1 1 100%;}
-  .filter-select{flex:1 1 calc(50% - 4px);}
-  .reset-btn{flex:1 1 100%;justify-content:center;}
-  .export-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
-  .export-btn{width:100%;justify-content:center;}
-  .docs-table-scroll,.archives-table-scroll,.users-table-scroll,.tracked-types-table-scroll{padding:0 10px 12px!important;}
-  .dossier-titlebar{padding:14px 12px;font-size:15px;}
-  .verification-action{padding:5px 7px;font-size:10.5px;}
-  .tl-row{grid-template-columns:52px minmax(0,1fr);gap:8px 10px;}
-  .tl-row .badge{grid-column:2;justify-self:start;}
-  .cal-fiscal{padding:0 10px 12px;}
-  .cal-fiscal-toolbar{gap:8px;}
-  .cal-fiscal-toolbar .cal-month-title{min-width:0;font-size:15px;flex:1;text-align:left;}
-  .cal-month-kpis{gap:6px;}
-  .cal-kpi-chip{padding:8px 9px;}
-  .cal-kpi-chip .n{font-size:16px;}
-  .cal-board{padding:6px;}
-  .cal-board .cal-dow span{font-size:8px;}
-  .cal-day{min-height:42px;padding:4px 3px;}
-  .cal-day .cal-day-num{font-size:10px;}
-  .cal-day-count{min-width:16px;height:16px;padding:0 3px;font-size:9px;}
-  .cal-day-dots{display:none;}
-  .cal-legend-pro{gap:8px;font-size:10px;}
-  .overlay{padding:10px;}
-  .modal{width:100%;max-height:calc(100dvh - 20px);border-radius:8px;}
-  .modal-head,.modal-body{padding-right:14px;padding-left:14px;}
-  .modal-body{max-height:68dvh;}
-  .modal-foot{flex-wrap:wrap;padding:12px 14px;}
-  .modal-foot .btn{flex:1 1 auto;justify-content:center;}
-  .app-loading-badge{bottom:14px;padding:8px 13px;font-size:12px;}
-  .lock-card{padding:0 18px;}
+  .section-head p{line-height:1.45;}
+  .section-head > .btn{white-space:normal;}
+  .field-row{grid-template-columns:minmax(0,1fr);gap:10px;}
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px;}
+  .kpi{min-width:0;padding:13px 12px;}
+  .kpi .label{font-size:11.5px;line-height:1.35;}
+  .grid-2{grid-template-columns:minmax(0,1fr);gap:12px;}
+  .panel{min-width:0;max-width:100%;}
+  .panel-head{padding:13px 14px;}
+  .table-toolbar{align-items:stretch;padding:10px;}
+  .table-toolbar > .toolbar{width:100%;}
+  .table-toolbar .search-box{flex:1 1 100%;min-width:0;}
+  .table-toolbar .filter-select{flex:1 1 120px;min-width:0;}
+  .dossier-scroll{max-width:100%;}
+  .dossier-scroll{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;}
+  .main table{max-width:100%;}
+  #sec-archives .archives-panel-head{align-items:stretch;flex-direction:column;}
+  #sec-archives .archives-toolbar{width:100%;}
+  #sec-archives .archives-toolbar .search-box{flex:1 1 100%;width:100%;min-width:0;}
+  #sec-archives .archives-toolbar .reset-btn{flex:1 1 100%;min-height:38px;}
+  #sec-archives .archives-table-scroll{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;}
+  #sec-archives .archives-table{width:max-content;min-width:700px;max-width:none;}
+  #sec-archives .archives-table th,#sec-archives .archives-table td{padding:10px 12px;}
+  #sec-declarations .obligations-toolbar{width:100%;gap:7px;}
+  #sec-declarations .obligations-toolbar .search-box{flex:1 1 100%;width:100%;min-width:0;}
+  #sec-declarations .obligations-toolbar .filter-select{flex:1 1 calc(50% - 7px);width:auto;min-width:0;padding-left:8px;padding-right:22px;}
+  #sec-declarations .obligations-toolbar .reset-btn{flex:1 1 100%;min-height:38px;}
+  #sec-obligation-types .tracked-types-table-scroll{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;}
+  #sec-obligation-types .tracked-types-table{width:max-content;min-width:560px;max-width:none;}
+  #sec-obligation-types .tracked-types-table th,#sec-obligation-types .tracked-types-table td{padding:10px 12px;}
+  #sec-comptes .users-panel-head{align-items:stretch;flex-direction:column;}
+  #sec-comptes .users-toolbar{width:100%;}
+  #sec-comptes .users-toolbar .search-box{flex:1 1 100%;width:100%;min-width:0;}
+  #sec-comptes .users-toolbar .reset-btn{flex:1 1 auto;min-height:38px;}
+  #sec-comptes .users-table-scroll{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;}
+  #sec-comptes .users-table{width:100%;min-width:700px;}
+  #sec-comptes .users-table th,#sec-comptes .users-table td{padding:10px 12px;}
+  #sec-comptes .users-table .mini-btn{width:36px;height:36px;}
+  #sec-documents .docs-panel-head{align-items:stretch;flex-direction:column;}
+  #sec-documents .docs-toolbar{width:100%;}
+  #sec-documents .docs-toolbar .search-box{flex:1 1 100%;width:100%;min-width:0;}
+  #sec-documents .docs-toolbar .filter-select{flex:1 1 100%;width:100%;min-width:0;}
+  #sec-documents .docs-toolbar .reset-btn{flex:1 1 100%;min-height:38px;}
+  #sec-documents .docs-table-scroll{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;}
+  #sec-documents .docs-table{width:max-content;min-width:780px;max-width:none;}
+  #sec-documents .docs-table th,#sec-documents .docs-table td{padding:10px 12px;}
+  #ov-modalDocument .field-row{grid-template-columns:minmax(0,1fr);gap:10px;}
+  #ov-modalDocument .field input[type="file"]{width:100%;min-width:0;}
+  #ov-modalDocument .modal-foot{padding:12px;}
+  #ov-modalDocument .modal-foot .btn{flex:1;justify-content:center;white-space:normal;}
+  .user-chip{flex:none;padding:2px;}
+  .user-chip .who,.user-chip > svg{display:none;}
+  #fullscreenBtn{display:none;}
 }
-@media (max-width:420px){
-  .appbar{gap:4px;padding:0 8px;}
-  .appbar-brand-name{font-size:11.5px;}
-  .app-toolbar{grid-template-columns:1fr;gap:6px;padding:8px 10px;}
-  .app-toolbar .appbar-global-search{grid-column:1;}
-  .cal-card-foot{flex-wrap:wrap;}
+@media (max-width:480px){
+  .appbar{gap:5px;padding:0 8px;}
+  .menu-toggle{width:32px;height:32px;}
+  .appbar-title h1{font-size:13px;}
+  #languageSelect{display:none;}
+  .appbar .icon-btn{width:32px;height:32px;}
+  .main{padding:14px 10px;}
+  .section-head{gap:10px;margin-bottom:14px;}
+  .section-head > .btn{width:100%;justify-content:center;}
+  .kpi-grid{gap:8px;}
+  .kpi{padding:11px 10px;}
+  .kpi .value{font-size:22px;}
+  .panel-head{align-items:flex-start;}
+  .modal{width:100%;max-width:100%;max-height:92dvh;}
+  .modal-body{max-height:calc(92dvh - 130px);}
+  .app-dialog-backdrop{padding:12px;}
+  .dropdown{position:fixed;top:62px;left:10px;right:10px;width:auto;max-width:none;}
+  .user-dropdown{left:auto;right:8px;width:200px;}
+  .app-toast{right:10px;top:66px;width:calc(100vw - 20px);}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto !important;animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
 }
 </style>
 </head>
 <body>
 
-<div class="app-loading-bar" id="appLoadingBar" aria-hidden="true"><span></span></div>
-<div class="app-loading-badge" id="appLoadingBadge" role="status" aria-live="polite" aria-atomic="true">
-  <span class="app-loading-spinner" aria-hidden="true"></span>
-  <span id="appLoadingBadgeText">Chargement en cours…</span>
-</div>
 <div class="app-toast" id="appToast" role="status" aria-live="polite">
   <span id="appToastMessage"></span>
   <button type="button" class="app-toast-close" aria-label="Fermer" onclick="hideAppToast()">&times;</button>
 </div>
-@include('partials.app-dialog')
-@include('partials.contribuable-fiche-modal')
+<div class="app-dialog-backdrop" id="appDialogBackdrop" hidden>
+  <section class="app-dialog" role="dialog" aria-modal="true" aria-labelledby="appDialogTitle" aria-describedby="appDialogMessage">
+    <h2 class="app-dialog-head" id="appDialogTitle"></h2>
+    <p class="app-dialog-message" id="appDialogMessage"></p>
+    <input class="app-dialog-input" id="appDialogInput" type="text" hidden>
+    <div class="app-dialog-actions">
+      <button type="button" id="appDialogCancel"></button>
+      <button type="button" class="app-dialog-primary" id="appDialogConfirm"></button>
+    </div>
+  </section>
+</div>
 
 <!-- SVG ICON SPRITE -->
 <svg width="0" height="0" style="position:absolute">
@@ -920,47 +839,51 @@ th.sticky-col{z-index:5;}
 <symbol id="i-logo" viewBox="0 0 40 40"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dff0fd"/><stop offset="1" stop-color="#7fb4f2"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6f89e8"/><stop offset="1" stop-color="#4a5fd6"/></linearGradient></defs><path d="M14 3h18c2 0 2.6 2.4 1 3.6L21 15h9c2.3 0 2.8 3 .9 4L14 24V3Z" fill="url(#g1)"/><rect x="14" y="17" width="15" height="12" rx="6" fill="url(#g2)"/></symbol>
 </svg>
 
+<body>
+<div class="mobile-nav-backdrop" id="mobileNavBackdrop" aria-hidden="true"></div>
+
 <div class="shell">
 
   <!-- ============ SIDEBAR ============ -->
   <aside class="sidebar" id="sidebar">
+    <img src="{{ asset('images/fiscaltrack-logo.png') }}" alt="FiscalTrack">
     <div class="sidebar-nav-scroll">
     <nav>
       <div class="nav-group">
         <div class="nav-label">Général</div>
-        <a href="{{ route('dashboard') }}" class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}" data-roles="{{ implode(',', $layoutSectionPermissions['dashboard']) }}">
+        <a href="{{ route('dashboard') }}" class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}" data-roles="admin,comptable,fiscal">
           <svg><use href="#i-grid"/></svg><span>Tableau de bord</span>
         </a>
       </div>
       <div class="nav-group">
         <div class="nav-label">Gestion</div>
-        <a href="{{ route('contribuables.index') }}" class="nav-item {{ request()->routeIs('contribuables.*') ? 'active' : '' }}" data-roles="{{ implode(',', $layoutSectionPermissions['contribuables']) }}">
+        <a href="{{ route('contribuables.index') }}" class="nav-item {{ request()->routeIs('contribuables.*') ? 'active' : '' }}" data-roles="admin,comptable">
           <svg><use href="#i-users"/></svg><span>Contribuables</span>
         </a>
-        <a href="{{ route('documents.index') }}" class="nav-item {{ request()->routeIs('documents.*') ? 'active' : '' }}" data-roles="{{ implode(',', $layoutSectionPermissions['documents']) }}">
+        <a href="{{ route('documents.index') }}" class="nav-item {{ request()->routeIs('documents.*') ? 'active' : '' }}" data-roles="admin,comptable">
           <svg><use href="#i-folder"/></svg><span>Documents (GED)</span>
         </a>
-        <a href="{{ route('archives.index') }}" class="nav-item {{ request()->routeIs('archives.*') ? 'active' : '' }}" data-roles="{{ implode(',', $layoutSectionPermissions['archives']) }}">
+        <a href="{{ route('archives.index') }}" class="nav-item {{ request()->routeIs('archives.*') ? 'active' : '' }}" data-roles="admin,comptable">
           <svg><use href="#i-archive"/></svg><span>Archives</span>
         </a>
-        <div class="nav-item nav-parent {{ request()->routeIs('declarations.*') ? 'active open' : '' }}" id="declarationMenu" role="button" tabindex="0" aria-expanded="{{ request()->routeIs('declarations.*') ? 'true' : 'false' }}" data-roles="{{ implode(',', $layoutSectionPermissions['declarations']) }}">
+        <div class="nav-item nav-parent {{ request()->routeIs('declarations.*') ? 'active open' : '' }}" id="declarationMenu" role="button" tabindex="0" aria-expanded="{{ request()->routeIs('declarations.*') ? 'true' : 'false' }}" data-roles="admin,fiscal">
           <svg><use href="#i-file"/></svg><span>Déclaration</span><svg class="nav-parent-chevron"><use href="#i-chevron"/></svg>
         </div>
-        <div class="nav-sub {{ request()->routeIs('declarations.*') ? 'open' : '' }}" id="declarationSubmenu" data-roles="{{ implode(',', $layoutSectionPermissions['declarations']) }}">
-          <a href="{{ route('declarations.index') }}" class="nav-item nav-sub-item {{ request()->routeIs('declarations.index') ? 'active' : '' }}" data-roles="{{ implode(',', $layoutSectionPermissions['declarations']) }}">
+        <div class="nav-sub {{ request()->routeIs('declarations.*') ? 'open' : '' }}" id="declarationSubmenu" data-roles="admin,fiscal">
+          <a href="{{ route('declarations.index') }}" class="nav-item nav-sub-item {{ request()->routeIs('declarations.index') ? 'active' : '' }}" data-roles="admin,fiscal">
             <svg><use href="#i-file"/></svg><span>Obligations</span>
           </a>
-          <a href="{{ route('declarations.types') }}" class="nav-item nav-sub-item {{ request()->routeIs('declarations.types') ? 'active' : '' }}" data-roles="{{ implode(',', $layoutSectionPermissions['declarationTypes']) }}">
+          <a href="{{ route('declarations.types') }}" class="nav-item nav-sub-item {{ request()->routeIs('declarations.types') ? 'active' : '' }}" data-roles="admin,fiscal">
             <svg><use href="#i-folder"/></svg><span>Types d'obligations</span>
           </a>
         </div>
       </div>
       <div class="nav-group">
         <div class="nav-label">Suivi</div>
-        <a href="{{ route('notifications.index') }}" class="nav-item {{ request()->routeIs('notifications.*') ? 'active' : '' }}" data-roles="{{ implode(',', $layoutSectionPermissions['notifications']) }}">
+        <a href="{{ route('notifications.index') }}" class="nav-item {{ request()->routeIs('notifications.*') ? 'active' : '' }}" data-roles="admin,comptable,fiscal">
           <svg><use href="#i-bell"/></svg><span>Notifications</span>
         </a>
-        <a href="{{ route('comptes.index') }}" class="nav-item {{ request()->routeIs('comptes.*') ? 'active' : '' }}" data-roles="{{ implode(',', $layoutSectionPermissions['comptes']) }}">
+        <a href="{{ route('comptes.index') }}" class="nav-item {{ request()->routeIs('comptes.*') ? 'active' : '' }}" data-roles="admin">
           <svg><use href="#i-settings"/></svg><span>Comptes utilisateurs</span>
         </a>
       </div>
@@ -968,27 +891,31 @@ th.sticky-col{z-index:5;}
     </div>
 
     <div class="sidebar-foot">
-      <a class="sidebar-profile" href="{{ route('profile.index') }}" aria-label="Ouvrir le profil de {{ $authUser['name'] }}">
-        <div class="avatar" id="sidebarUserAvatar" aria-label="Photo de profil">
-          <img id="sidebarUserPhoto" src="{{ $authUser['photo_url'] ?? '' }}" alt="" style="{{ empty($authUser['photo_url'] ?? null) ? 'display:none;' : '' }}">
-          <span id="sidebarPhotoInitials" style="{{ empty($authUser['photo_url'] ?? null) ? '' : 'display:none;' }}">{{ strtoupper(\Illuminate\Support\Str::substr($authUser['name'], 0, 2)) }}</span>
+      <div class="sidebar-profile">
+        <div class="sidebar-profile-top">
+          <button type="button" class="sidebar-profile-photo" id="sidebarPhotoButton" title="Modifier la photo de profil" aria-label="Modifier la photo de profil" onclick="document.getElementById('profilePhotoInput').click()">
+            <img id="sidebarProfilePhoto" src="{{ $authUser['photo_url'] ?? '' }}" alt="" style="{{ empty($authUser['photo_url']) ? 'display:none;' : '' }}">
+            <span id="sidebarPhotoInitials" style="{{ empty($authUser['photo_url']) ? '' : 'display:none;' }}">{{ strtoupper(\Illuminate\Support\Str::substr($authUser['name'], 0, 2)) }}</span>
+          </button>
+          <div class="sidebar-profile-copy">
+            <a href="{{ route('profile.index') }}" id="sidebarUserName">{{ $authUser['name'] }}</a>
+            <span id="sidebarUserRole">{{ $authUser['role_label'] }}</span>
+          </div>
         </div>
-        <span class="sidebar-profile-copy"><strong id="sidebarUserName">{{ $authUser['name'] }}</strong><span id="sidebarUserRole">{{ $authUser['role_label'] }}</span></span>
-      </a>
-      <button class="sidebar-logout" type="submit" form="logout-form"><svg><use href="#i-logout"/></svg><span>Se déconnecter</span></button>
+        <input class="profile-photo-input" id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp" onchange="uploadProfilePhoto(this)">
+        <!-- <button type="button" class="sidebar-profile-change" onclick="document.getElementById('profilePhotoInput').click()">Changer la photo</button> -->
+        <button type="submit" class="sidebar-logout" form="logout-form"><svg><use href="#i-logout"/></svg>Se déconnecter</button>
+      </div>
     </div>
   </aside>
-  <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
 
   <!-- ============ APPBAR ============ -->
   <header class="appbar">
-    <button class="menu-toggle" id="menuToggle" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Fermer le menu" title="Fermer le menu"><svg><use id="menuToggleIcon" href="#i-x"/></svg></button>
-    <a class="appbar-brand" href="{{ route('accueil') }}" aria-label="FiscalTrack — Applications">
-      <img class="appbar-brand-logo" src="{{ asset('images/fiscaltrack-logo.png') }}" alt="">
-      <span class="appbar-brand-name">FiscalTrack</span>
-      <span class="appbar-brand-separator" aria-hidden="true"></span>
-      <span class="appbar-brand-context">Applications</span>
-    </a>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Ouvrir le menu de navigation" aria-controls="sidebar" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
+    <div class="appbar-title">
+      <h1 id="pageTitle">@yield('title', 'Tableau de bord')</h1>
+      <div class="crumb" id="pageCrumb">@yield('crumb', 'FiscalTrack / Accueil')</div>
+    </div>
 
     <button class="icon-btn" id="darkModeBtn" title="Mode sombre" style="margin-left:auto;">
       <svg id="darkModeIcon"><use href="#i-moon"/></svg>
@@ -1006,19 +933,19 @@ th.sticky-col{z-index:5;}
 
     <button class="icon-btn" id="notifBtn">
       <svg><use href="#i-bell"/></svg>
-      <span class="dot" id="notifDot" aria-hidden="true"></span>
+      <span class="dot" id="notifDot"></span>
     </button>
 
     <button class="user-chip" id="userBtn">
       <div class="avatar" id="userAvatar" aria-label="Photo de profil de {{ $authUser['name'] }}">
-        <img id="userAvatarPhoto" src="{{ $authUser['photo_url'] ?? '' }}" alt="" style="{{ empty($authUser['photo_url'] ?? null) ? 'display:none;' : '' }}">
-        <span id="userAvatarInitials" style="{{ empty($authUser['photo_url'] ?? null) ? '' : 'display:none;' }}">{{ strtoupper(\Illuminate\Support\Str::substr($authUser['name'], 0, 2)) }}</span>
+        <img id="appbarProfilePhoto" src="{{ $authUser['photo_url'] ?? '' }}" alt="" style="{{ empty($authUser['photo_url']) ? 'display:none;' : '' }}">
+        <span id="appbarPhotoInitials" style="{{ empty($authUser['photo_url']) ? '' : 'display:none;' }}">{{ strtoupper(\Illuminate\Support\Str::substr($authUser['name'], 0, 2)) }}</span>
       </div>
       <div class="who">
         <div class="name" id="userNameLabel">{{ $authUser['name'] }}</div>
         <div class="role" id="userRoleLabel">{{ $authUser['role_label'] }}</div>
       </div>
-      <svg style="width:14px;height:14px;color:rgba(255,255,255,.72)"><use href="#i-chevron"/></svg>
+      <svg style="width:14px;height:14px;color:var(--text-400)"><use href="#i-chevron"/></svg>
     </button>
 
     <!-- notifications dropdown -->
@@ -1037,26 +964,10 @@ th.sticky-col{z-index:5;}
       <hr>
       <button class="danger" id="logoutBtn" type="submit" form="logout-form"><svg><use href="#i-logout"/></svg>Se déconnecter</button>
     </div>
-    <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display:none;" data-logout-confirm>
+    <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display:none;">
       @csrf
     </form>
   </header>
-
-  <div class="app-toolbar">
-    <div class="appbar-title">
-      <h1 id="pageTitle">@yield('title', 'Tableau de bord')</h1>
-      <div class="crumb" id="pageCrumb">@yield('crumb', 'FiscalTrack / Accueil')</div>
-    </div>
-    <div class="appbar-global-search" id="globalSearch" role="search">
-      <label class="sr-only" for="globalSearchInput">Recherche globale dans les pages et données accessibles</label>
-      <div class="appbar-search-control">
-        <svg aria-hidden="true"><use href="#i-search"/></svg>
-        <input id="globalSearchInput" type="search" placeholder="Recherche globale…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="globalSearchResults" aria-expanded="false">
-        <button class="appbar-search-clear" id="globalSearchClear" type="button" aria-label="Effacer la recherche globale" hidden><svg><use href="#i-x"/></svg></button>
-      </div>
-      <div class="appbar-search-results" id="globalSearchResults" role="listbox" hidden></div>
-    </div>
-  </div>
 
   <!-- ============ MAIN ============ -->
 
@@ -1088,10 +999,10 @@ let users = @json($initialUsers ?? []);
 let documents = @json($initialDocuments ?? []);
 
 let archivedDocuments = @json($initialArchives ?? []);
-let trashItems = @json($initialTrashItems ?? []);
 
 /* notifications : chargées depuis app_notifications (serveur) puis resynchronisées */
 let notifications = (@json($initialNotifications ?? [])).slice();
+let notificationsApiLoaded = false;
 let notifReadState = {};
 
 const activity = [];
@@ -1157,7 +1068,10 @@ async function refreshNotifications(){
     const res = await fetch('/api/notifications', { headers: { 'Accept':'application/json', 'X-Requested-With':'XMLHttpRequest' }});
     if(res.ok){
       const data = await res.json();
-      notifications = data.notifications || [];
+      if(Array.isArray(data.notifications)){
+        notifications = data.notifications;
+        notificationsApiLoaded = true;
+      }
     }
   }catch(e){ /* garde le snapshot serveur initial */ }
   renderNotifications();
@@ -1192,7 +1106,6 @@ function buildNotificationsFromObligations(){
 /* ================= NAV / SECTIONS ================= */
 const roleLabels = {admin:'Administrateur', comptable:'Comptable', fiscal:'Responsable fiscal'};
 const roleInitials = {admin:'ND', comptable:'AB', fiscal:'CE'};
-const sectionPermissions = @json($layoutSectionPermissions);
 
 /* Chaque écran est désormais une vraie page Laravel : goTo() effectue une navigation
    réelle (au lieu de basculer des <div> en JS comme à l'époque de la page unique). */
@@ -1208,161 +1121,9 @@ const sectionRoutes = {
   profile:       @json(route('profile.index')),
   settings:      @json(route('settings.index')),
 };
-function canAccessSection(section, role=authUser.role || 'admin'){
-  return (sectionPermissions[section] || []).includes(role);
-}
 function goTo(section){
-  if(sectionRoutes[section] && canAccessSection(section)) window.location.href = sectionRoutes[section];
+  if(sectionRoutes[section]) window.location.href = sectionRoutes[section];
 }
-
-const globalSearchPages = [
-  {label:'Tableau de bord', detail:'Accueil et indicateurs', section:'dashboard'},
-  {label:'Contribuables', detail:'Dossiers et coordonnées', section:'contribuables'},
-  {label:'Documents (GED)', detail:'Documents et pièces jointes', section:'documents'},
-  {label:'Archives (Corbeille)', detail:'Corbeille et éléments archivés', section:'archives', inputId:'archiveSearch'},
-  {label:'Déclarations', detail:'Obligations et vérifications', section:'declarations', inputId:'oblSearch'},
-  {label:'Types d’obligations', detail:'Catalogue des déclarations', section:'declarationTypes'},
-  {label:'Notifications', detail:'Alertes et échéances', section:'notifications'},
-  {label:'Comptes utilisateurs', detail:'Utilisateurs et rôles', section:'comptes', inputId:'userSearch'},
-  {label:'Mon profil', detail:'Informations du compte', section:'profile'},
-  {label:'Paramètres', detail:'Préférences de l’application', section:'settings'},
-];
-let globalSearchMatches = [];
-
-function normalizeGlobalSearch(value){
-  return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-}
-
-function renderGlobalSearch(query){
-  const input = document.getElementById('globalSearchInput');
-  const results = document.getElementById('globalSearchResults');
-  const clear = document.getElementById('globalSearchClear');
-  const normalized = normalizeGlobalSearch(query);
-  if(!input || !results || !normalized){
-    if(results) results.hidden = true;
-    if(input) input.setAttribute('aria-expanded','false');
-    if(clear) clear.hidden = true;
-    globalSearchMatches = [];
-    return;
-  }
-
-  const role = authUser.role || 'admin';
-  const matches = [];
-  globalSearchPages.forEach(page=>{
-    if(canAccessSection(page.section, role) && normalizeGlobalSearch(page.label+' '+page.detail).includes(normalized)){
-      matches.push({...page, kind:'page'});
-    }
-  });
-  const addRecords = (items, source)=>{
-    (Array.isArray(items) ? items : []).forEach(item=>{
-      if(matches.length >= 30) return;
-      let haystack;
-      try{ haystack = normalizeGlobalSearch(JSON.stringify(item)); }catch(e){ return; }
-      if(!haystack.includes(normalized)) return;
-      matches.push({...source.get(item), section:source.section, inputId:source.inputId, kind:source.kind});
-    });
-  };
-
-  if(canAccessSection('contribuables', role)){
-    addRecords(contribuables, {section:'contribuables',inputId:'contribSearch',kind:'Contribuable',get:item=>({label:item.nomRaisonSociale || item.nom || 'Contribuable',detail:[item.niu,item.activitePrincipale].filter(Boolean).join(' · ')})});
-  }
-  if(canAccessSection('documents', role)){
-    addRecords(documents, {section:'documents',inputId:'docSearch',kind:'Document',get:item=>({label:item.nom || item.fichier || 'Document',detail:[item.type,item.contrib,item.fournisseur].filter(Boolean).join(' · ')})});
-  }
-  if(canAccessSection('archives', role)){
-    const archiveSource = Array.isArray(trashItems) && trashItems.length ? trashItems : archivedDocuments;
-    addRecords(archiveSource, {section:'archives',inputId:'archiveSearch',kind:'Corbeille',get:item=>({label:item.title || item.nom || item.fichier || 'Élément archivé',detail:[item.type_label || item.type, item.subtitle || item.contrib].filter(Boolean).join(' · ')})});
-  }
-  if(canAccessSection('declarations', role)){
-    addRecords(obligations, {section:'declarations',inputId:'oblSearch',kind:'Obligation',get:item=>({label:[item.contribuable_nom,item.type_nom].filter(Boolean).join(' · ') || 'Obligation',detail:[item.periode,item.annee,item.statut].filter(Boolean).join(' · ')})});
-  }
-  if(canAccessSection('declarationTypes', role)){
-    addRecords(trackedDocTypes, {section:'declarationTypes',kind:'Type d’obligation',get:item=>({label:item.nom || 'Type d’obligation',detail:[item.organisme_defaut,item.periodicite].filter(Boolean).join(' · ')})});
-  }
-  if(canAccessSection('comptes', role)){
-    addRecords(users, {section:'comptes',inputId:'userSearch',kind:'Compte',get:item=>({label:item.nom || 'Compte utilisateur',detail:[item.email,item.role].filter(Boolean).join(' · ')})});
-  }
-
-  globalSearchMatches = matches.slice(0,8);
-  results.replaceChildren();
-  if(!globalSearchMatches.length){
-    const empty = document.createElement('div');
-    empty.className = 'appbar-search-empty';
-    empty.textContent = 'Aucun résultat';
-    results.appendChild(empty);
-  }else{
-    globalSearchMatches.forEach((match,index)=>{
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'appbar-search-result';
-      button.setAttribute('role','option');
-      button.setAttribute('aria-selected', index===0 ? 'true' : 'false');
-      const title = document.createElement('strong');
-      title.textContent = match.label;
-      const detail = document.createElement('span');
-      detail.textContent = match.kind==='page' ? `Module · ${match.detail}` : `Donnée · ${match.kind} · ${match.detail || 'Ouvrir les résultats'}`;
-      button.append(title,detail);
-      button.addEventListener('click',()=>openGlobalSearchMatch(match));
-      results.appendChild(button);
-    });
-  }
-  results.hidden = false;
-  input.setAttribute('aria-expanded','true');
-  clear.hidden = false;
-}
-
-function openGlobalSearchMatch(match){
-  if(match.inputId){
-    try{
-      sessionStorage.setItem('fiscaltrack-global-search',JSON.stringify({section:match.section,inputId:match.inputId,query:document.getElementById('globalSearchInput').value}));
-    }catch(e){}
-  }
-  document.getElementById('globalSearchResults').hidden = true;
-  goTo(match.section);
-}
-
-const globalSearchInput = document.getElementById('globalSearchInput');
-const globalSearchClear = document.getElementById('globalSearchClear');
-const globalSearchResults = document.getElementById('globalSearchResults');
-const globalSearchControl = document.querySelector('.appbar-search-control');
-if(globalSearchControl) globalSearchControl.addEventListener('click',()=>globalSearchInput.focus());
-if(globalSearchInput){
-  globalSearchInput.addEventListener('input',()=>renderGlobalSearch(globalSearchInput.value));
-  globalSearchInput.addEventListener('focus',()=>renderGlobalSearch(globalSearchInput.value));
-  globalSearchInput.addEventListener('keydown',event=>{
-    if(event.key==='Escape'){
-      globalSearchInput.value='';
-      renderGlobalSearch('');
-    }else if(event.key==='ArrowDown' && !globalSearchResults.hidden){
-      event.preventDefault();
-      globalSearchResults.querySelector('.appbar-search-result')?.focus();
-    }else if(event.key==='Enter' && globalSearchMatches.length){
-      event.preventDefault();
-      openGlobalSearchMatch(globalSearchMatches[0]);
-    }
-  });
-}
-if(globalSearchClear) globalSearchClear.addEventListener('click',()=>{
-  globalSearchInput.value='';
-  renderGlobalSearch('');
-  globalSearchInput.focus();
-});
-document.addEventListener('click',event=>{
-  if(!document.getElementById('globalSearch')?.contains(event.target)) renderGlobalSearch('');
-});
-window.addEventListener('load',()=>{
-  let pending;
-  try{
-    pending = JSON.parse(sessionStorage.getItem('fiscaltrack-global-search') || 'null');
-    sessionStorage.removeItem('fiscaltrack-global-search');
-  }catch(e){ return; }
-  if(!pending || new URL(sectionRoutes[pending.section],location.href).pathname!==location.pathname) return;
-  const destinationInput = document.getElementById(pending.inputId);
-  if(!destinationInput) return;
-  destinationInput.value = pending.query;
-  destinationInput.dispatchEvent(new Event('input',{bubbles:true}));
-  destinationInput.focus();
-});
 
 function toggleDeclarationMenu(force){
   const menu = document.getElementById('declarationMenu');
@@ -1403,61 +1164,70 @@ function applyRole(role){
 // Rôle issu de la session Laravel
 applyRole(authUser.role || 'admin');
 document.getElementById('userNameLabel').textContent = authUser.name;
-const userAvatarInitials = document.getElementById('userAvatarInitials');
-if(userAvatarInitials) userAvatarInitials.textContent = initials(authUser.name);
+document.getElementById('appbarPhotoInitials').textContent = initials(authUser.name);
+async function uploadProfilePhoto(input){
+  const file = input && input.files ? input.files[0] : null;
+  if(!file) return;
+  const allowedTypes = ['image/jpeg','image/png','image/webp'];
+  if(!allowedTypes.includes(file.type)){
+    showAppToast('Choisissez une image JPG, PNG ou WebP.', 'error');
+    input.value = '';
+    return;
+  }
+  if(file.size > 2 * 1024 * 1024){
+    showAppToast('La photo ne doit pas dépasser 2 Mo.', 'error');
+    input.value = '';
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('photo', file);
+  try{
+    const response = await fetch('/profile/photo', {
+      method:'POST',
+      headers:{'X-CSRF-TOKEN':csrfToken,'Accept':'application/json','X-Requested-With':'XMLHttpRequest'},
+      body:formData,
+    });
+    const data = await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(apiErrorMessage(response, data));
+
+    authUser.photo_url = data.profile.photo_url;
+    const sidebarPhoto = document.getElementById('sidebarProfilePhoto');
+    const sidebarInitials = document.getElementById('sidebarPhotoInitials');
+    if(sidebarPhoto){ sidebarPhoto.src = data.profile.photo_url; sidebarPhoto.style.display = 'block'; }
+    if(sidebarInitials) sidebarInitials.style.display = 'none';
+
+    const appbarPhoto = document.getElementById('appbarProfilePhoto');
+    const appbarInitials = document.getElementById('appbarPhotoInitials');
+    if(appbarPhoto){ appbarPhoto.src = data.profile.photo_url; appbarPhoto.style.display = 'block'; }
+    if(appbarInitials) appbarInitials.style.display = 'none';
+
+    const profilePhoto = document.getElementById('profileAvatarPhoto');
+    const profileInitials = document.getElementById('profileAvatarInitials');
+    if(profilePhoto){ profilePhoto.src = data.profile.photo_url; profilePhoto.style.display = 'block'; }
+    if(profileInitials) profileInitials.style.display = 'none';
+    if(typeof profileData !== 'undefined') profileData.photo_url = data.profile.photo_url;
+    showAppToast(data.message || 'Photo de profil mise à jour.', 'success');
+  }catch(error){
+    showAppToast(error.message || 'Impossible de modifier la photo.', 'error');
+  }finally{
+    input.value = '';
+  }
+}
 
 const menuToggleBtn = document.getElementById('menuToggle');
 const sidebar = document.getElementById('sidebar');
-const sidebarBackdrop = document.getElementById('sidebarBackdrop');
-const appShell = document.querySelector('.shell');
-const compactNavigation = window.matchMedia('(max-width:760px)');
-function setMenuOpen(open){
-  if(!menuToggleBtn || !sidebar || !appShell) return;
-  if(compactNavigation.matches){
-    appShell.classList.remove('sidebar-collapsed');
-    sidebar.classList.toggle('open', open);
-    if(sidebarBackdrop) sidebarBackdrop.classList.toggle('open', open);
-  }else{
-    sidebar.classList.remove('open');
-    if(sidebarBackdrop) sidebarBackdrop.classList.remove('open');
-    appShell.classList.toggle('sidebar-collapsed', !open);
-  }
-  const label = open ? 'Fermer le menu' : 'Ouvrir le menu';
-  menuToggleBtn.setAttribute('aria-expanded', String(open));
-  menuToggleBtn.setAttribute('aria-label', label);
-  menuToggleBtn.title = label;
-  const icon = document.getElementById('menuToggleIcon');
-  if(icon) icon.setAttribute('href', open ? '#i-x' : '#i-menu');
+const mobileNavBackdrop = document.getElementById('mobileNavBackdrop');
+function setMobileNavOpen(open){
+  if(!sidebar || !menuToggleBtn) return;
+  sidebar.classList.toggle('open', open);
+  document.body.classList.toggle('mobile-nav-open', open);
+  menuToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  menuToggleBtn.setAttribute('aria-label', open ? 'Fermer le menu de navigation' : 'Ouvrir le menu de navigation');
 }
-if(menuToggleBtn && sidebar && appShell){
-  setMenuOpen(!compactNavigation.matches);
-  menuToggleBtn.addEventListener('click', ()=>setMenuOpen(menuToggleBtn.getAttribute('aria-expanded') !== 'true'));
-  if(sidebarBackdrop){
-    sidebarBackdrop.addEventListener('click', ()=>setMenuOpen(false));
-  }
-  sidebar.querySelectorAll('a.nav-item, a.sidebar-profile').forEach(link=>{
-    link.addEventListener('click', ()=>{
-      if(compactNavigation.matches) setMenuOpen(false);
-    });
-  });
-  const syncNavigationOnResize = ()=>setMenuOpen(!compactNavigation.matches);
-  if(typeof compactNavigation.addEventListener === 'function'){
-    compactNavigation.addEventListener('change', syncNavigationOnResize);
-  }else{
-    compactNavigation.addListener(syncNavigationOnResize);
-  }
-  document.addEventListener('click', event=>{
-    if(compactNavigation.matches && sidebar.classList.contains('open')
-      && !sidebar.contains(event.target) && !menuToggleBtn.contains(event.target)){
-      setMenuOpen(false);
-    }
-  });
-  document.addEventListener('keydown', event=>{
-    if(event.key === 'Escape' && compactNavigation.matches && sidebar.classList.contains('open')){
-      setMenuOpen(false);
-    }
-  });
-}
+if(menuToggleBtn) menuToggleBtn.addEventListener('click', ()=>setMobileNavOpen(!sidebar.classList.contains('open')));
+if(mobileNavBackdrop) mobileNavBackdrop.addEventListener('click', ()=>setMobileNavOpen(false));
+if(sidebar) sidebar.querySelectorAll('a').forEach(link=>link.addEventListener('click', ()=>setMobileNavOpen(false)));
 
 /* ================= MODE SOMBRE ================= */
 function applyDarkMode(on){
@@ -1590,14 +1360,6 @@ const translations = {
     'Aucun résultat pour ces filtres.':'No result for these filters.', 'Joindre justificatif':'Attach document',
     'Renouveler la déclaration':'Renew declaration', 'Supprimer définitivement':'Delete permanently',
     'Ouvrir vérification':'Open verification', 'Éditer le lien':'Edit link',
-    'Lien de vérification':'Verification link',
-    'Enregistrer le lien de vérification':'Save verification link',
-    'Modifier le lien de vérification':'Edit verification link',
-    'Ouvrir le lien de vérification':'Open verification link',
-    'Lien de vérification retiré.':'Verification link removed.',
-    'Vérifier en ligne':'Verify online',
-    'URL de vérification':'Verification URL',
-    'Ouvrir le lien':'Open link',
     'Créez d\'abord une obligation pour ce contribuable.':'Create an obligation for this taxpayer first.',
     'Aucun lien de vérification enregistré.':'No verification link saved.', 'Précisez l\'organisme :':'Specify the organization:',
     'Le libellé est obligatoire.':'The label is required.', 'Retirer':'Remove', 'Retirer «':'Remove “',
@@ -1655,36 +1417,12 @@ const translations = {
     'Ex : Quittance IGS T2 2026':'e.g. IGS Q2 2026 receipt', 'Précisez le type de document':'Specify the document type',
     'Laissée vide = calcul auto selon périodicité.':'Leave blank to calculate automatically from frequency.',
     'Si joint, le statut passe automatiquement à « Justificatif déposé ».':'When attached, the status automatically becomes “Document submitted”.',
-    'Le dépôt d\'une pièce clôture automatiquement l\'obligation.':'Uploading a document automatically closes the obligation.',
-    'Chargement en cours…':'Loading…',
-    'Chargement de la page…':'Loading page…',
-    'Préparation du téléchargement…':'Preparing download…',
-    'Préparation de l’export…':'Preparing export…',
-    'Déconnexion en cours…':'Signing out…'
+    'Le dépôt d\'une pièce clôture automatiquement l\'obligation.':'Uploading a document automatically closes the obligation.'
   }
 };
 const originalTextNodes = new WeakMap();
 const originalAttributes = new WeakMap();
 let currentLanguage = 'fr';
-let hasTranslatedFromFrench = false;
-function escapeHtml(value){
-  return String(value == null ? '' : value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-}
-function safeUrl(url){
-  const raw = String(url || '').trim();
-  if(!raw) return '';
-  if(raw.startsWith('/')) return raw;
-  try{
-    const parsed = new URL(raw, window.location.origin);
-    if(['http:', 'https:'].includes(parsed.protocol)) return parsed.href;
-  }catch(e){}
-  return '';
-}
 function translateValue(value, language){
   const table = translations[language] || {};
   if(table[value]) return table[value];
@@ -1692,10 +1430,7 @@ function translateValue(value, language){
     return result.split(key).join(table[key]);
   }, value);
 }
-window.translateFiscalTrack = value=>translateValue(String(value), currentLanguage);
 function translatePage(language){
-  if(language === 'fr' && !hasTranslatedFromFrench) return;
-  if(language !== 'fr') hasTranslatedFromFrench = true;
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const textNodes = [];
   let node;
@@ -1722,7 +1457,6 @@ function translatePage(language){
       if(element.getAttribute(attribute) !== nextValue) element.setAttribute(attribute, nextValue);
     });
   });
-  if(language === 'fr') hasTranslatedFromFrench = false;
 }
 function applyLanguage(language){
   const normalized = language === 'en' ? 'en' : 'fr';
@@ -1740,12 +1474,8 @@ function apiErrorMessage(response, data, fallback){
   if(response.status === 419){
     return 'La session a expiré ou le jeton de sécurité est invalide. Rechargez la page et reconnectez-vous.';
   }
-  if(data.errors && (!data.message || data.message === 'The given data was invalid.')){
-    const joined = Object.values(data.errors).flat().join('\n');
-    if(joined) return joined;
-  }
-  return data.message
-    || (data.errors && Object.values(data.errors).flat().join('\n'))
+  return (data.errors && Object.values(data.errors).flat().join('\n'))
+    || data.message
     || fallback
     || 'Une erreur est survenue.';
 }
@@ -1764,7 +1494,58 @@ function hideAppToast(){
   if(toast) toast.classList.remove('open');
   clearTimeout(toastTimer);
 }
+function appDialog(kind, message, initialValue){
+  const backdrop = document.getElementById('appDialogBackdrop');
+  const title = document.getElementById('appDialogTitle');
+  const body = document.getElementById('appDialogMessage');
+  const input = document.getElementById('appDialogInput');
+  const cancel = document.getElementById('appDialogCancel');
+  const confirm = document.getElementById('appDialogConfirm');
+  const isPrompt = kind === 'prompt';
+  title.textContent = translateValue(isPrompt ? 'Saisie requise' : 'Confirmation', currentLanguage);
+  body.textContent = translateValue(String(message), currentLanguage);
+  input.hidden = !isPrompt;
+  input.value = initialValue == null ? '' : initialValue;
+  cancel.textContent = translateValue('Annuler', currentLanguage);
+  confirm.textContent = translateValue(isPrompt ? 'Valider' : 'Confirmer', currentLanguage);
+  backdrop.hidden = false;
+  document.body.style.overflow = 'hidden';
+
+  return new Promise(resolve=>{
+    let settled = false;
+    const finish = accepted=>{
+      if(settled) return;
+      settled = true;
+      backdrop.hidden = true;
+      document.body.style.overflow = '';
+      cancel.removeEventListener('click', onCancel);
+      confirm.removeEventListener('click', onConfirm);
+      backdrop.removeEventListener('click', onBackdrop);
+      document.removeEventListener('keydown', onKeydown);
+      resolve(kind === 'confirm' ? accepted : (accepted ? input.value : null));
+    };
+    const onCancel = ()=>finish(false);
+    const onConfirm = ()=>finish(true);
+    const onBackdrop = event=>{if(event.target === backdrop) finish(false);};
+    const onKeydown = event=>{
+      if(event.key === 'Escape') finish(false);
+      if(event.key === 'Enter' && isPrompt) finish(true);
+    };
+    cancel.addEventListener('click', onCancel);
+    confirm.addEventListener('click', onConfirm);
+    backdrop.addEventListener('click', onBackdrop);
+    document.addEventListener('keydown', onKeydown);
+    (isPrompt ? input : confirm).focus();
+  });
+}
 window.alert = message=>showAppToast(message, 'error');
+window.appConfirm = message=>appDialog('confirm', message);
+window.appPrompt = (message, value)=>appDialog('prompt', message, value);
+const logoutForm = document.getElementById('logout-form');
+if(logoutForm) logoutForm.addEventListener('submit', async event=>{
+  event.preventDefault();
+  if(await window.appConfirm('Voulez-vous vraiment vous déconnecter ?')) logoutForm.submit();
+});
 @if (session('app_notice'))
 showAppToast(@json(session('app_notice.message')), @json(session('app_notice.type', 'success')));
 @endif
@@ -1837,6 +1618,9 @@ document.addEventListener('click', ()=>{
 /* ================= RENDER: NOTIFICATIONS ================= */
 const notifIcons = {warn:'i-alert', late:'i-alert', ok:'i-check'};
 function renderNotifications(){
+  if(!notificationsApiLoaded && !notifications.length && obligations.length){
+    notifications = buildNotificationsFromObligations();
+  }
   let list = notifications.slice();
   try{
     if(localStorage.getItem('fiscaltrack-notif-late')==='0'){
@@ -1857,9 +1641,9 @@ function renderNotifications(){
   }
 
   const build = () => list.length ? list.map(n=>`
-    <div class="notif-item ${escapeHtml(n.tone)} ${n.unread?'unread':''}" ${n.obligation_id?`onclick="goTo('declarations')" style="cursor:pointer"`:''}>
-      <div class="ic"><svg><use href="#${escapeHtml(notifIcons[n.tone]||'i-alert')}"/></svg></div>
-      <div class="txt"><b>${escapeHtml(n.title)}</b><br>${escapeHtml(n.text)}<div class="when">${escapeHtml(n.when||'')}</div></div>
+    <div class="notif-item ${n.tone} ${n.unread?'unread':''}" ${n.obligation_id?`onclick="goTo('declarations')" style="cursor:pointer"`:''}>
+      <div class="ic"><svg><use href="#${notifIcons[n.tone]||'i-alert'}"/></svg></div>
+      <div class="txt"><b>${n.title}</b><br>${n.text}<div class="when">${n.when||''}</div></div>
     </div>`).join('') : `<div class="empty" style="padding:16px;text-align:center;color:var(--text-400);font-size:12.5px;">Aucune alerte d'échéance pour le moment.</div>`;
   const notifList = document.getElementById('notifList');
   if(notifList) notifList.innerHTML = build();
@@ -1872,15 +1656,19 @@ async function markAllRead(){
       method:'POST',
       headers:{ 'Accept':'application/json', 'X-CSRF-TOKEN': csrfToken, 'X-Requested-With':'XMLHttpRequest' }
     });
-    const data = await res.json().catch(()=>({}));
-    if(!res.ok){
-      throw new Error(data.message || 'Impossible de marquer les notifications comme lues.');
+    if(res.ok){
+      const data = await res.json();
+      if(Array.isArray(data.notifications)){
+        notifications = data.notifications;
+        notificationsApiLoaded = true;
+      }
+    } else {
+      notifications.forEach(n=>{ n.unread=false; });
     }
-    notifications = Array.isArray(data.notifications) ? data.notifications : [];
-    renderNotifications();
   }catch(e){
-    showAppToast(e.message || 'Impossible de marquer les notifications comme lues.', 'error');
+    notifications.forEach(n=>{ n.unread=false; });
   }
+  renderNotifications();
 }
 const markAllReadBtn = document.getElementById('markAllRead');
 if(markAllReadBtn) markAllReadBtn.addEventListener('click', markAllRead);
@@ -1904,7 +1692,7 @@ function renderTimeline(){
     return `<div class="tl-row">
       <div class="tl-date"><div class="d">${pad2(echeance.getDate())}</div><div class="m">${months[echeance.getMonth()+1]}</div></div>
       <div>
-        <div class="tl-info"><b>${escapeHtml(o.contribuable_nom)}</b><span>${escapeHtml(o.type_nom)} · ${escapeHtml(o.periode_label || o.periode)} ${Number(o.annee)||''} · ${piece}</span></div>
+        <div class="tl-info"><b>${o.contribuable_nom}</b><span>${o.type_nom} · ${o.periode_label || o.periode} ${o.annee} · ${piece}</span></div>
         <div class="tl-bar" style="margin-top:6px;"><i style="width:${eff==='penalite'?100:40}%;${eff==='penalite'?'background:var(--red)':''}"></i></div>
       </div>
       <span class="badge ${badgeClass(badge === 'justificatif_depose' ? 'declare' : badge)}">${statutLabel(badge)}</span>
@@ -1916,7 +1704,7 @@ function renderFeed(){
   const alerts = (notifications.length ? notifications : buildNotificationsFromObligations()).slice(0,8);
   document.getElementById('activityFeed').innerHTML = alerts.length ? alerts.map(a=>`
     <div class="feed-item"><div class="feed-dot"></div>
-      <div><p><b>${escapeHtml(a.title)}</b> — ${escapeHtml(a.text)}</p><time>${escapeHtml(a.when||'')}</time></div>
+      <div><p><b>${a.title}</b> — ${a.text}</p><time>${a.when||''}</time></div>
     </div>`).join('') : `<div class="empty" style="padding:24px;text-align:center;color:var(--text-400);font-size:12.5px;">Aucune alerte prioritaire.</div>`;
 }
 function renderKPIs(){
@@ -1925,16 +1713,19 @@ function renderKPIs(){
   const open = obligations.filter(o=>o.statut!=='declare' && o.statut!=='justificatif_depose');
   const retards = open.filter(o=>o.echeance_bucket==='retard' || o.statut_effectif==='penalite').length;
   const proches = open.filter(o=>o.echeance_bucket==='proche' || o.echeance_bucket==='aujourdhui').length;
+  const sansPiece = open.filter(o=>!o.has_justificatif).length;
   const cloturees = obligations.filter(o=>o.statut==='declare' || o.statut==='justificatif_depose').length;
   const total = obligations.length;
-  const metric = (value, denominator)=>`${value} / ${denominator}`;
+  const conf = total ? Math.round((cloturees/total)*100) : null;
 
-  setText('kpiContribuables', metric(k.contribuables_actifs != null ? k.contribuables_actifs : contribuables.filter(c=>c.statut==='active').length, k.contribuables_total != null ? k.contribuables_total : contribuables.length));
-  setText('kpiDeclarationsEnAttente', metric(k.obligations_en_attente != null ? k.obligations_en_attente : open.length, k.obligations_total != null ? k.obligations_total : total));
-  setText('kpiRetards', metric(k.obligations_en_retard != null ? k.obligations_en_retard : retards, k.obligations_total != null ? k.obligations_total : total));
-  setText('kpiProches', metric(k.obligations_proches != null ? k.obligations_proches + (k.obligations_aujourdhui||0) : proches, k.obligations_total != null ? k.obligations_total : total));
-  setText('kpiDocuments', metric(k.documents_ged != null ? k.documents_ged : documents.length, k.documents_total != null ? k.documents_total : documents.length));
-  setText('kpiCloturees', metric(k.obligations_cloturees != null ? k.obligations_cloturees : cloturees, k.obligations_total != null ? k.obligations_total : total));
+  setText('kpiContribuables', k.contribuables_actifs != null ? k.contribuables_actifs : contribuables.filter(c=>c.statut==='active').length);
+  setText('kpiDeclarationsEnAttente', k.obligations_en_attente != null ? k.obligations_en_attente : open.length);
+  setText('kpiRetards', k.obligations_en_retard != null ? k.obligations_en_retard : retards);
+  setText('kpiProches', k.obligations_proches != null ? (k.obligations_proches + (k.obligations_aujourdhui||0)) : proches);
+  setText('kpiSansPiece', k.sans_justificatif != null ? k.sans_justificatif : sansPiece);
+  setText('kpiDocuments', k.documents_ged != null ? k.documents_ged : documents.length);
+  setText('kpiConformite', (k.taux_conformite != null ? k.taux_conformite : conf) != null ? ((k.taux_conformite != null ? k.taux_conformite : conf)+'%') : '—');
+  setText('kpiCloturees', k.obligations_cloturees != null ? k.obligations_cloturees : cloturees);
 }
 function setText(id, val){
   const el = document.getElementById(id);
@@ -2110,20 +1901,20 @@ function showCalendarDay(day, fromRender){
     const joursTxt = jours==null ? '—' : (jours<0 ? `Retard ${-jours} j` : (jours===0 ? "Aujourd'hui" : `J−${jours}`));
     const piece = o.has_justificatif ? 'Justificatif joint' : 'Pièce manquante';
     const montant = o.montant != null ? fmtFCFA(o.montant) : '—';
-    return `<article class="cal-card sev-${escapeHtml(sev)}">
+    return `<article class="cal-card sev-${sev}">
       <div class="cal-card-top">
-        <div class="title">${escapeHtml(o.type_nom)}</div>
-        <span class="badge ${badgeClass(badge === 'justificatif_depose' ? 'declare' : badge)}">${escapeHtml(statutLabel(badge))}</span>
+        <div class="title">${o.type_nom}</div>
+        <span class="badge ${badgeClass(badge === 'justificatif_depose' ? 'declare' : badge)}">${statutLabel(badge)}</span>
       </div>
       <div class="cal-card-meta">
-        <span><b>${escapeHtml(o.contribuable_nom)}</b></span>
-        <span>${escapeHtml(o.periode_label||o.periode)} ${Number(o.annee)||''}</span>
-        <span>${escapeHtml(o.organisme||'—')}</span>
-        <span>${escapeHtml(joursTxt)}</span>
+        <span><b>${o.contribuable_nom}</b></span>
+        <span>${o.periode_label||o.periode} ${o.annee}</span>
+        <span>${o.organisme||'—'}</span>
+        <span>${joursTxt}</span>
         <span>${piece}</span>
       </div>
       <div class="cal-card-foot">
-        <span class="mono">${escapeHtml(montant)}</span>
+        <span class="mono">${montant}</span>
         <a class="btn btn-ghost" href="{{ route('declarations.index') }}" style="padding:5px 10px;font-size:11.5px;text-decoration:none;">Ouvrir le suivi</a>
       </div>
     </article>`;
@@ -2176,7 +1967,7 @@ function renderContribuables(){
   const regime = document.getElementById('contribFilterRegime')?.value || '';
   const standardRegimes = ['Réel','Simplifié','Classe','Classe 1','Classe 2','Classe 3','Classe 4','Classe 5','Classe 6','Classe 7','Classe 8','Classe 9','IGS Classe','NON PROFESSIONNEL'];
   const rows = contribuables.filter(c=>
-    [c.nomRaisonSociale,c.prenomSigle,c.email,c.niu,c.activitePrincipale,c.regime,c.centreRattachement,c.ville,c.quartier,c.lieuxDit]
+    [c.nomRaisonSociale,c.prenomSigle,c.niu,c.activitePrincipale,c.regime,c.centreRattachement,c.ville,c.quartier,c.lieuxDit]
       .some(value=>String(value||'').toLowerCase().includes(q)) &&
     String(c.niu||'').toLowerCase().includes(niu) &&
     (!regime || (regime === 'Autre' ? !standardRegimes.includes(c.regime) : c.regime===regime))
@@ -2186,64 +1977,34 @@ function renderContribuables(){
     const idx = contribuables.indexOf(c);
     return `
     <tr>
-      ${authUser.role==='admin' ? `<td><input class="contrib-select" type="checkbox" value="${Number(c.id)}" aria-label="Sélectionner ${escapeHtml(d(c.nomRaisonSociale))}"></td>` : ''}
-      <td class="name-cell">${escapeHtml(d(c.nomRaisonSociale))}</td>
-      <td>${escapeHtml(d(c.prenomSigle))}</td>
-      <td>${escapeHtml(d(c.email))}</td>
-      <td class="mono">${escapeHtml(d(c.niu))}</td>
-      <td>${escapeHtml(d(c.activitePrincipale))}</td>
-      <td>${escapeHtml(d(c.regime))}</td>
-      <td>${escapeHtml(d(c.centreRattachement))}</td>
-      <td>${escapeHtml(d(c.ville))}</td>
-      <td>${escapeHtml(d(c.quartier))}</td>
-      <td>${escapeHtml(d(c.lieuxDit))}</td>
-      <td>${Number(c.obligations_count)||0}</td>
-      <td>${Number(c.documents_count)||0}</td>
-      <td>${c.last_download_at ? 'Téléchargé le '+escapeHtml(c.last_download_at) : 'Non téléchargé'}</td>
+      <td class="name-cell">${d(c.nomRaisonSociale)}</td>
+      <td>${d(c.prenomSigle)}</td>
+      <td class="mono">${d(c.niu)}</td>
+      <td>${d(c.activitePrincipale)}</td>
+      <td>${d(c.regime)}</td>
+      <td>${d(c.centreRattachement)}</td>
+      <td>${d(c.ville)}</td>
+      <td>${d(c.quartier)}</td>
+      <td>${d(c.lieuxDit)}</td>
       <td class="print-hide">
         <div class="row-actions">
-          <button class="mini-btn" title="Consulter la fiche complète" aria-label="Consulter la fiche complète" onclick="consultContribuable(${idx})"><svg><use href="#i-eye"/></svg></button>
-          <a class="mini-btn" title="Télécharger la fiche (PDF)" aria-label="Télécharger la fiche (PDF)" href="/contribuables/${Number(c.id)}/fiche/download"><svg><use href="#i-download"/></svg></a>
+          <button class="mini-btn" title="Consulter" onclick="consultContribuable(${idx})"><svg><use href="#i-eye"/></svg></button>
           <button class="mini-btn" title="Modifier" onclick="editContribuable(${idx})"><svg><use href="#i-edit"/></svg></button>
-          ${authUser.role==='admin' ? `<button class="mini-btn" title="Supprimer" onclick="deleteContribuable(${idx})"><svg><use href="#i-trash"/></svg></button>` : ''}
+          <button class="mini-btn" title="Supprimer" onclick="deleteContribuable(${idx})"><svg><use href="#i-trash"/></svg></button>
         </div>
       </td>
     </tr>`;
-  }).join('') : `<tr><td colspan="${authUser.role==='admin' ? 15 : 14}" class="empty">Aucun contribuable ne correspond à votre recherche. Cliquez sur « Ajouter un contribuable » pour commencer.</td></tr>`;
+  }).join('') : `<tr><td colspan="10" class="empty">Aucun contribuable ne correspond à votre recherche. Cliquez sur « Ajouter un contribuable » pour commencer.</td></tr>`;
 }
 async function deleteContribuable(i){
-  if(!await appConfirm('Déplacer ce contribuable vers les archives (corbeille) ? Vous pourrez le restaurer ou le supprimer définitivement depuis Archives.')) return;
+  if(!await appConfirm('Supprimer ce contribuable du dossier ?')) return;
   try{
     await apiUsers(`/contribuables/${contribuables[i].id}`, 'DELETE');
-    const removed = contribuables[i];
     contribuables.splice(i,1);
-    obligations = obligations.filter(o=>Number(o.contribuable_id)!==Number(removed.id));
-    documents = documents.filter(d=>Number(d.contribuable_id)!==Number(removed.id));
     renderContribuables();
-    renderDocuments();
-    syncMatrixFromObligations();
-    refreshSuiviUI();
-    showAppToast('Contribuable déplacé dans les archives (corbeille).', 'success');
+    renderKPIs();
+    showAppToast('Contribuable supprimé avec succès.', 'success');
   }catch(e){ alert(e.message); }
-}
-async function runContribuableBulkDelete(){
-  const ids = Array.from(document.querySelectorAll('#contribTbody .contrib-select:checked')).map(input=>Number(input.value));
-  if(!ids.length){ showAppToast('Sélectionnez au moins un contribuable.', 'info'); return; }
-  if(!await appConfirm(`Déplacer ${ids.length} contribuable(s) vers les archives (corbeille) ?`)) return;
-  try{
-    const data = await apiUsers('/contribuables/bulk', 'POST', {ids});
-    const selected = new Set(data.ids.map(Number));
-    contribuables = contribuables.filter(contribuable=>!selected.has(Number(contribuable.id)));
-    obligations = obligations.filter(obligation=>!selected.has(Number(obligation.contribuable_id)));
-    documents = documents.filter(document=>!selected.has(Number(document.contribuable_id)));
-    renderContribuables();
-    renderDocuments();
-    renderArchives();
-    renderObligationsList();
-    syncMatrixFromObligations();
-    refreshSuiviUI();
-    showAppToast(`${data.count} contribuable(s) déplacé(s) dans les archives (corbeille).`, 'success');
-  }catch(e){ showAppToast(e.message, 'error'); }
 }
 function resetContribuables(){
   const search = document.getElementById('contribSearch');
@@ -2257,12 +2018,12 @@ function resetContribuables(){
 
 /* ---- Export du répertoire contribuables ---- */
 function contribExportHeader(){
-  return ['Nom/Raison sociale','Prénom/Sigle','E-mail','NIU','Activité principale','Régime',
+  return ['Nom/Raison sociale','Prénom/Sigle','NIU','Activité principale','Régime',
     'Centre de rattachement','Ville','Quartier','Lieux-dit'];
 }
 function contribExportRows(){
   return contribuables.map(c=>[
-    c.nomRaisonSociale||c.nom||'—', c.prenomSigle||'—', c.email||'—', c.niu||'—', c.activitePrincipale||'—',
+    c.nomRaisonSociale||c.nom||'—', c.prenomSigle||'—', c.niu||'—', c.activitePrincipale||'—',
     c.regime||'—', c.centreRattachement||'—', c.ville||'—', c.quartier||'—', c.lieuxDit||'—'
   ]);
 }
@@ -2310,56 +2071,19 @@ function renderDocuments(){
     const idx = documents.indexOf(d);
     return `
     <tr>
-      <td><input class="doc-select" type="checkbox" value="${Number(d.id)}" aria-label="Sélectionner ${escapeHtml(d.nom)}"></td>
-      <td><div class="cell-strong">${escapeHtml(d.nom)}</div><div class="cell-sub">${escapeHtml(d.type)}</div></td>
-      <td>${escapeHtml(d.contrib)}</td>
-      <td>${escapeHtml(d.fournisseur)}</td>
-      <td class="mono">${d.montant?escapeHtml(fmtFCFA(d.montant)):'—'}</td>
-      <td>${escapeHtml(d.date)}</td>
-      <td>${escapeHtml(d.dateModif || d.date)}</td>
+      <td><div class="cell-strong">${d.nom}</div><div class="cell-sub">${d.type}</div></td>
+      <td>${d.contrib}</td>
+      <td>${d.fournisseur}</td>
+      <td class="mono">${d.montant?fmtFCFA(d.montant):'—'}</td>
+      <td>${d.date}</td>
+      <td>${d.dateModif || d.date}</td>
       <td><div class="row-actions">
         <button class="mini-btn" title="Aperçu" onclick="viewDocument(${idx})"><svg><use href="#i-eye"/></svg></button>
         <button class="mini-btn" title="Modifier" onclick="editDocument(${idx})"><svg><use href="#i-edit"/></svg></button>
         <button class="mini-btn" title="Archiver" onclick="archiveDocument(${idx})"><svg><use href="#i-archive"/></svg></button>
       </div></td>
     </tr>`;
-  }).join('') : `<tr><td colspan="8" class="empty">Aucun document ne correspond à votre recherche.</td></tr>`;
-}
-function toggleDocumentSelection(tbodyId, checked){
-  const tbody = document.getElementById(tbodyId);
-  if(tbody) tbody.querySelectorAll('.doc-select').forEach(input=>input.checked=checked);
-}
-function toggleTableSelection(tbodyId, selector, checked){
-  const tbody = document.getElementById(tbodyId);
-  if(tbody) tbody.querySelectorAll(selector).forEach(input=>input.checked=checked);
-}
-async function runDocumentBulk(action, tbodyId){
-  if(tbodyId === 'archiveTbody' && document.querySelector('#archiveTbody .trash-select')){
-    return runTrashBulk(action);
-  }
-  const tbody = document.getElementById(tbodyId);
-  const ids = tbody ? Array.from(tbody.querySelectorAll('.doc-select:checked')).map(input=>Number(input.value)) : [];
-  if(!ids.length){ showAppToast('Sélectionnez au moins un document.', 'info'); return; }
-  const labels = {archive:'archiver',restore:'restaurer',delete:'supprimer définitivement'};
-  if(!await appConfirm(`Confirmer : ${labels[action]} ${ids.length} document(s) ?`)) return;
-  try{
-    const data = await apiUsers('/documents/bulk', 'POST', {action, ids});
-    const selected = new Set(data.ids.map(Number));
-    if(action === 'archive'){
-      documents = documents.filter(doc=>!selected.has(Number(doc.id)));
-      archivedDocuments = data.documents.concat(archivedDocuments.filter(doc=>!selected.has(Number(doc.id))));
-    }else if(action === 'restore'){
-      archivedDocuments = archivedDocuments.filter(doc=>!selected.has(Number(doc.id)));
-      documents = data.documents.concat(documents.filter(doc=>!selected.has(Number(doc.id))));
-    }else{
-      documents = documents.filter(doc=>!selected.has(Number(doc.id)));
-      archivedDocuments = archivedDocuments.filter(doc=>!selected.has(Number(doc.id)));
-    }
-    renderDocuments();
-    renderArchives();
-    renderKPIs();
-    showAppToast(`${data.count} document(s) traité(s).`, 'success');
-  }catch(error){ showAppToast(error.message, 'error'); }
+  }).join('') : `<tr><td colspan="7" class="empty">Aucun document ne correspond à votre recherche.</td></tr>`;
 }
 function populateDocContribFilter(){
   const sel = document.getElementById('docFilterContrib');
@@ -2393,13 +2117,12 @@ function viewDocument(i){
   const previewWrap = document.getElementById('fiche-doc-preview-wrap');
   const preview = document.getElementById('fiche-doc-preview');
   const noFile = document.getElementById('fiche-doc-nofile');
-  const safeFileUrl = safeUrl(d.fileUrl);
-  if(safeFileUrl && (d.fileMime||'').startsWith('image')){
+  if(d.fileUrl && (d.fileMime||'').startsWith('image')){
     previewWrap.style.display=''; noFile.style.display='none';
-    preview.innerHTML = `<img src="${escapeHtml(safeFileUrl)}" style="max-width:100%;border-radius:8px;border:1px solid var(--line);">`;
-  } else if(safeFileUrl){
+    preview.innerHTML = `<img src="${d.fileUrl}" style="max-width:100%;border-radius:8px;border:1px solid var(--line);">`;
+  } else if(d.fileUrl){
     previewWrap.style.display=''; noFile.style.display='none';
-    preview.innerHTML = `<embed src="${escapeHtml(safeFileUrl)}" type="${escapeHtml(d.fileMime||'application/pdf')}" style="width:100%;height:420px;border-radius:8px;border:1px solid var(--line);">`;
+    preview.innerHTML = `<embed src="${d.fileUrl}" type="${d.fileMime||'application/pdf'}" style="width:100%;height:420px;border-radius:8px;border:1px solid var(--line);">`;
   } else {
     previewWrap.style.display='none'; noFile.style.display='';
   }
@@ -2434,147 +2157,55 @@ function resetDocuments(){
   renderDocuments();
 }
 
-/* ================= RENDER: ARCHIVES (CORBEILLE UNIFIÉE) ================= */
-const trashTypeBadges = {
-  document:         { label: 'Document',           cls: 'b-progress' },
-  contribuable:     { label: 'Contribuable',       cls: 'b-active' },
-  obligation:       { label: 'Obligation',         cls: 'b-todo' },
-  tracked_doc_type: { label: 'Type d’obligation',  cls: 'b-inactive' },
-  user:             { label: 'Compte utilisateur', cls: 'b-late' },
-};
-const trashFilterAllowed = {
-  admin: ['document', 'contribuable', 'obligation', 'tracked_doc_type', 'user'],
-  comptable: ['document', 'obligation', 'tracked_doc_type'],
-  fiscal: ['obligation', 'tracked_doc_type'],
-};
-function renderTrashCategoryTabs(){
-  const wrap = document.getElementById('trashCategoryTabs');
-  const select = document.getElementById('archiveFilterType');
-  if(!wrap) return;
-  const role = authUser.role || 'comptable';
-  const allowed = trashFilterAllowed[role] || ['document'];
-  const activeType = select ? select.value : '';
-  if(select){
-    Array.from(select.options).forEach(opt=>{
-      if(opt.value) opt.hidden = !allowed.includes(opt.value);
-    });
-  }
-  const counts = { '': trashItems.length };
-  allowed.forEach(t=>{ counts[t] = 0; });
-  trashItems.forEach(item=>{
-    if(counts[item.type] !== undefined) counts[item.type]++;
-  });
-  const tabs = [{ key: '', label: 'Tout' }, ...allowed.map(t=>({ key: t, label: (trashTypeBadges[t]||{}).label || t }))];
-  wrap.innerHTML = tabs.map(tab=>{
-    const isActive = activeType === tab.key;
-    return `<button type="button" class="btn ${isActive ? 'btn-primary' : 'btn-ghost'}" style="padding:6px 12px;font-size:12px;" onclick="setTrashTypeFilter('${tab.key}')">${escapeHtml(tab.label)} <span class="num" style="opacity:.85;margin-left:4px;">(${counts[tab.key] || 0})</span></button>`;
-  }).join('');
-}
-function setTrashTypeFilter(type){
-  const select = document.getElementById('archiveFilterType');
-  if(select) select.value = type || '';
-  renderArchives();
-}
+/* ================= RENDER: ARCHIVES ================= */
 function renderArchives(){
-  const tbody = document.getElementById('archiveTbody');
-  if(!tbody) return;
-  renderTrashCategoryTabs();
-  const q = ((document.getElementById('archiveSearch')||{}).value || '').toLowerCase().trim();
-  const typeFilter = (document.getElementById('archiveFilterType')||{}).value || '';
-  const rows = trashItems.filter(item=>{
-    if(typeFilter && item.type !== typeFilter) return false;
-    if(!q) return true;
-    return [item.title, item.subtitle, item.details, item.type_label]
-      .some(v=>String(v||'').toLowerCase().includes(q));
-  });
-  const countEl = document.getElementById('archiveCount');
-  if(countEl) countEl.textContent = rows.length+' résultat(s) sur '+trashItems.length+' dans la corbeille';
-  tbody.innerHTML = rows.length ? rows.map(item=>{
-    const badge = trashTypeBadges[item.type] || { label: item.type_label || item.type, cls: 'b-inactive' };
-    const safeType = escapeHtml(item.type);
-    const numId = Number(item.id);
-    const docCls = item.type === 'document' ? ' doc-select' : '';
+  if(!document.getElementById('archiveTbody')) return;
+  const q = (document.getElementById('archiveSearch').value||'').toLowerCase();
+  const rows = archivedDocuments.filter(d=> d.nom.toLowerCase().includes(q)||d.contrib.toLowerCase().includes(q));
+  document.getElementById('archiveCount').textContent = rows.length+' résultat(s) sur '+archivedDocuments.length;
+  document.getElementById('archiveTbody').innerHTML = rows.length ? rows.map(d=>{
+    const idx = archivedDocuments.indexOf(d);
     return `
     <tr>
-      <td><input class="trash-select${docCls}" type="checkbox" value="${numId}" data-type="${safeType}" data-id="${numId}" aria-label="Sélectionner ${escapeHtml(item.title)}"></td>
-      <td><span class="badge ${badge.cls}">${escapeHtml(badge.label)}</span></td>
-      <td><div class="cell-strong">${escapeHtml(item.title)}</div><div class="cell-sub">${escapeHtml(item.subtitle || '')}</div></td>
-      <td style="max-width:340px;white-space:normal;">${escapeHtml(item.details || '—')}</td>
-      <td>${escapeHtml(item.archived_at || '—')}</td>
+      <td><div class="cell-strong">${d.nom}</div><div class="cell-sub">${d.type}</div></td>
+      <td>${d.contrib}</td>
+      <td>${d.fournisseur}</td>
+      <td class="mono">${d.montant?fmtFCFA(d.montant):'—'}</td>
+      <td>${d.archivedDate||'—'}</td>
       <td><div class="row-actions">
-        <button class="mini-btn" type="button" title="Restaurer" aria-label="Restaurer" onclick="restoreTrashItem('${safeType}', ${numId})"><svg><use href="#i-restore"/></svg></button>
-        ${authUser.role==='admin' ? `<button class="mini-btn" type="button" title="Supprimer définitivement" aria-label="Supprimer définitivement" onclick="forceDeleteTrashItem('${safeType}', ${numId})"><svg><use href="#i-trash"/></svg></button>` : ''}
+        <button class="mini-btn" title="Restaurer" onclick="restoreDocument(${idx})"><svg><use href="#i-restore"/></svg></button>
+        <button class="mini-btn" title="Supprimer définitivement" onclick="deleteArchivedDocument(${idx})"><svg><use href="#i-trash"/></svg></button>
       </div></td>
     </tr>`;
-  }).join('') : `<tr><td colspan="6" class="empty">La corbeille est vide pour ces critères.</td></tr>`;
+  }).join('') : `<tr><td colspan="6" class="empty">Aucun document archivé.</td></tr>`;
 }
-async function restoreTrashItem(type, id){
-  if(!await appConfirm('Restaurer cet élément vers son module d’origine ?')) return;
+async function restoreDocument(i){
+  if(!await appConfirm('Restaurer ce document dans la liste des documents ?')) return;
   try{
-    const data = await apiUsers(`/archives/${encodeURIComponent(type)}/${Number(id)}/restore`, 'PATCH');
-    if(Array.isArray(data.items)) trashItems = data.items;
-    archivedDocuments = archivedDocuments.filter(d=>!(type==='document' && Number(d.id)===Number(id)));
-    if(data.kpis) applySuiviKpis(data.kpis);
+    const data = await apiUsers(`/documents/${archivedDocuments[i].id}/restore`, 'PATCH');
+    archivedDocuments.splice(i,1);
+    documents.unshift(data.document);
     renderArchives();
+    renderDocuments();
     renderKPIs();
-    showAppToast(data.message || 'Élément restauré avec succès.', 'success');
-  }catch(e){ showAppToast(e.message, 'error'); }
+    showAppToast('Document restauré avec succès.', 'success');
+  }catch(e){ alert(e.message); }
 }
-async function forceDeleteTrashItem(type, id){
-  if(!await appConfirm('Supprimer définitivement cet élément ? Cette action est irréversible.')) return;
+ 
+async function deleteArchivedDocument(i){
+  if(!await appConfirm('Supprimer définitivement ce document ? Cette action est irréversible.')) return;
   try{
-    const data = await apiUsers(`/archives/${encodeURIComponent(type)}/${Number(id)}`, 'DELETE');
-    if(Array.isArray(data.items)) trashItems = data.items;
-    archivedDocuments = archivedDocuments.filter(d=>!(type==='document' && Number(d.id)===Number(id)));
-    if(data.kpis) applySuiviKpis(data.kpis);
+    await apiUsers(`/documents/${archivedDocuments[i].id}`, 'DELETE');
+    archivedDocuments.splice(i,1);
     renderArchives();
-    renderKPIs();
-    showAppToast(data.message || 'Élément supprimé définitivement.', 'success');
-  }catch(e){ showAppToast(e.message, 'error'); }
-}
-async function runTrashBulk(action){
-  const selectedInputs = Array.from(document.querySelectorAll('#archiveTbody .trash-select:checked'));
-  const items = selectedInputs.map(input=>({
-    type: input.dataset.type,
-    id: Number(input.dataset.id),
-  })).filter(x=>x.type && x.id);
-  if(!items.length){ showAppToast('Sélectionnez au moins un élément dans la corbeille.', 'info'); return; }
-  const label = action === 'restore' ? 'restaurer' : 'supprimer définitivement';
-  if(!await appConfirm(`Confirmer : ${label} ${items.length} élément(s) ?`)) return;
-  try{
-    const data = await apiUsers('/archives/bulk', 'POST', { action, items });
-    if(Array.isArray(data.items)) trashItems = data.items;
-    const deletedDocs = new Set(items.filter(x=>x.type==='document').map(x=>x.id));
-    archivedDocuments = archivedDocuments.filter(d=>!deletedDocs.has(Number(d.id)));
-    if(data.kpis) applySuiviKpis(data.kpis);
-    renderArchives();
-    renderKPIs();
-    const extra = Array.isArray(data.errors) && data.errors.length ? ` (${data.errors[0]})` : '';
-    showAppToast(`${data.count} élément(s) traité(s).${extra}`, 'success');
-  }catch(e){ showAppToast(e.message, 'error'); }
-}
-async function emptyTrash(){
-  if(!trashItems.length){ showAppToast('La corbeille est déjà vide.', 'info'); return; }
-  if(!await appConfirm('Vider définitivement toute la corbeille ? Tous les éléments archivés ou supprimés seront effacés de manière irréversible.')) return;
-  try{
-    const data = await apiUsers('/archives/empty', 'POST', {});
-    trashItems = Array.isArray(data.items) ? data.items : [];
-    archivedDocuments = [];
-    if(data.kpis) applySuiviKpis(data.kpis);
-    renderArchives();
-    renderKPIs();
-    showAppToast(`Corbeille vidée (${data.count} élément(s) supprimé(s)).`, 'success');
-  }catch(e){ showAppToast(e.message, 'error'); }
+    showAppToast('Document supprimé définitivement avec succès.', 'success');
+  }catch(e){ alert(e.message); }
 }
 const archiveSearchInput = document.getElementById('archiveSearch');
 if(archiveSearchInput) archiveSearchInput.addEventListener('input', renderArchives);
-const archiveFilterType = document.getElementById('archiveFilterType');
-if(archiveFilterType) archiveFilterType.addEventListener('change', renderArchives);
 function resetArchives(){
   const archiveSearch = document.getElementById('archiveSearch');
-  const filterType = document.getElementById('archiveFilterType');
   if(archiveSearch) archiveSearch.value='';
-  if(filterType) filterType.value='';
   renderArchives();
 }
 
@@ -2583,37 +2214,38 @@ function openObligationModal(){
   const selC = document.getElementById('f-obl-contrib');
   const selT = document.getElementById('f-obl-type');
   if(!selC || !selT){ alert('Formulaire obligation indisponible.'); return; }
-  selC.innerHTML = '<option value="" selected>Sélectionner un contribuable</option>'
-    + contribuables.map(c=>`<option value="${Number(c.id)}">${escapeHtml(c.nom)}</option>`).join('');
-  selT.innerHTML = '<option value="" selected>Sélectionner un type d’obligation</option>'
-    + trackedDocTypes.map(t=>`<option value="${Number(t.id)}">${escapeHtml(t.nom)}</option>`).join('');
-  document.getElementById('f-obl-annee').value = '';
-  document.getElementById('f-obl-periode').value = '';
+  selC.innerHTML = contribuables.map(c=>`<option value="${c.id}">${c.nom}</option>`).join('') || '<option value="">—</option>';
+  selT.innerHTML = trackedDocTypes.map(t=>`<option value="${t.id}">${t.nom}</option>`).join('') || '<option value="">—</option>';
+  document.getElementById('f-obl-annee').value = new Date().getFullYear();
+  document.getElementById('f-obl-periode').value = 'T1';
   document.getElementById('f-obl-deadline').value = '';
   document.getElementById('f-obl-org').value = '';
   document.getElementById('f-obl-montant').value = '';
+  document.getElementById('f-obl-fichier').value = '';
+  document.getElementById('f-obl-doc-nom').value = '';
   openModal('modalObligation');
 }
 async function submitObligation(){
   const contribId = document.getElementById('f-obl-contrib').value;
   const typeId = document.getElementById('f-obl-type').value;
-  const annee = document.getElementById('f-obl-annee').value;
-  const periode = document.getElementById('f-obl-periode').value;
-  if(!contribId || !typeId || !annee || !periode){
-    alert('Sélectionnez un contribuable, un type, une année et une période.');
-    return;
-  }
+  if(!contribId || !typeId){ alert('Contribuable et type obligatoires.'); return; }
   const fd = new FormData();
   fd.append('contribuable_id', contribId);
   fd.append('tracked_doc_type_id', typeId);
-  fd.append('annee', annee);
-  fd.append('periode', periode);
+  fd.append('annee', document.getElementById('f-obl-annee').value);
+  fd.append('periode', document.getElementById('f-obl-periode').value);
   const deadline = document.getElementById('f-obl-deadline').value;
   if(deadline) fd.append('date_limite', deadline);
   const org = document.getElementById('f-obl-org').value;
   if(org) fd.append('organisme', org);
   const montant = document.getElementById('f-obl-montant').value;
   if(montant !== '') fd.append('montant', montant);
+  const docNom = document.getElementById('f-obl-doc-nom').value;
+  if(docNom) fd.append('document_nom', docNom);
+  const fileInput = document.getElementById('f-obl-fichier');
+  if(fileInput && fileInput.files && fileInput.files[0]){
+    fd.append('fichier', fileInput.files[0]);
+  }
   try{
     const res = await fetch('/obligations', {
       method:'POST',
@@ -2693,11 +2325,11 @@ function renderObligationsList(){
   const countEl = document.getElementById('oblCount');
   if(countEl) countEl.textContent = rows.length+' résultat(s) sur '+obligations.length;
   if(!obligations.length){
-    tbody.innerHTML = `<tr><td colspan="10" class="empty">Aucune obligation. Cliquez sur « Nouvelle obligation » pour démarrer le suivi.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9" class="empty">Aucune obligation. Cliquez sur « Nouvelle obligation » pour démarrer le suivi.</td></tr>`;
     renderObligationKpis(); renderComplianceList(); return;
   }
   if(!rows.length){
-    tbody.innerHTML = `<tr><td colspan="10" class="empty">Aucun résultat pour ces filtres.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9" class="empty">Aucun résultat pour ces filtres.</td></tr>`;
     renderObligationKpis(); return;
   }
   tbody.innerHTML = rows.map(o=>{
@@ -2710,30 +2342,27 @@ function renderObligationsList(){
       ? `<span class="badge b-done">Joint</span>`
       : `<span class="badge b-late">Manquant</span>`;
     const montantTxt = o.montant != null ? fmtFCFA(o.montant) : '—';
-    const oid = Number(o.id);
-    const cid = Number(o.contribuable_id);
-    const contrib = findContrib(cid);
-    const rawVerifUrl = (contrib && contrib.lien_verification) || o.contribuable_lien_verification || '';
-    const verifUrl = /^https?:\/\//i.test(rawVerifUrl) ? rawVerifUrl : '';
     return `<tr>
-      <td><input class="obligation-select" type="checkbox" value="${oid}" aria-label="Sélectionner l’obligation ${escapeHtml(o.type_nom)} ${escapeHtml(o.periode)} ${Number(o.annee)||''}"></td>
-      <td class="cell-strong sticky-col"><button type="button" onclick="consultContribuableById(${cid})" title="Consulter la fiche complète du contribuable" style="all:unset;cursor:pointer;font-weight:700;color:var(--text-900);">${escapeHtml(o.contribuable_nom)}</button><div style="font-size:11px;color:var(--text-400);">${escapeHtml(o.contribuable_niu||'')}</div>${verifUrl ? `<div style="margin-top:3px;"><a href="${escapeHtml(verifUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--blue-600);text-decoration:none;" title="${escapeHtml(verifUrl)}"><svg style="width:11px;height:11px;"><use href="#i-link"/></svg>Vérifier en ligne</a></div>` : ''}</td>
-      <td>${escapeHtml(o.type_nom)}</td>
-      <td>${escapeHtml(o.periode_label||o.periode)} ${Number(o.annee)||''}</td>
-      <td>${escapeHtml(deadline)}<div style="font-size:11px;color:var(--text-400);">${escapeHtml(joursTxt)}</div></td>
-      <td class="mono">${escapeHtml(montantTxt)}</td>
-      <td>${escapeHtml(o.organisme||'—')}</td>
-      <td><span class="badge ${badgeClass(badge)}">${escapeHtml(statutLabel(badge))}</span></td>
+      <td class="sticky-col">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px;">
+          <button type="button" class="btn btn-ghost" style="padding:5px 8px;font-size:11px;" onclick="verifyContribLink(${o.contribuable_id})"><svg><use href="#i-link"/></svg>Vérifier</button>
+          <button type="button" class="mini-btn" title="Modifier le lien de vérification" aria-label="Modifier le lien de vérification de ${o.contribuable_nom}" onclick="editVerifLink(${o.contribuable_id})"><svg><use href="#i-edit"/></svg></button>
+          <span class="cell-strong">${o.contribuable_nom}</span>
+        </div>
+        <div style="font-size:11px;color:var(--text-400);">${o.contribuable_niu||''}</div>
+      </td>
+      <td>${o.type_nom}</td>
+      <td>${o.periode_label||o.periode} ${o.annee}</td>
+      <td>${deadline}<div style="font-size:11px;color:var(--text-400);">${joursTxt}</div></td>
+      <td class="mono">${montantTxt}</td>
+      <td>${o.organisme||'—'}</td>
+      <td><span class="badge ${badgeClass(badge)}">${statutLabel(badge)}</span></td>
       <td>${piece}</td>
       <td>
         <div class="row-actions">
-          ${verifUrl
-            ? `<button class="mini-btn mini-btn-active" type="button" title="Ouvrir le lien de vérification" aria-label="Ouvrir le lien de vérification" onclick="openVerifLink(${cid}, ${oid})"><svg><use href="#i-link"/></svg></button>
-               <button class="mini-btn" type="button" title="Modifier le lien de vérification" aria-label="Modifier le lien de vérification" onclick="editVerifLink(${cid}, ${oid})"><svg><use href="#i-edit"/></svg></button>`
-            : `<button class="mini-btn" type="button" title="Enregistrer le lien de vérification" aria-label="Enregistrer le lien de vérification" onclick="editVerifLink(${cid}, ${oid})"><svg><use href="#i-link"/></svg></button>`}
-          <button class="mini-btn" type="button" title="Joindre justificatif" onclick="openJustificatifModal(${oid})"><svg><use href="#i-folder"/></svg></button>
-          <button class="mini-btn" type="button" title="Renouveler la déclaration" onclick="renewObligation(${oid})"><svg><use href="#i-refresh"/></svg></button>
-          <button class="mini-btn" type="button" title="Supprimer" onclick="deleteObligation(${oid})"><svg><use href="#i-x"/></svg></button>
+          <button class="mini-btn" title="Joindre justificatif" onclick="openJustificatifModal(${o.id})"><svg><use href="#i-folder"/></svg></button>
+          <button class="mini-btn" title="Renouveler la déclaration" onclick="renewObligation(${o.id})"><svg><use href="#i-refresh"/></svg></button>
+          <button class="mini-btn" title="Supprimer" onclick="deleteObligation(${o.id})"><svg><use href="#i-x"/></svg></button>
         </div>
       </td>
     </tr>`;
@@ -2804,29 +2433,15 @@ async function submitObligationJustificatif(){
   }catch(e){ alert(e.message); }
 }
 async function deleteObligation(id){
-  if(!await appConfirm('Déplacer cette obligation vers les archives (corbeille) ?')) return;
+  if(!await appConfirm('Supprimer cette obligation de suivi ?')) return;
   try{
     const data = await apiUsers(`/obligations/${id}`, 'DELETE');
     obligations = obligations.filter(o=>Number(o.id)!==Number(id));
     applySuiviKpis(data.kpis);
     syncMatrixFromObligations();
     refreshSuiviUI();
-    showAppToast('Obligation déplacée dans les archives (corbeille).', 'success');
+    showAppToast('Obligation supprimée avec succès.', 'success');
   }catch(e){ alert(e.message); }
-}
-async function runObligationBulkDelete(){
-  const ids = Array.from(document.querySelectorAll('#oblTbody .obligation-select:checked')).map(input=>Number(input.value));
-  if(!ids.length){ showAppToast('Sélectionnez au moins une obligation.', 'info'); return; }
-  if(!await appConfirm(`Déplacer ${ids.length} obligation(s) vers les archives (corbeille) ?`)) return;
-  try{
-    const data = await apiUsers('/obligations/bulk', 'POST', {ids});
-    const selected = new Set(data.ids.map(Number));
-    obligations = obligations.filter(obligation=>!selected.has(Number(obligation.id)));
-    applySuiviKpis(data.kpis);
-    syncMatrixFromObligations();
-    refreshSuiviUI();
-    showAppToast(`${data.count} obligation(s) déplacée(s) dans les archives (corbeille).`, 'success');
-  }catch(e){ showAppToast(e.message, 'error'); }
 }
 async function renewObligation(id){
   const o = findObligation(id);
@@ -2878,7 +2493,7 @@ function renderDeclarations(){
     <th class="sticky-col">Contribuable</th>
     <th>Organisme</th>
     <th>Vérification</th>
-    ${trackedDocTypes.map(t=>`<th>${escapeHtml(t.nom)}</th>`).join('')}
+    ${trackedDocTypes.map(t=>`<th>${t.nom}</th>`).join('')}
   </tr>`;
 
   if(!rows.length){
@@ -2888,34 +2503,31 @@ function renderDeclarations(){
   }
 
   document.getElementById('declTbody').innerHTML = rows.map(c=>{
-    const cid = Number(c.id);
     const orgVal = c.organisme || '';
-    const orgSelect = `<select class="inline-select" onchange="updateContribOrganisme(${cid}, this.value)">
+    const orgSelect = `<select class="inline-select" onchange="updateContribOrganisme(${c.id}, this.value)">
       <option value="" ${!orgVal?'selected':''}>—</option>
-      ${orgOptions.map(o=>`<option value="${escapeHtml(o)}" ${orgVal===o?'selected':(orgVal && !orgOptions.includes(orgVal) && o==='Autres'?'selected':'')}>${escapeHtml(o)}</option>`).join('')}
+      ${orgOptions.map(o=>`<option value="${o}" ${orgVal===o?'selected':(orgVal && !orgOptions.includes(orgVal) && o==='Autres'?'selected':'')}>${o}</option>`).join('')}
     </select>`;
     const cellsHtml = trackedDocTypes.map(t=>{
-      const tid = Number(t.id);
       const statut = computeCellStatut(c.id, t.id);
       const ui = statut==='justificatif_depose' ? 'declare' : statut;
       return `<td>
-        <select class="inline-select statut-select statut-${escapeHtml(ui)}" onchange="updateCellStatut(${cid}, ${tid}, this.value)">
+        <select class="inline-select statut-select statut-${ui}" onchange="updateCellStatut(${c.id}, ${t.id}, this.value)">
           <option value="aucun" ${statut==='aucun'?'selected':''}>Aucun</option>
           <option value="non_declare" ${statut==='non_declare'||statut==='penalite'?'selected':''}>À déclarer</option>
           <option value="declare" ${statut==='declare'||statut==='justificatif_depose'?'selected':''}>Déclaré</option>
         </select>
       </td>`;
     }).join('');
+    const linked = hasTrackedDocLinked(c.id);
     const verifUrl = c.lien_verification || '';
-    const verifCell = `
-      <div class="verification-actions">
-        ${verifUrl
-          ? `<button class="verification-action" title="Ouvrir le lien de vérification" onclick="openVerifLink(${cid})"><svg><use href="#i-link"/></svg><span>Ouvrir</span></button>
-             <button class="verification-action" title="Modifier le lien de vérification" onclick="editVerifLink(${cid})"><svg><use href="#i-edit"/></svg><span>Modifier</span></button>`
-          : `<button class="verification-action primary" title="Enregistrer un lien de vérification" onclick="editVerifLink(${cid})"><svg><use href="#i-link"/></svg><span>Enregistrer le lien</span></button>`}
-      </div>`;
+    const verifCell = linked ? `
+      <div class="row-actions" style="justify-content:flex-start;">
+        <button class="mini-btn ${verifUrl?'mini-btn-active':''}" title="Ouvrir vérification" onclick="openVerifLink(${c.id})"><svg><use href="#i-link"/></svg></button>
+        <button class="mini-btn" title="Éditer le lien" onclick="editVerifLink(${c.id})"><svg><use href="#i-edit"/></svg></button>
+      </div>` : `<span style="font-size:11.5px;color:var(--text-400);">—</span>`;
     return `<tr>
-      <td class="cell-strong sticky-col">${escapeHtml(c.nom)}</td>
+      <td class="cell-strong sticky-col">${c.nom}</td>
       <td>${orgSelect}</td>
       <td>${verifCell}</td>
       ${cellsHtml}
@@ -2925,91 +2537,58 @@ function renderDeclarations(){
   renderComplianceList();
 }
 
-function suggestedVerifUrl(contribId, obligationId){
+function hasTrackedDocLinked(contribId){
+  return obligations.some(o=>Number(o.contribuable_id)===Number(contribId))
+    || trackedDocTypes.some(t=>computeCellStatut(contribId, t.id)!=='aucun');
+}
+function suggestedVerifUrl(contribId){
   const c = findContrib(contribId) || {};
-  const o = obligationId ? findObligation(obligationId) : null;
-  const org = c.organisme || (o && o.organisme) || '';
-  if(org==='DGI') return 'https://www.impots.cm';
-  if(org==='CNPS') return 'https://www.cnps.cm';
-  return '';
+  if(c.organisme==='DGI') return 'https://www.impots.cm';
+  if(c.organisme==='CNPS') return 'https://www.cnps.cm';
+  return 'https://';
 }
-function setVerifUrlPreset(url){
-  const input = document.getElementById('f-verif-url');
-  if(!input) return;
-  input.value = url;
-  input.focus();
-}
-async function saveVerifLinkForContrib(contribId, rawUrl){
-  const trimmed = String(rawUrl || '').trim();
-  if(trimmed !== '' && !/^https?:\/\/.+/i.test(trimmed)){
-    showAppToast('Veuillez saisir une URL valide commençant par http:// ou https://.', 'error');
-    return false;
-  }
-  const data = await apiUsers(`/contribuables/${contribId}/lien-verification`, 'PATCH',
-    { lien_verification: trimmed || null });
-  const savedUrl = data.contribuable ? (data.contribuable.lien_verification || null) : null;
-  const c = findContrib(contribId);
-  if(c) c.lien_verification = savedUrl;
-  obligations.forEach(o=>{
-    if(Number(o.contribuable_id) === Number(contribId)){
-      o.contribuable_lien_verification = savedUrl;
-    }
-  });
-  renderDeclarations();
-  showAppToast(savedUrl ? 'Lien de vérification enregistré avec succès.' : 'Lien de vérification retiré.', 'success');
-  return true;
-}
-async function editVerifLink(contribId, obligationId){
-  const c = findContrib(contribId);
-  const o = obligationId ? findObligation(obligationId) : null;
-  const contribName = (c && c.nom) || (o && o.contribuable_nom) || 'ce contribuable';
-  const existing = (c && c.lien_verification) || (o && o.contribuable_lien_verification) || '';
-  const initialVal = existing || suggestedVerifUrl(contribId, obligationId);
-  const modal = document.getElementById('ov-modalVerifLink');
-  if(modal){
-    document.getElementById('f-verif-contrib-id').value = contribId;
-    document.getElementById('modalVerifLinkTitle').textContent = existing
-      ? 'Modifier le lien de vérification'
-      : 'Enregistrer le lien de vérification';
-    document.getElementById('verifLinkHint').textContent =
-      `Lien de vérification des obligations pour ${contribName} (DGI ou CNPS).`;
-    const urlInput = document.getElementById('f-verif-url');
-    urlInput.value = initialVal;
-    const preview = document.getElementById('verifLinkOpenPreview');
-    if(preview){
-      if(existing && /^https?:\/\//i.test(existing)){
-        preview.href = existing;
-        preview.style.display = 'inline-flex';
-      }else{
-        preview.href = '#';
-        preview.style.display = 'none';
-      }
-    }
-    openModal('modalVerifLink');
-    setTimeout(()=>urlInput.focus(), 20);
+async function editVerifLink(contribId){
+  if(!hasTrackedDocLinked(contribId)){
+    alert("Créez d'abord une obligation pour ce contribuable.");
     return;
   }
-  const url = await appPrompt(`Lien de vérification pour ${contribName} (site DGI ou CNPS) :`, initialVal || 'https://');
+  const c = findContrib(contribId);
+  const current = c.lien_verification || suggestedVerifUrl(contribId);
+  const url = await appPrompt(`Lien de vérification pour ${c.nom} (site DGI ou CNPS) :`, current);
   if(url === null) return;
+  if(url.trim() && !isHttpVerificationUrl(url.trim())){
+    alert('Saisissez une adresse commençant par http:// ou https://.');
+    return;
+  }
   try{
-    await saveVerifLinkForContrib(contribId, url);
+    const data = await apiUsers(`/contribuables/${contribId}/lien-verification`, 'PATCH',
+      { lien_verification: url.trim() || null });
+    c.lien_verification = data.contribuable.lien_verification;
+    renderDeclarations();
+    showAppToast('Lien de vérification enregistré avec succès.', 'success');
   }catch(e){ alert(e.message); }
 }
-async function submitVerifLink(){
-  const contribId = document.getElementById('f-verif-contrib-id').value;
-  const rawUrl = document.getElementById('f-verif-url').value;
-  if(!contribId) return;
-  try{
-    const ok = await saveVerifLinkForContrib(contribId, rawUrl);
-    if(ok) closeModal('modalVerifLink');
-  }catch(e){ showAppToast(e.message, 'error'); }
-}
-function openVerifLink(contribId, obligationId){
+async function verifyContribLink(contribId){
   const c = findContrib(contribId);
-  const o = obligationId ? findObligation(obligationId) : null;
-  const url = (c && c.lien_verification) || (o && o.contribuable_lien_verification) || '';
-  if(!url || !/^https?:\/\//i.test(url)){ showAppToast('Aucun lien de vérification enregistré.', 'error'); return; }
-  window.open(url, '_blank', 'noopener,noreferrer');
+  if(!c) return;
+  if(!c.lien_verification){
+    await editVerifLink(contribId);
+    return;
+  }
+  openVerifLink(contribId);
+}
+function openVerifLink(contribId){
+  const c = findContrib(contribId);
+  const url = c && c.lien_verification;
+  if(!url){ alert("Aucun lien de vérification enregistré."); return; }
+  if(!isHttpVerificationUrl(url)){ alert('Le lien enregistré doit commencer par http:// ou https://.'); return; }
+  window.open(url, '_blank', 'noopener');
+}
+function isHttpVerificationUrl(value){
+  try{
+    const parsed = new URL(value);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  }catch(e){ return false; }
 }
 async function updateContribOrganisme(contribId, value){
   const c = findContrib(contribId);
@@ -3053,18 +2632,16 @@ function openTrackedTypeModal(id){
   const idEl = document.getElementById('f-tracked-id');
   if(idEl) idEl.value = editTrackedTypeId || '';
   document.getElementById('f-tracked-nom').value = t ? t.nom : '';
-  document.getElementById('f-tracked-periodicite').value = t ? (t.periodicite || '') : '';
-  document.getElementById('f-tracked-organisme').value = t ? (t.organisme_defaut || '') : '';
+  document.getElementById('f-tracked-periodicite').value = t ? (t.periodicite || 'libre') : 'trimestrielle';
+  document.getElementById('f-tracked-organisme').value = t ? (t.organisme_defaut || '') : 'DGI';
   openModal('modalTrackedType');
 }
 async function submitTrackedType(){
   const nom = (document.getElementById('f-tracked-nom').value || '').trim();
-  const periodicite = document.getElementById('f-tracked-periodicite').value;
   if(!nom){ alert('Le libellé est obligatoire.'); return; }
-  if(!periodicite){ alert('La périodicité est obligatoire.'); return; }
   const payload = {
     nom,
-    periodicite,
+    periodicite: document.getElementById('f-tracked-periodicite').value || 'libre',
     organisme_defaut: document.getElementById('f-tracked-organisme').value || null,
   };
   const isEdit = Boolean(editTrackedTypeId);
@@ -3099,7 +2676,7 @@ async function submitTrackedType(){
 async function removeTrackedDocType(id){
   const type = findTrackedDocType(id);
   if(!type) return;
-  if(!await appConfirm(`Déplacer « ${type.nom} » vers les archives (corbeille) ?`)) return;
+  if(!await appConfirm(`Retirer « ${type.nom} » des types d'obligations ?`)) return;
   try{
     await apiUsers(`/tracked-doc-types/${id}`, 'DELETE');
     trackedDocTypes = trackedDocTypes.filter(t=>Number(t.id)!==Number(id));
@@ -3107,55 +2684,34 @@ async function removeTrackedDocType(id){
     syncMatrixFromObligations();
     refreshSuiviUI();
     renderTrackedDocList();
-    showAppToast('Type d\'obligation déplacé dans les archives (corbeille).', 'success');
+    showAppToast('Type d\'obligation supprimé avec succès.', 'success');
   }catch(e){ alert(e.message); }
-}
-async function runTrackedTypeBulkDelete(){
-  const ids = Array.from(document.querySelectorAll('#trackedDocList .tracked-type-select:checked')).map(input=>Number(input.value));
-  if(!ids.length){ showAppToast('Sélectionnez au moins un type d’obligation.', 'info'); return; }
-  if(!await appConfirm(`Déplacer ${ids.length} type(s) d’obligation vers les archives (corbeille) ? Les types liés à des obligations actives ne peuvent pas être retirés.`)) return;
-  try{
-    const data = await apiUsers('/tracked-doc-types/bulk', 'POST', {ids});
-    const selected = new Set(data.ids.map(Number));
-    trackedDocTypes = trackedDocTypes.filter(type=>!selected.has(Number(type.id)));
-    syncMatrixFromObligations();
-    renderTrackedDocList();
-    renderDeclarations();
-    renderObligationsList();
-    showAppToast(`${data.count} type(s) déplacé(s) dans les archives (corbeille).`, 'success');
-  }catch(e){ showAppToast(e.message, 'error'); }
 }
 function renderTrackedDocList(){
   const el = document.getElementById('trackedDocList');
   if(!el) return;
   if(el.tagName === 'TBODY'){
-    el.innerHTML = trackedDocTypes.length ? trackedDocTypes.map(t => {
-      const tid = Number(t.id);
-      return `
+    el.innerHTML = trackedDocTypes.length ? trackedDocTypes.map(t => `
       <tr>
-        <td><input class="tracked-type-select" type="checkbox" value="${tid}" aria-label="Sélectionner le type ${escapeHtml(t.nom)}"></td>
-        <td class="cell-strong">${escapeHtml(t.nom)}</td>
-        <td>${escapeHtml(periodiciteLabels[t.periodicite] || t.periodicite || 'Libre')}</td>
-        <td>${escapeHtml(t.organisme_defaut || '—')}</td>
+        <td class="cell-strong">${t.nom}</td>
+        <td>${periodiciteLabels[t.periodicite] || t.periodicite || 'Libre'}</td>
+        <td>${t.organisme_defaut || '—'}</td>
         <td>
           <div class="row-actions">
-            <button class="mini-btn" title="Modifier" onclick="openTrackedTypeModal(${tid})"><svg><use href="#i-edit"/></svg></button>
-            <button class="mini-btn" title="Supprimer" onclick="removeTrackedDocType(${tid})"><svg><use href="#i-x"/></svg></button>
+            <button class="mini-btn" title="Modifier" onclick="openTrackedTypeModal(${t.id})"><svg><use href="#i-edit"/></svg></button>
+            <button class="mini-btn" title="Supprimer" onclick="removeTrackedDocType(${t.id})"><svg><use href="#i-x"/></svg></button>
           </div>
         </td>
-      </tr>`;
-    }).join('') : `<tr><td colspan="5" class="empty">Aucun type. Lancez le seeder Cameroun ou ajoutez un type.</td></tr>`;
+      </tr>`).join('') : `<tr><td colspan="4" class="empty">Aucun type. Lancez le seeder Cameroun ou ajoutez un type.</td></tr>`;
     return;
   }
-  el.innerHTML = trackedDocTypes.length ? trackedDocTypes.map(t => {
-    const tid = Number(t.id);
-    return `
+  el.innerHTML = trackedDocTypes.length ? trackedDocTypes.map(t => `
     <span class="tag" style="padding:7px 10px;">
-      ${escapeHtml(t.nom)}
-      <button class="mini-btn" style="width:18px;height:18px;margin-left:2px;" title="Modifier" onclick="openTrackedTypeModal(${tid})"><svg style="width:11px;height:11px"><use href="#i-edit"/></svg></button>
-      <button class="mini-btn" style="width:18px;height:18px;margin-left:2px;" title="Retirer" onclick="removeTrackedDocType(${tid})"><svg style="width:11px;height:11px"><use href="#i-x"/></svg></button>
-    </span>`;
-  }).join('') : `<span style="font-size:12px;color:var(--text-400);">Aucun type d'obligation configuré.</span>`;
+      ${t.nom}
+      <button class="mini-btn" style="width:18px;height:18px;margin-left:2px;" title="Modifier" onclick="openTrackedTypeModal(${t.id})"><svg style="width:11px;height:11px"><use href="#i-edit"/></svg></button>
+      <button class="mini-btn" style="width:18px;height:18px;margin-left:2px;" title="Retirer" onclick="removeTrackedDocType(${t.id})"><svg style="width:11px;height:11px"><use href="#i-x"/></svg></button>
+    </span>
+  `).join('') : `<span style="font-size:12px;color:var(--text-400);">Aucun type d'obligation configuré.</span>`;
 }
 function renderTrackedDeadlineList(){
   /* Bloc dates limites par type retiré — échéance gérée sur chaque obligation. */
@@ -3182,10 +2738,10 @@ function renderComplianceList(){
   el.innerHTML = problems.length ? problems.map(p=>`
     <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--red-bg);border:1px solid #f2c9c9;border-radius:9px;flex-wrap:wrap;">
       <svg style="width:15px;height:15px;color:var(--red);flex:none;"><use href="#i-alert"/></svg>
-      <span class="cell-strong" style="color:var(--red);">${escapeHtml(p.contrib)}</span>
+      <span class="cell-strong" style="color:var(--red);">${p.contrib}</span>
       <span style="font-size:12px;color:var(--text-600);">n'est pas en règle :</span>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        ${p.pending.map(e=>`<span class="badge ${badgeClass(e.statut)}">${escapeHtml(e.nom)} · ${escapeHtml(statutLabel(e.statut))}</span>`).join('')}
+        ${p.pending.map(e=>`<span class="badge ${badgeClass(e.statut)}">${e.nom} · ${statutLabel(e.statut)}</span>`).join('')}
       </div>
     </div>`).join('') : `<div style="font-size:12.5px;color:var(--green);display:flex;align-items:center;gap:8px;"><svg style="width:15px;height:15px;"><use href="#i-check"/></svg>Tous les contribuables suivis sont en règle.</div>`;
 }
@@ -3221,12 +2777,8 @@ async function apiUsers(url, method, body){
     },
   };
   if(body !== undefined){
-    if(body instanceof FormData){
-      opts.body = body;
-    }else{
-      opts.headers['Content-Type'] = 'application/json';
-      opts.body = JSON.stringify(body);
-    }
+    opts.headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(body);
   }
   const res = await fetch(url, opts);
   const data = await res.json().catch(()=>({}));
@@ -3242,25 +2794,21 @@ function renderUsers(){
   const q=(document.getElementById('userSearch').value||'').toLowerCase();
   const rows = users.filter(u=>String(u.nom||'').toLowerCase().includes(q)||String(u.email||'').toLowerCase().includes(q));
   document.getElementById('userCount').textContent = rows.length+' compte(s) sur '+users.length;
-  document.getElementById('userTbody').innerHTML = rows.length ? rows.map(u=>{
-    const uid = Number(u.id);
-    return `
+  document.getElementById('userTbody').innerHTML = rows.length ? rows.map(u=>`
     <tr>
-      ${authUser.role==='admin' ? `<td><input class="user-select" type="checkbox" value="${uid}" aria-label="Sélectionner le compte de ${escapeHtml(u.nom||u.email)}"></td>` : ''}
       <td><div style="display:flex;align-items:center;gap:10px;">
-        <div class="avatar" style="width:30px;height:30px;font-size:11px;">${escapeHtml(initials(u.nom||'?'))}</div>
-        <span class="cell-strong">${escapeHtml(u.nom||'—')}</span>
+        <div class="avatar" style="width:30px;height:30px;font-size:11px;">${initials(u.nom||'?')}</div>
+        <span class="cell-strong">${u.nom||'—'}</span>
       </div></td>
-      <td>${escapeHtml(u.email||'—')}</td>
-      <td>${escapeHtml(u.role||'—')}</td>
+      <td>${u.email||'—'}</td>
+      <td>${u.role||'—'}</td>
       <td><span class="badge ${u.statut==='active'?'b-active':'b-inactive'}">${u.statut==='active'?'Actif':'Suspendu'}</span></td>
       <td><div class="row-actions">
-        ${authUser.role==='admin' ? `<button class="mini-btn" title="Modifier" onclick="editUser(${uid})"><svg><use href="#i-edit"/></svg></button>
-        <button class="mini-btn" title="${u.statut==='active'?'Suspendre':'Réactiver'}" onclick="toggleUserStatut(${uid})"><svg><use href="#i-alert"/></svg></button>
-        <button class="mini-btn" title="Supprimer" onclick="deleteUser(${uid})"><svg><use href="#i-trash"/></svg></button>` : ''}
+        <button class="mini-btn" title="Modifier" onclick="editUser(${u.id})"><svg><use href="#i-edit"/></svg></button>
+        <button class="mini-btn" title="${u.statut==='active'?'Suspendre':'Réactiver'}" onclick="toggleUserStatut(${u.id})"><svg><use href="#i-alert"/></svg></button>
+        <button class="mini-btn" title="Supprimer" onclick="deleteUser(${u.id})"><svg><use href="#i-trash"/></svg></button>
       </div></td>
-    </tr>`;
-  }).join('') : `<tr><td colspan="${authUser.role==='admin' ? 6 : 5}" class="empty">Aucun compte utilisateur.</td></tr>`;
+    </tr>`).join('') : `<tr><td colspan="5" class="empty">Aucun compte utilisateur.</td></tr>`;
 }
 async function toggleUserStatut(id){
   const u = users.find(x=>Number(x.id)===Number(id));
@@ -3278,29 +2826,13 @@ async function toggleUserStatut(id){
 async function deleteUser(id){
   const u = users.find(x=>Number(x.id)===Number(id));
   if(!u) return;
-  if(!await appConfirm(`Déplacer le compte de ${u.nom} vers les archives (corbeille) ?`)) return;
+  if(!await appConfirm(`Supprimer définitivement le compte de ${u.nom} ?`)) return;
   try{
     await apiUsers(`/users/${id}`, 'DELETE');
     users = users.filter(x=>Number(x.id)!==Number(id));
     renderUsers();
-    showAppToast('Compte utilisateur déplacé dans les archives (corbeille).', 'success');
+    showAppToast('Compte utilisateur supprimé avec succès.', 'success');
   }catch(e){ alert(e.message); }
-}
-async function runUserBulkDelete(){
-  const ids = Array.from(document.querySelectorAll('#userTbody .user-select:checked')).map(input=>Number(input.value));
-  if(!ids.length){ showAppToast('Sélectionnez au moins un compte.', 'info'); return; }
-  if(ids.includes(Number(authUser.id))){
-    showAppToast('Votre propre compte ne peut pas être supprimé. Retirez-le de la sélection.', 'error');
-    return;
-  }
-  if(!await appConfirm(`Déplacer ${ids.length} compte(s) utilisateur(s) vers les archives (corbeille) ?`)) return;
-  try{
-    const data = await apiUsers('/users/bulk', 'POST', {ids});
-    const selected = new Set(data.ids.map(Number));
-    users = users.filter(user=>!selected.has(Number(user.id)));
-    renderUsers();
-    showAppToast(`${data.count} compte(s) déplacé(s) dans les archives (corbeille).`, 'success');
-  }catch(e){ showAppToast(e.message, 'error'); }
 }
 const userSearchInput = document.getElementById('userSearch');
 if(userSearchInput) userSearchInput.addEventListener('input', renderUsers);
@@ -3326,7 +2858,6 @@ async function reloadUsers(){
 function fillContribForm(c){
   const fields = {
     'f-contrib-nom': c.nomRaisonSociale || c.nom || '', 'f-contrib-prenom': c.prenomSigle || '',
-    'f-contrib-email': c.email || '',
     'f-contrib-niu': c.niu || '', 'f-contrib-activite': c.activitePrincipale || '',
     'f-contrib-centre': c.centreRattachement || '',
     'f-contrib-ville': c.ville || '', 'f-contrib-quartier': c.quartier || '',
@@ -3353,7 +2884,6 @@ function setContribFormDisabled(disabled){
 function openAddContribuable(){
   editContribIndex = null;
   clearContribForm();
-  document.getElementById('contrib-detail').style.display = 'none';
   setContribFormDisabled(false);
   document.getElementById('modalContribuableTitle').textContent = 'Ajouter un contribuable';
   document.getElementById('modalContribuableSaveBtn').textContent = 'Enregistrer';
@@ -3362,250 +2892,17 @@ function openAddContribuable(){
 function editContribuable(i){
   editContribIndex = i;
   fillContribForm(contribuables[i]);
-  document.getElementById('contrib-detail').style.display = 'none';
   setContribFormDisabled(false);
   document.getElementById('modalContribuableTitle').textContent = 'Modifier le contribuable';
   document.getElementById('modalContribuableSaveBtn').textContent = 'Enregistrer les modifications';
   openModal('modalContribuable');
 }
-let currentFichePayload = null;
 function consultContribuable(i){
-  const c = contribuables[i];
-  if(!c) return;
-  consultContribuableById(c.id);
-}
-async function consultContribuableById(contribId){
-  const cid = Number(contribId);
-  if(!cid) return;
-  currentFichePayload = null;
-  const fallback = findContrib(cid);
-  const titleEl = document.getElementById('ficheContribTitle');
-  const subEl = document.getElementById('ficheContribSubtitle');
-  const bodyEl = document.getElementById('ficheContribBody');
-  const pdfBtn = document.getElementById('ficheDownloadPdfBtn');
-  if(!titleEl || !bodyEl) return;
-
-  titleEl.textContent = fallback ? `Fiche de ${fallback.nomRaisonSociale || fallback.nom}` : 'Fiche du contribuable';
-  subEl.textContent = fallback && fallback.niu ? `NIU : ${fallback.niu}` : 'Chargement des informations…';
-  bodyEl.innerHTML = `<div class="fiche-empty">Chargement complet des informations, alertes et obligations…</div>`;
-  if(pdfBtn) pdfBtn.href = `/contribuables/${cid}/fiche/download`;
-  openModal('modalContribuableFiche');
-
-  try{
-    const data = await apiUsers(`/contribuables/${cid}/detail`, 'GET');
-    currentFichePayload = data;
-    renderContribuableFicheContent(data);
-  }catch(error){
-    bodyEl.innerHTML = `<div class="fiche-empty" style="color:var(--red);">${escapeHtml(error.message || 'Impossible de charger le détail du contribuable.')}</div>`;
-  }
-}
-function renderContribuableFicheContent(data){
-  const c = data.contribuable || {};
-  const summary = data.summary || {};
-  const obligationsList = Array.isArray(data.obligations) ? data.obligations : [];
-  const alertsList = Array.isArray(data.alerts) ? data.alerts : [];
-  const docsList = Array.isArray(data.documents) ? data.documents : [];
-  const downloadsList = Array.isArray(data.downloads) ? data.downloads : [];
-  const account = data.account || null;
-
-  const nom = c.nom_raison_sociale || c.nom || '—';
-  const statutActif = (c.statut || 'active') === 'active';
-  const verifSafe = c.lien_verification && /^https?:\/\//i.test(c.lien_verification) ? c.lien_verification : '';
-  const createdTxt = c.created_at ? fmtFR(new Date(c.created_at)) : '—';
-
-  document.getElementById('ficheContribTitle').textContent = `Fiche — ${nom}`;
-  document.getElementById('ficheContribSubtitle').innerHTML = `${escapeHtml(c.niu ? 'NIU : ' + c.niu : 'Sans NIU')} · <span class="badge ${statutActif ? 'b-active' : 'b-inactive'}">${statutActif ? 'Actif' : 'Suspendu'}</span>`;
-
-  const infoField = (label, value, full=false)=>`
-    <div class="fiche-info-item${full ? ' full' : ''}">
-      <div class="fiche-info-label">${escapeHtml(label)}</div>
-      <div class="fiche-info-value">${value}</div>
-    </div>`;
-
-  const verifHtml = verifSafe
-    ? `<a href="${escapeHtml(verifSafe)}" target="_blank" rel="noopener noreferrer" style="color:var(--blue-600);font-weight:600;text-decoration:none;">${escapeHtml(verifSafe)}</a>`
-    : '—';
-
-  const accountHtml = account
-    ? `${escapeHtml(account.email)} <span class="badge ${account.status === 'active' ? 'b-active' : 'b-inactive'}" style="margin-left:6px;">${account.status === 'active' ? 'Actif' : 'Suspendu'}</span>`
-    : 'Aucun compte portail associé';
-
-  const oblRowsHtml = obligationsList.length ? `
-    <div class="fiche-table-wrap">
-      <table class="fiche-table">
-        <thead>
-          <tr>
-            <th>Obligation</th><th>Période</th><th>Échéance</th><th>Dépôt</th><th>Montant</th><th>Organisme</th><th>Statut</th><th>Justificatif</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${obligationsList.map(o=>{
-            const eff = o.statut_effectif || o.statut;
-            const badge = eff === 'a_declarer' ? 'non_declare' : eff;
-            const dl = o.date_limite ? fmtFR(parseISODate(o.date_limite)) : '—';
-            const dp = o.date_depot ? fmtFR(parseISODate(o.date_depot)) : '—';
-            const mnt = o.montant != null ? fmtFCFA(Number(o.montant)) : '—';
-            return `<tr>
-              <td><strong>${escapeHtml(o.type_nom || '—')}</strong></td>
-              <td>${escapeHtml(o.periode_label || o.periode || '—')} ${Number(o.annee)||''}</td>
-              <td>${escapeHtml(dl)}</td>
-              <td>${escapeHtml(dp)}</td>
-              <td class="mono">${escapeHtml(mnt)}</td>
-              <td>${escapeHtml(o.organisme || '—')}</td>
-              <td><span class="badge ${badgeClass(badge)}">${escapeHtml(statutLabel(badge))}</span></td>
-              <td>${o.has_justificatif ? '<span class="badge b-done">Joint</span>' : '<span class="badge b-late">Manquant</span>'}</td>
-            </tr>`;
-          }).join('')}
-        </tbody>
-      </table>
-    </div>` : `<div class="fiche-empty">Aucune obligation enregistrée pour ce contribuable.</div>`;
-
-  const alertsHtml = alertsList.length ? `
-    <div class="fiche-list">
-      ${alertsList.map(a=>{
-        const isLate = a.type === 'retard';
-        const toneBadge = isLate ? 'b-late' : (a.type === 'aujourdhui' ? 'b-todo' : 'b-progress');
-        const typeLbl = isLate ? 'En retard' : (a.type === 'aujourdhui' ? 'Aujourd\'hui' : 'Échéance proche');
-        return `<div class="fiche-alert-item${isLate ? ' is-late' : ''}">
-          <div style="min-width:0;">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-              <span class="badge ${toneBadge}">${escapeHtml(typeLbl)}</span>
-              <strong style="font-size:12.5px;">${escapeHtml(a.title || 'Alerte')}</strong>
-              <span style="font-size:11px;color:var(--text-400);">${escapeHtml(a.when || '')}</span>
-            </div>
-            <div style="font-size:12.5px;color:var(--text-600);line-height:1.45;">${escapeHtml(a.text || '')}</div>
-          </div>
-          <span class="badge ${a.unread ? 'b-todo' : 'b-inactive'}" style="flex:none;">${a.unread ? 'Non lue' : 'Lue'}</span>
-        </div>`;
-      }).join('')}
-    </div>` : `<div class="fiche-empty">Aucune alerte enregistrée pour ce contribuable.</div>`;
-
-  const docsHtml = docsList.length ? `
-    <div class="fiche-table-wrap">
-      <table class="fiche-table">
-        <thead><tr><th>Document</th><th>Type</th><th>Date d'ajout</th><th>Fichier</th></tr></thead>
-        <tbody>
-          ${docsList.map(doc=>`<tr>
-            <td><strong>${escapeHtml(doc.nom || '—')}</strong></td>
-            <td>${escapeHtml(doc.type || '—')}</td>
-            <td>${escapeHtml(doc.date || '—')}</td>
-            <td>${doc.hasFile && doc.fileUrl ? `<a href="${escapeHtml(doc.fileUrl)}" style="color:var(--blue-600);font-weight:600;text-decoration:none;">Télécharger</a>` : '—'}</td>
-          </tr>`).join('')}
-        </tbody>
-      </table>
-    </div>` : `<div class="fiche-empty">Aucun document associé dans la GED.</div>`;
-
-  const downloadsHtml = downloadsList.length ? `
-    <div class="fiche-list">
-      ${downloadsList.map(dl=>`<div style="font-size:12.5px;color:var(--text-600);">• <strong style="color:var(--text-900);">${escapeHtml(dl.document)}</strong> — téléchargé le ${escapeHtml(dl.downloaded_at)}</div>`).join('')}
-    </div>` : `<div class="fiche-empty">Aucun téléchargement enregistré.</div>`;
-
-  document.getElementById('ficheContribBody').innerHTML = `
-    <div class="fiche-kpis">
-      <div class="fiche-kpi"><div class="fiche-kpi-val num">${Number(summary.obligations_total ?? obligationsList.length)}</div><div class="fiche-kpi-lbl">Obligations</div></div>
-      <div class="fiche-kpi"><div class="fiche-kpi-val num" style="color:${Number(summary.obligations_en_retard)>0?'var(--red)':'var(--text-900)'};">${Number(summary.obligations_en_retard || 0)}</div><div class="fiche-kpi-lbl">En retard</div></div>
-      <div class="fiche-kpi"><div class="fiche-kpi-val num">${Number(summary.alerts_count ?? alertsList.length)}</div><div class="fiche-kpi-lbl">Alertes</div></div>
-      <div class="fiche-kpi"><div class="fiche-kpi-val num">${Number(summary.documents_count ?? docsList.length)}</div><div class="fiche-kpi-lbl">Documents GED</div></div>
-    </div>
-
-    <div class="fiche-section">
-      <div class="fiche-section-head"><span>Informations complètes du contribuable</span></div>
-      <div class="fiche-info-grid">
-        ${infoField('Nom / Raison sociale', escapeHtml(nom))}
-        ${infoField('Prénom / Sigle', escapeHtml(c.prenom_sigle || '—'))}
-        ${infoField('NIU', `<span class="mono">${escapeHtml(c.niu || '—')}</span>`)}
-        ${infoField('E-mail', escapeHtml(c.email || '—'))}
-        ${infoField('Téléphone', escapeHtml(c.tel || '—'))}
-        ${infoField('Activité principale', escapeHtml(c.activite_principale || '—'))}
-        ${infoField('Régime / Classe', escapeHtml(c.regime || '—'))}
-        ${infoField('Catégorie', escapeHtml(c.cat || '—'))}
-        ${infoField('Organisme', escapeHtml(c.organisme || '—'))}
-        ${infoField('Centre de rattachement', escapeHtml(c.centre_rattachement || '—'))}
-        ${infoField('Ville', escapeHtml(c.ville || '—'))}
-        ${infoField('Quartier', escapeHtml(c.quartier || '—'))}
-        ${infoField('Lieux-dit / Lieu', escapeHtml(c.lieux_dit || c.lieu || '—'))}
-        ${infoField('Date d\'ajout', escapeHtml(createdTxt))}
-        ${infoField('Compte portail', accountHtml)}
-        ${infoField('Lien de vérification des obligations', verifHtml, true)}
-      </div>
-    </div>
-
-    <div class="fiche-section">
-      <div class="fiche-section-head"><span>Alertes et notifications</span><span>${alertsList.length} alerte(s)</span></div>
-      ${alertsHtml}
-    </div>
-
-    <div class="fiche-section">
-      <div class="fiche-section-head"><span>Obligations fiscales et sociales</span><span>${obligationsList.length} obligation(s)</span></div>
-      ${oblRowsHtml}
-    </div>
-
-    <div class="fiche-section">
-      <div class="fiche-section-head"><span>Documents GED associés</span><span>${docsList.length} document(s)</span></div>
-      ${docsHtml}
-    </div>
-
-    <div class="fiche-section">
-      <div class="fiche-section-head"><span>Téléchargements enregistrés</span><span>${downloadsList.length}</span></div>
-      ${downloadsHtml}
-    </div>
-  `;
-}
-function exportCurrentContribuableFicheExcel(){
-  if(!currentFichePayload){ showAppToast('Fiche en cours de chargement.', 'info'); return; }
-  if(typeof XLSX==='undefined'){ alert("La bibliothèque Excel n'a pas pu se charger."); return; }
-  const c = currentFichePayload.contribuable || {};
-  const obligationsList = currentFichePayload.obligations || [];
-  const alertsList = currentFichePayload.alerts || [];
-  const docsList = currentFichePayload.documents || [];
-  const nom = c.nom_raison_sociale || c.nom || 'Contribuable';
-
-  const wb = XLSX.utils.book_new();
-  const wsInfo = XLSX.utils.aoa_to_sheet([
-    ['Champ', 'Valeur'],
-    ['Nom / Raison sociale', nom],
-    ['Prénom / Sigle', c.prenom_sigle || '—'],
-    ['NIU', c.niu || '—'],
-    ['E-mail', c.email || '—'],
-    ['Téléphone', c.tel || '—'],
-    ['Statut', (c.statut || 'active') === 'active' ? 'Actif' : 'Suspendu'],
-    ['Activité principale', c.activite_principale || '—'],
-    ['Régime / Classe', c.regime || '—'],
-    ['Catégorie', c.cat || '—'],
-    ['Organisme', c.organisme || '—'],
-    ['Centre de rattachement', c.centre_rattachement || '—'],
-    ['Ville', c.ville || '—'],
-    ['Quartier', c.quartier || '—'],
-    ['Lieux-dit / Lieu', c.lieux_dit || c.lieu || '—'],
-    ['Lien de vérification', c.lien_verification || '—'],
-  ]);
-  XLSX.utils.book_append_sheet(wb, wsInfo, 'Informations');
-
-  const wsObl = XLSX.utils.aoa_to_sheet([
-    ['Obligation', 'Année', 'Période', 'Échéance', 'Dépôt', 'Montant (FCFA)', 'Organisme', 'Statut', 'Justificatif'],
-    ...obligationsList.map(o=>[
-      o.type_nom || '—', o.annee || '', o.periode_label || o.periode || '—',
-      o.date_limite || '—', o.date_depot || '—', o.montant != null ? o.montant : '',
-      o.organisme || '—', statutLabel((o.statut_effectif || o.statut) === 'a_declarer' ? 'non_declare' : (o.statut_effectif || o.statut)),
-      o.has_justificatif ? 'Joint' : 'Manquant',
-    ]),
-  ]);
-  XLSX.utils.book_append_sheet(wb, wsObl, 'Obligations');
-
-  const wsAlerts = XLSX.utils.aoa_to_sheet([
-    ['Type', 'Titre', 'Message', 'Date', 'État'],
-    ...alertsList.map(a=>[a.type || '', a.title || '', a.text || '', a.when || '', a.unread ? 'Non lue' : 'Lue']),
-  ]);
-  XLSX.utils.book_append_sheet(wb, wsAlerts, 'Alertes');
-
-  const wsDocs = XLSX.utils.aoa_to_sheet([
-    ['Document', 'Type', 'Date', 'Fichier'],
-    ...docsList.map(d=>[d.nom || '', d.type || '', d.date || '', d.fileName || (d.hasFile ? 'Joint' : 'Aucun')]),
-  ]);
-  XLSX.utils.book_append_sheet(wb, wsDocs, 'Documents');
-
-  const safeSlug = String(nom).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'contribuable';
-  XLSX.writeFile(wb, `fiche-${safeSlug}.xlsx`);
+  editContribIndex = null;
+  fillContribForm(contribuables[i]);
+  setContribFormDisabled(true);
+  document.getElementById('modalContribuableTitle').textContent = 'Fiche du contribuable';
+  openModal('modalContribuable');
 }
 
 /* ---- Documents : ajout / modification ---- */
@@ -3621,9 +2918,11 @@ function openAddDocument(){
   document.getElementById('f-doc-montant').value='';
   const fileInput = document.getElementById('f-doc-file');
   fileInput.value='';
+  fileInput.multiple = true;
   fileInput.required = true;
   document.getElementById('modalDocumentTitle').textContent = 'Ajouter un document';
   document.getElementById('modalDocumentSaveBtn').textContent = 'Enregistrer';
+  document.getElementById('doc-multi-hint').style.display = 'block';
   document.getElementById('doc-file-hint').style.display = 'none';
 }
 function editDocument(i){
@@ -3638,9 +2937,11 @@ function editDocument(i){
   document.getElementById('f-doc-montant').value = doc.montant || '';
   const fileInput = document.getElementById('f-doc-file');
   fileInput.value = '';
+  fileInput.multiple = false;
   fileInput.required = false;
   document.getElementById('modalDocumentTitle').textContent = 'Modifier le document';
   document.getElementById('modalDocumentSaveBtn').textContent = 'Enregistrer les modifications';
+  document.getElementById('doc-multi-hint').style.display = 'none';
   document.getElementById('doc-file-hint').style.display = 'block';
 }
 
@@ -3650,13 +2951,11 @@ function openAddUser(){
   document.getElementById('f-user-nom').value='';
   document.getElementById('f-user-prenom').value='';
   document.getElementById('f-user-email').value='';
-  document.getElementById('f-user-role').value = '';
-  document.getElementById('f-user-statut').value = '';
+  document.getElementById('f-user-role').value = 'Comptable';
+  document.getElementById('f-user-statut').value = 'Actif';
   document.getElementById('f-user-pass').value='';
-  document.getElementById('f-user-pass').placeholder='Au moins 8 caractères';
+  document.getElementById('f-user-pass').placeholder='••••••••';
   document.getElementById('f-user-pass').required = true;
-  document.getElementById('f-user-contrib').value = '';
-  onUserRoleChange();
   document.getElementById('modalUserTitle').textContent = 'Créer un compte utilisateur';
   document.getElementById('modalUserSaveBtn').textContent = 'Créer le compte';
   openModal('modalUser');
@@ -3666,20 +2965,13 @@ function editUser(id){
   if(!u) return;
   editUserId = u.id;
   openModal('modalUser');
-  const parts = String(u.nom||'').trim().split(/\s+/).filter(Boolean);
-  if(parts.length <= 1){
-    document.getElementById('f-user-prenom').value = '';
-    document.getElementById('f-user-nom').value = parts[0] || '';
-  } else {
-    document.getElementById('f-user-prenom').value = parts.shift() || '';
-    document.getElementById('f-user-nom').value = parts.join(' ');
-  }
+  const parts = String(u.nom||'').trim().split(/\s+/);
+  document.getElementById('f-user-prenom').value = parts.shift() || '';
+  document.getElementById('f-user-nom').value = parts.join(' ');
   document.getElementById('f-user-email').value = u.email;
   const roleSel = document.getElementById('f-user-role');
   const knownRoles = Array.from(roleSel.options).map(o=>o.value);
-  roleSel.value = knownRoles.includes(u.role) ? u.role : '';
-  document.getElementById('f-user-contrib').value = u.contribuable_id || '';
-  onUserRoleChange();
+  roleSel.value = knownRoles.includes(u.role) ? u.role : 'Comptable';
   document.getElementById('f-user-statut').value = u.statut==='active' ? 'Actif' : 'Suspendu';
   document.getElementById('f-user-pass').value='';
   document.getElementById('f-user-pass').placeholder='Laisser vide pour ne pas changer';
@@ -3687,26 +2979,12 @@ function editUser(id){
   document.getElementById('modalUserTitle').textContent = 'Modifier le compte';
   document.getElementById('modalUserSaveBtn').textContent = 'Enregistrer les modifications';
 }
-function onUserRoleChange(){
-  const isContribuable = document.getElementById('f-user-role').value === 'Contribuable';
-  document.getElementById('userContribuableField').style.display = isContribuable ? '' : 'none';
-  document.getElementById('userPasswordField').style.display = isContribuable && editUserId !== null ? 'none' : '';
-  document.getElementById('f-user-pass').required = editUserId === null;
-  if(isContribuable) onUserContribuableChange();
-}
-function onUserContribuableChange(){
-  if(document.getElementById('f-user-role').value !== 'Contribuable') return;
-  const select = document.getElementById('f-user-contrib');
-  const option = select.options[select.selectedIndex];
-  if(!option || !option.value) return;
-  document.getElementById('f-user-email').value = option.dataset.email || '';
-}
 
 function openModal(id){
   if(id==='modalDocument'){
     const sel = document.getElementById('f-doc-contrib');
     sel.innerHTML = contribuables.length
-      ? '<option value="" selected>Sélectionner un contribuable</option>' + contribuables.map(c=>`<option value="${Number(c.id)}">${escapeHtml(c.nom)}</option>`).join('')
+      ? contribuables.map(c=>`<option value="${c.id}">${c.nom}</option>`).join('')
       : `<option value="" disabled selected>— Aucun contribuable enregistré —</option>`;
   }
   document.getElementById('ov-'+id).classList.add('open');
@@ -3764,7 +3042,7 @@ function normalizeContrib(d){
   if(d && d.contribuable) d = d.contribuable;   // ✅ déballe si la réponse est enveloppée
   return {
     id: d.id, nom: d.nom_raison_sociale || d.nom, nomRaisonSociale: d.nom_raison_sociale || d.nom,
-    prenomSigle: d.prenom_sigle, niu: d.niu, email: d.email, activitePrincipale: d.activite_principale,
+    prenomSigle: d.prenom_sigle, niu: d.niu, activitePrincipale: d.activite_principale,
     regime: d.regime, centreRattachement: d.centre_rattachement, ville: d.ville,
     quartier: d.quartier, lieuxDit: d.lieux_dit, cat: d.cat, statut: d.statut || 'active', pass: d.pass,
     montant: d.montant, t1: d.t1, t2: d.t2, t3: d.t3, t4: d.t4, tdl: d.tdl,
@@ -3774,8 +3052,6 @@ function normalizeContrib(d){
     qIgs: d.q_igs, qBail: d.q_bail, qPrecompte: d.q_precompte,
     acfIgs: d.acf_igs, acfBail: d.acf_bail, acfPrecompte: d.acf_precompte,
     lieu: d.lieu, tel: d.tel,
-    obligations_count: d.obligations_count || 0, documents_count: d.documents_count || 0,
-    last_download_at: d.last_download_at || null,
     organisme: d.organisme || null,
     lien_verification: d.lien_verification || null,
   };
@@ -3785,7 +3061,6 @@ async function submitContribuable(){
   if(!nom){ alert('Le nom du contribuable est obligatoire.'); return; }
   const record = {
     nom_raison_sociale: nom, nom, prenom_sigle: fv('f-contrib-prenom'), niu: fv('f-contrib-niu'),
-    email: fv('f-contrib-email').trim(),
     activite_principale: fv('f-contrib-activite'), regime: fv('f-contrib-regime'),
     centre_rattachement: fv('f-contrib-centre'), ville: fv('f-contrib-ville'),
     quartier: fv('f-contrib-quartier'), lieux_dit: fv('f-contrib-lieux-dit'),
@@ -3815,55 +3090,55 @@ async function submitContribuable(){
   }catch(e){ alert(e.message); }
 }
 async function submitDocument(){
-  const nomInput = document.getElementById('f-doc-nom').value.trim();
+  const nom = document.getElementById('f-doc-nom').value.trim();
   const fileInput = document.getElementById('f-doc-file');
   const files = Array.from(fileInput.files || []);
   const isEdit = editDocIndex !== null;
+  if(isEdit && !nom){ alert('Le nom du document est obligatoire.'); return; }
   if(!isEdit && !files.length){
     showAppToast('Veuillez sélectionner un fichier pour ce document.', 'error');
     return;
   }
-  if((isEdit || files.length === 1) && !nomInput){
+  if(!isEdit && files.length === 1 && !nom){
     alert('Le nom du document est obligatoire.');
     return;
   }
+  const filesToUpload = isEdit ? files.slice(0, 1) : files;
   const allowedExtensions = ['pdf', 'png', 'jpg', 'jpeg'];
-  for(const file of files){
+  for(const file of filesToUpload){
     const extension = file.name.split('.').pop().toLowerCase();
     if(!allowedExtensions.includes(extension)){
-      alert(`Le fichier « ${file.name} » doit être au format PDF, PNG, JPG ou JPEG.`);
+      alert(`« ${file.name} » n’est pas un PDF, PNG, JPG ou JPEG.`);
       return;
     }
     if(file.size > 10 * 1024 * 1024){
-      alert(`Le fichier « ${file.name} » ne doit pas dépasser 10 Mo.`);
+      alert(`« ${file.name} » dépasse la limite de 10 Mo.`);
       return;
     }
   }
 
-  const docType = getSelectValue('f-doc-type');
-  if(!docType){
-    showAppToast('Veuillez sélectionner un type de document.', 'error');
-    return;
-  }
-  const fournisseur = document.getElementById('f-doc-fournisseur').value || '';
-  const montant = Number(document.getElementById('f-doc-montant').value) || 0;
-  const contribuableId = document.getElementById('f-doc-contrib').value || '';
-
-  const buildFormData = (docNom, file)=>{
-    const fd = new FormData();
-    fd.append('nom', docNom);
-    fd.append('type', docType);
-    fd.append('fournisseur', fournisseur);
-    fd.append('montant', montant);
-    fd.append('contribuable_id', contribuableId);
-    if(file) fd.append('fichier', file);
-    if(isEdit) fd.append('_method', 'PUT');
-    return fd;
-  };
-
+  const saveButton = document.getElementById('modalDocumentSaveBtn');
+  const originalButtonText = saveButton.textContent;
+  saveButton.disabled = true;
+  let savedDocuments = 0;
   try{
-    if(isEdit){
-      const url = `/documents/${documents[editDocIndex].id}`;
+    for(let index = 0; index < filesToUpload.length; index++){
+      const file = filesToUpload[index];
+      const fileName = file.name.replace(/\.[^.]+$/, '').trim() || file.name;
+      const documentName = isEdit || filesToUpload.length === 1 ? nom : fileName;
+      const fd = new FormData();
+      fd.append('nom', documentName);
+      fd.append('type', getSelectValue('f-doc-type'));
+      fd.append('fournisseur', document.getElementById('f-doc-fournisseur').value || '');
+      fd.append('montant', Number(document.getElementById('f-doc-montant').value) || 0);
+      fd.append('contribuable_id', document.getElementById('f-doc-contrib').value || '');
+      fd.append('fichier', file);
+      if(isEdit) fd.append('_method', 'PUT');
+
+      saveButton.textContent = filesToUpload.length > 1
+        ? `Import ${index + 1}/${filesToUpload.length}…`
+        : originalButtonText;
+      const url = isEdit ? `/documents/${documents[editDocIndex].id}` : '/documents';
       const res = await fetch(url, {
         method: 'POST',
         headers: {
@@ -3871,30 +3146,17 @@ async function submitDocument(){
           'Accept': 'application/json',
           'X-Requested-With': 'XMLHttpRequest',
         },
-        body: buildFormData(nomInput, files[0] || null),
+        body: fd,
       });
       const data = await res.json().catch(()=>({}));
-      if(!res.ok) throw new Error(apiErrorMessage(res, data));
-      documents[editDocIndex] = data.document;
-      autoLinkTrackedDoc(data.document);
-    } else {
-      for(const file of files){
-        const baseName = file.name.replace(/\.[^.]+$/, '') || file.name;
-        const docNom = files.length === 1 ? nomInput : baseName;
-        const res = await fetch('/documents', {
-          method: 'POST',
-          headers: {
-            'X-CSRF-TOKEN': csrfToken,
-            'Accept': 'application/json',
-            'X-Requested-With': 'XMLHttpRequest',
-          },
-          body: buildFormData(docNom, file),
-        });
-        const data = await res.json().catch(()=>({}));
-        if(!res.ok) throw new Error(apiErrorMessage(res, data));
-        documents.unshift(data.document);
-        autoLinkTrackedDoc(data.document);
+      if(!res.ok){
+        throw new Error(apiErrorMessage(res, data));
       }
+
+      if(isEdit){ documents[editDocIndex] = data.document; }
+      else { documents.unshift(data.document); }
+      autoLinkTrackedDoc(data.document);
+      savedDocuments++;
     }
 
     closeModal('modalDocument');
@@ -3904,7 +3166,7 @@ async function submitDocument(){
     renderTimeline();
     renderCalendar();
     refreshNotifications();
-    if(!isEdit){
+    if(!isEdit && savedDocuments){
       const firstRow = document.querySelector('#docTbody tr');
       if(firstRow) firstRow.classList.add('row-new');
     }
@@ -3913,28 +3175,41 @@ async function submitDocument(){
     document.getElementById('f-doc-fournisseur').value='';
     document.getElementById('f-doc-montant').value='';
     fileInput.value='';
+    fileInput.multiple = true;
     document.getElementById('doc-file-hint').style.display='none';
-    showAppToast(isEdit ? 'Document modifié avec succès.' : (files.length > 1 ? `${files.length} documents enregistrés avec succès.` : 'Document enregistré avec succès.'), 'success');
-  }catch(e){ alert(e.message); }
+    document.getElementById('doc-multi-hint').style.display='block';
+    showAppToast(isEdit ? 'Document modifié avec succès.' : `${savedDocuments} fichier(s) importé(s) avec succès.`, 'success');
+  }catch(e){
+    if(savedDocuments){
+      closeModal('modalDocument');
+      resetDocuments();
+      renderKPIs();
+      renderDeclarations();
+      renderTimeline();
+      renderCalendar();
+      refreshNotifications();
+      showAppToast(`${savedDocuments} fichier(s) importé(s). Arrêt sur erreur : ${e.message}`, 'error');
+    }else{
+      alert(e.message);
+    }
+  }finally{
+    saveButton.disabled = false;
+    saveButton.textContent = originalButtonText;
+  }
 }
 async function submitUser(){
   const nom = document.getElementById('f-user-nom').value.trim();
   const prenom = document.getElementById('f-user-prenom').value.trim();
   const email = document.getElementById('f-user-email').value.trim();
-  const role = document.getElementById('f-user-role').value;
-  const status = document.getElementById('f-user-statut').value;
   const password = document.getElementById('f-user-pass').value;
   const isEdit = editUserId !== null;
-  if(!role){ alert('Veuillez sélectionner un rôle.'); return; }
-  if(!status){ alert('Veuillez sélectionner un statut.'); return; }
-  if(!email || (role !== 'Contribuable' && (!nom || !prenom))){ alert('Nom, prénom et email sont obligatoires.'); return; }
+  if(!nom || !prenom || !email){ alert('Nom, prénom et email sont obligatoires.'); return; }
   if(editUserId === null && !password){ alert('Le mot de passe est obligatoire pour créer un compte.'); return; }
 
   const payload = {
     nom, prenom, email,
-    role,
-    contribuable_id: document.getElementById('f-user-contrib').value || null,
-    statut: status==='Actif'?'active':'inactive',
+    role: document.getElementById('f-user-role').value,
+    statut: document.getElementById('f-user-statut').value==='Actif'?'active':'inactive',
     password: password || null,
   };
 
@@ -3951,157 +3226,11 @@ async function submitUser(){
     closeModal('modalUser');
     resetUsers();
     editUserId = null;
-    if(role === 'Contribuable' && data.activation_email_sent === false){
-      alert('Le compte est enregistré, mais le courriel n’a pas pu être envoyé. Vérifiez la configuration e-mail avant de transmettre les identifiants.');
-    }else{
-      const message = role === 'Contribuable' && data.activation_email_sent === true
-        ? (isEdit ? 'Les nouveaux identifiants ont été envoyés par e-mail.' : 'Compte créé. Les identifiants ont été envoyés par e-mail.')
-        : (isEdit ? 'Compte utilisateur modifié avec succès.' : 'Compte utilisateur créé avec succès.');
-      showAppToast(message, 'success');
-    }
+    showAppToast(isEdit ? 'Compte utilisateur modifié avec succès.' : 'Compte utilisateur créé avec succès.', 'success');
   }catch(e){ alert(e.message); }
 }
 
-/* ================= INDICATEUR DE CHARGEMENT EN TEMPS RÉEL ================= */
-(function initRealtimeLoadingFeedback(){
-  const loadingBar = document.getElementById('appLoadingBar');
-  const loadingBadge = document.getElementById('appLoadingBadge');
-  const loadingBadgeText = document.getElementById('appLoadingBadgeText');
-  const ACTION_SELECTOR = 'button, a.btn, a.nav-item, a.kpi-link, a.org-link, a.sidebar-profile, .export-btn, .verification-action, .mini-btn, .reset-btn, .app-dialog-actions button';
-  let activeTasks = 0;
-  let lastActionTrigger = { el: null, at: 0 };
 
-  function syncLoadingUi(label){
-    const active = activeTasks > 0;
-    if(loadingBar) loadingBar.classList.toggle('active', active);
-    if(loadingBadge) loadingBadge.classList.toggle('active', active);
-    if(active && loadingBadgeText){
-      const text = label || 'Chargement en cours…';
-      loadingBadgeText.textContent = typeof translateValue === 'function' ? translateValue(text, currentLanguage) : text;
-    }
-    document.body.setAttribute('aria-busy', active ? 'true' : 'false');
-  }
-
-  function startGlobalLoading(label){
-    activeTasks++;
-    syncLoadingUi(label);
-    return function stop(){
-      activeTasks = Math.max(0, activeTasks - 1);
-      syncLoadingUi();
-    };
-  }
-
-  function lockElementLoading(el){
-    if(!el || el.dataset.skipAutoLoading === '1') return function(){};
-    const isButton = el.tagName === 'BUTTON' || el.tagName === 'INPUT';
-    const wasDisabled = isButton ? !!el.disabled : false;
-    el.classList.add('is-loading');
-    el.setAttribute('aria-busy', 'true');
-    if(isButton) el.disabled = true;
-    return function unlock(){
-      el.classList.remove('is-loading');
-      el.removeAttribute('aria-busy');
-      if(isButton && !wasDisabled) el.disabled = false;
-    };
-  }
-
-  function shouldIgnoreTrigger(el){
-    if(!el) return true;
-    const ignoredIds = new Set(['menuToggle', 'darkModeBtn', 'fullscreenBtn', 'notifBtn', 'userBtn', 'globalSearchClear']);
-    if(ignoredIds.has(el.id)) return true;
-    if(el.classList.contains('app-toast-close')) return true;
-    if(el.closest('.modal-head') && el.classList.contains('mini-btn')) return true;
-    return false;
-  }
-
-  window.showGlobalLoading = function(label){
-    activeTasks = Math.max(activeTasks, 1);
-    syncLoadingUi(label);
-  };
-  window.hideGlobalLoading = function(){
-    activeTasks = 0;
-    syncLoadingUi();
-  };
-  window.pulseButtonLoading = function(el, durationMs, label){
-    const stopLoading = startGlobalLoading(label || 'Préparation de l’export…');
-    const unlockBtn = lockElementLoading(el);
-    window.setTimeout(function(){
-      unlockBtn();
-      stopLoading();
-    }, durationMs || 650);
-  };
-
-  document.addEventListener('click', function(event){
-    const trigger = event.target.closest(ACTION_SELECTOR);
-    if(!trigger || shouldIgnoreTrigger(trigger)) return;
-    if(trigger.disabled || trigger.getAttribute('aria-disabled') === 'true') return;
-    lastActionTrigger = { el: trigger, at: Date.now() };
-
-    if(trigger.classList.contains('export-btn') || trigger.id === 'ficheExportExcelBtn'){
-      window.pulseButtonLoading(trigger, 650, 'Préparation de l’export…');
-      return;
-    }
-
-    if(trigger.tagName === 'A'){
-      const href = trigger.getAttribute('href') || '';
-      if(!href || href === '#' || href.startsWith('javascript:')) return;
-      if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-      const isDownloadLink = trigger.id === 'ficheDownloadPdfBtn' || trigger.id === 'fiche-doc-download-btn' || trigger.hasAttribute('download');
-      const isExternalNewTab = trigger.target === '_blank';
-      if(isExternalNewTab) return;
-      if(isDownloadLink){
-        window.pulseButtonLoading(trigger, 1400, 'Préparation du téléchargement…');
-      }else{
-        window.setTimeout(function(){
-          if(!event.defaultPrevented){
-            startGlobalLoading('Chargement de la page…');
-            lockElementLoading(trigger);
-          }
-        }, 0);
-      }
-    }
-  }, true);
-
-  document.addEventListener('submit', function(event){
-    const form = event.target;
-    if(!form || form.hasAttribute('data-logout-confirm')) return;
-    const submitter = event.submitter || form.querySelector('button[type="submit"], input[type="submit"]');
-    startGlobalLoading('Chargement en cours…');
-    if(submitter) lockElementLoading(submitter);
-  });
-
-  if(typeof window.fetch === 'function'){
-    const nativeFetch = window.fetch.bind(window);
-    window.fetch = async function(input, init){
-      const url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
-      const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
-      const recentTrigger = (Date.now() - lastActionTrigger.at) <= 450 ? lastActionTrigger.el : null;
-      const isSilentNotifPoll = url.includes('/api/notifications') && method === 'GET' && !recentTrigger;
-      if(isSilentNotifPoll){
-        return nativeFetch(input, init);
-      }
-      const stopLoading = startGlobalLoading('Chargement en cours…');
-      const unlockBtn = recentTrigger ? lockElementLoading(recentTrigger) : function(){};
-      lastActionTrigger = { el: null, at: 0 };
-      try{
-        return await nativeFetch(input, init);
-      }finally{
-        unlockBtn();
-        stopLoading();
-      }
-    };
-  }
-
-  window.addEventListener('pageshow', function(){
-    activeTasks = 0;
-    syncLoadingUi();
-    document.querySelectorAll('.is-loading').forEach(function(el){
-      el.classList.remove('is-loading');
-      el.removeAttribute('aria-busy');
-      if(el.tagName === 'BUTTON' || el.tagName === 'INPUT') el.disabled = false;
-    });
-  });
-})();
 
 </script>
 
